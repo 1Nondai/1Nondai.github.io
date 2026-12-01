@@ -41,6 +41,8 @@ features:
 
 ## 最近更新
 
+- [ragkit 踩过的坑](/posts/pitfalls-ragkit) · [ERP 采购助手踩过的坑](/posts/pitfalls-erp) · [agent-workspace 踩过的坑](/posts/pitfalls-agent-workspace) —— 三个项目分别汇总，含实测数字
+- [项目评测集怎么搭、怎么跑、怎么卡门禁](/posts/eval-methodology) —— 从造题到 CI 门禁的完整流程
 - [Learn-Langfuse](/posts/learn-langfuse) —— 从 0 到 1 给 RAG 和 Agent 装观测：旁路设计、五个坑、评测闭环
 - [Hermes Agent 使用笔记](/posts/hermes-agent) —— 安装配置、Session、MCP、Skill、记忆与上下文、消息平台
 - [vibe coding 是桨，你是舵](/posts/vibe-coding-captain) —— 三条前提：架构图、产品手感、调试本事
