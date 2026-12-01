@@ -9,17 +9,13 @@ Claude Code 和 Codex 已经够好用了，我本来没觉得再装一个编程 
 
 这篇把装起来、接模型、挂 MCP、装技能、写插件、加长期记忆这一圈走一遍，中间夹几句我自己的判断。
 
-::: tip 说明
-本文整理自公开课程笔记，并对照 pi.dev 官方文档补齐了运行模式、会话树、上下文工程等部分。原文配图带课程水印，这里不放了，命令和结论都保留。
-:::
-
 ## 一、Pi 是怎么起来的
 
 Star History 上看，`earendil-works/pi` 的曲线在 2026 年上半年陡了一下，几个月从几万 star 涨到十万量级。一个编程 Agent 能起这么快，通常不是因为它比谁功能全，而是因为它补上了别人不肯让出来的那块——**可改动性**。
 
 ## 二、已经有 Codex、Claude Code，为什么还要 Pi
 
-课程里给的三条理由，我基本认同：
+常见的三条理由，我基本认同：
 
 - 功能越来越丰富，不一定适合所有开发者。工具一多，你做事的方式就被它的默认值规定了。
 - 开发者希望自己控制 Agent，而不是被 Agent 的产品逻辑牵着走。
@@ -58,7 +54,7 @@ powershell -c "irm https://pi.dev/install.ps1 | iex"
 ## 六、给 Pi 配置模型
 
 1. 进 Pi 后执行 `/login`，选择用 API Key 登录
-2. 填入服务商（课程用的是 DeepSeek）的 API Key
+2. 填入服务商（示例用 DeepSeek）的 API Key
 3. `/model` 查看和切换当前模型
 4. `Shift + Tab` 切换模型的思考强度
 
@@ -89,7 +85,7 @@ pi -p "把当前目录下的 README 翻译成中文"
 几个顺手的操作：`!命令` 直接执行 shell；`@文件` 引用具体文件让它改；界面不对就截图丢给它。
 
 ::: tip 补充：三种运行方式
-原文只讲了一次性模式和交互模式，其实 Pi 有四种：
+Pi 其实有四种运行方式：
 
 - **Interactive**：完整 TUI
 - **Print / JSON**：`pi -p "..."` 给脚本用；`--mode json` 输出事件流，方便二次处理
@@ -101,7 +97,7 @@ pi -p "把当前目录下的 README 翻译成中文"
 
 ## 八、MCP
 
-新版 Pi 内置支持 MCP。课程用高德地图演示：先去高德开放平台申请 Key，然后在 Pi 里把 MCP server 加进来。
+新版 Pi 内置支持 MCP。拿高德地图演示：先去高德开放平台申请 Key，然后在 Pi 里把 MCP server 加进来。
 
 ```bash
 # 大致形状：加一个通过 uvx 启动的 MCP server，环境变量传 Key
@@ -139,7 +135,7 @@ pi uninstall npm:pi-subagents      # 卸
 
 也能直接装 git 仓库：`pi install git:github.com/用户/仓库`。
 
-课堂上的多智能体例子：让主 Agent 把「需求分析 / UI 设计 / 功能开发 / 代码测试」分给四个子 Agent，最后自己整合。
+多智能体的例子：让主 Agent 把「需求分析 / UI 设计 / 功能开发 / 代码测试」分给四个子 Agent，最后自己整合。
 
 ```text
 /skill:pi-subagents 帮我开发一个学生成绩管理系统，使用 Python + Streamlit 实现。
@@ -151,12 +147,12 @@ pi uninstall npm:pi-subagents      # 卸
 
 自定义插件的价值在于：你不仅能**用** Pi，还能**改**它的行为。扩展是 TypeScript / JavaScript 写的模块，通过 Pi 的扩展 API 挂新的工具、命令、事件钩子。
 
-课堂案例是做一个危险命令拦截插件：`ls`、`pwd` 放行，`rm -rf` 拦下来，并且弹确认框问一句。
+案例是做一个危险命令拦截插件：`ls`、`pwd` 放行，`rm -rf` 拦下来，并且弹确认框问一句。
 
 （这类事其实官方 examples 里已经有现成的 `permission-gate.ts`、`protected-paths.ts`，自己写之前先翻一眼，省半天。）
 
 ::: tip 补充：官方 examples 里能直接抄的
-Pi 仓库的 `packages/coding-agent/examples/extensions/` 下有 50 多个例子，课程没提但很有用：
+Pi 仓库的 `packages/coding-agent/examples/extensions/` 下有 50 多个例子，很实用、但容易被忽略：
 
 - `subagent/`：多智能体委派
 - `plan-mode/`：先出计划再动手
