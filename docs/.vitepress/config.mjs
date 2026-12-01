@@ -1,24 +1,66 @@
 import { defineConfig } from 'vitepress'
 
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
+function guessLang(code) {
+  const c = code || ''
+  if (/^\s*[{[]/.test(c) && /":|':/.test(c)) return 'json'
+  if (/^\s*(import|from\s+\w+\s+import|def\s+\w+\(|class\s+\w+|print\()/m.test(c)) return 'python'
+  if (/^\s*\w+\s*=\s*[\[{(]|^\s*\w+\.\w+\(/m.test(c)) return 'python'
+  if (/^\s*(SELECT|select)\s+/m.test(c)) return 'sql'
+  if (/^\s*(curl|pip|npm|docker|cd|python|conda|git|export|uv)\s/m.test(c)) return 'bash'
+  if (/^\s*(#\s|#include|int main|public class)/m.test(c)) return 'c'
+  return '代码'
+}
+
 export default defineConfig({
   title: '1Nondai 的技术博客',
   description: 'RAG / Agent 交付笔记：召回率、成本、延迟',
+  markdown: {
+    config(md) {
+      const fence = md.renderer.rules.fence
+      md.renderer.rules.fence = (tokens, idx, options, env, self) => {
+        const token = tokens[idx]
+        const html = fence(tokens, idx, options, env, self)
+        const info = (token.info || '').trim().split(/\s+/)[0]
+        const lang = info && info !== 'text' ? info : guessLang(token.content)
+        const firstLine = (token.content || '').split('\n').find(l => l.trim()) || ''
+        const label = `${lang} · ${firstLine.trim().slice(0, 60)}`
+        return `<details class="code-fold"><summary>${escapeHtml(label)}</summary>\n${html}</details>\n`
+      }
+    }
+  },
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },
-      { text: '文章', link: '/posts/llm-wiki' }
+      { text: 'RAG 笔记', link: '/posts/rag-course-01' },
+      { text: 'LLM Wiki', link: '/posts/llm-wiki' }
     ],
     sidebar: [
       {
-        text: '文章',
+        text: 'RAG 笔记',
+        collapsed: false,
         items: [
-          { text: 'LLM Wiki 从零到一（七个版本）', link: '/posts/llm-wiki' },
-          { text: 'RAG 笔记（一）：RAG 是什么、三种架构、用 LangChain 搭知识库', link: '/posts/rag-course-01' },
-          { text: 'RAG 笔记（二）：查询改写、混合检索、Rerank、LangGraph 自纠错', link: '/posts/rag-course-02' },
-          { text: 'RAG 笔记（三）：怎么评估一个 RAG 到底好不好', link: '/posts/rag-course-03' }
+          { text: '一：RAG 是什么、三种架构、LangChain 搭知识库', link: '/posts/rag-course-01' },
+          { text: '二：查询改写、混合检索、Rerank、LangGraph 自纠错', link: '/posts/rag-course-02' },
+          { text: '三：怎么评估一个 RAG 到底好不好', link: '/posts/rag-course-03' }
+        ]
+      },
+      {
+        text: '其他',
+        collapsed: false,
+        items: [
+          { text: 'LLM Wiki 从零到一（七个版本）', link: '/posts/llm-wiki' }
         ]
       }
     ],
+    outline: { level: [2, 3], label: '本页目录' },
+    docFooter: { prev: '上一篇', next: '下一篇' },
+    returnToTopLabel: '回到顶部',
+    darkModeSwitchLabel: '主题',
+    sidebarMenuLabel: '目录',
     socialLinks: [{ icon: 'github', link: 'https://github.com/1Nondai' }]
   }
 })

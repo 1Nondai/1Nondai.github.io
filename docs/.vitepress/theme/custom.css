@@ -1,0 +1,59 @@
+/* 代码块折叠 */
+details.code-fold {
+  margin: 16px 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-code-block-bg);
+  overflow: hidden;
+}
+
+details.code-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-family: var(--vp-font-family-mono);
+  color: var(--vp-c-text-2);
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+details.code-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.code-fold > summary::before {
+  content: '▸';
+  flex: none;
+  font-size: 11px;
+  color: var(--vp-c-text-3);
+  transition: transform 0.15s;
+}
+
+details.code-fold[open] > summary::before {
+  content: '▾';
+}
+
+details.code-fold[open] > summary {
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+details.code-fold:hover > summary {
+  color: var(--vp-c-brand-1);
+}
+
+/* 里面的代码块去掉自己的外边距和圆角，跟折叠框贴齐 */
+details.code-fold > div[class*='language-'] {
+  margin: 0;
+  border-radius: 0;
+}
+
+details.code-fold pre {
+  margin: 0;
+  border-radius: 0;
+}

@@ -5,16 +5,7 @@ date: 2026-12-01
 
 欢迎观看火龙果的笔记。
 
-这是 RAG 系列的第一篇，先把地基打好：RAG 到底解决什么问题、三种架构怎么选、LangChain 那条「文档 → 切块 → 向量 → 检索」的流水线怎么一步步搭出来。
-
-看之前先记住一句话：**RAG 不保证答对**。它干的事只是把更相关的资料塞到模型眼前，剩下的还得看切块质量、embedding 选型和检索策略。所以这篇看着像"概念 + API"，其实是后面所有调优的底子。
-
-这一篇能学到：
-
-1. RAG 是什么，跟长上下文、微调比差在哪
-2. 三种架构：2-Step / Agentic / Hybrid，什么时候用哪个
-3. LangChain 铺路：Document、Loader、各路 Splitter、Embedding、VectorStore（Milvus 实搭）、Retriever
-4. 一条完整的建库 + 检索流水线跑起来
+这是 RAG 系列第一篇：先把 RAG 是什么、三种架构讲清楚，再用 LangChain 把「文档 → 切块 → 向量 → 检索」跑通。
 
 ::: info RAG 笔记共三篇
 第一篇：[RAG 是什么、三种架构、用 LangChain 搭知识库](/posts/rag-course-01) · 第二篇：[查询改写、混合检索、Rerank、LangGraph 自纠错](/posts/rag-course-02) · 第三篇：[怎么评估一个 RAG 到底好不好](/posts/rag-course-03)
@@ -3161,7 +3152,7 @@ if __name__ == "__main__":
 
 2) TextLoader 在加载文件时会自动将文件路径写入 metadata，而 RecursiveCharacterTextSplitter 在切分时会自动继承原始 Document 的所有 metadata。
 
-::: tip 补充（我加的几句）
+::: tip
 原文把流程讲全了，但有几个数字它没给，实际动手的时候你会卡在这：
 
 - **切块大小**：中文先试 300–800 字，overlap 留 10%–15%。块太小会把一句话切两半，检索到了也答不出来；块太大，一条 chunk 里混进三个主题，向量就被"稀释"了。
