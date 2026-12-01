@@ -41,6 +41,7 @@ features:
 
 ## 最近更新
 
+- [LangChain 系列（九篇）](/posts/lc-01) —— Models、Agent、记忆、HITL、护栏、Runtime 与 MCP
 - [LangGraph 系列（八篇）](/posts/langgraph-01) —— 从 Hello World 到子图、人工介入与时间旅行
 - [Pi Agent：极简内核的 AI 编程智能体](/posts/pi-agent) —— 只留四个工具，其余靠扩展长出来
 - [上下文腐烂（Context Rot）](/posts/context-rot) —— 窗口越大不代表记得越多，Chroma 测了 18 个模型都退化
