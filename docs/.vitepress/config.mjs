@@ -94,6 +94,7 @@ export default defineConfig({
         text: 'LLM',
         collapsed: false,
         items: [
+          { text: 'vibe coding 是桨，你是舵', link: '/posts/vibe-coding-captain' },
           { text: 'Pi Agent：极简内核的 AI 编程智能体', link: '/posts/pi-agent' },
           { text: '上下文腐烂（Context Rot）', link: '/posts/context-rot' },
           { text: 'LLM Wiki 从零到一（七个版本）', link: '/posts/llm-wiki' }
