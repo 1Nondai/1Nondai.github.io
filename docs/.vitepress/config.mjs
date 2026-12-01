@@ -38,6 +38,7 @@ export default defineConfig({
       { text: 'RAG 笔记', link: '/posts/rag-course-01' },
       { text: 'Learn-langgraph', link: '/posts/langgraph-01' },
       { text: 'Learn-langchain', link: '/posts/lc-01' },
+      { text: 'Langfuse', link: '/posts/learn-langfuse' },
       { text: '命令知识', link: '/posts/conda-commands' },
       { text: 'LLM', link: '/posts/pi-agent' },
       { text: 'LLM Wiki', link: '/posts/llm-wiki' }
@@ -80,6 +81,13 @@ export default defineConfig({
           { text: '七：Guardrails 安全护栏', link: '/posts/lc-07' },
           { text: '八：Runtime 与上下文', link: '/posts/lc-08' },
           { text: '九：MCP 协议', link: '/posts/lc-09' }
+        ]
+      },
+      {
+        text: 'Learn-Langfuse',
+        collapsed: false,
+        items: [
+          { text: '从 0 到 1 接观测（含踩坑与评测闭环）', link: '/posts/learn-langfuse' }
         ]
       },
       {

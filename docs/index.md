@@ -41,6 +41,7 @@ features:
 
 ## 最近更新
 
+- [Learn-Langfuse](/posts/learn-langfuse) —— 从 0 到 1 给 RAG 和 Agent 装观测：旁路设计、五个坑、评测闭环
 - [Hermes Agent 使用笔记](/posts/hermes-agent) —— 安装配置、Session、MCP、Skill、记忆与上下文、消息平台
 - [vibe coding 是桨，你是舵](/posts/vibe-coding-captain) —— 三条前提：架构图、产品手感、调试本事
 - [LangChain 系列（九篇）](/posts/lc-01) —— Models、Agent、记忆、HITL、护栏、Runtime 与 MCP
