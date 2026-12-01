@@ -37,7 +37,7 @@ export default defineConfig({
       { text: '首页', link: '/' },
       { text: 'RAG 笔记', link: '/posts/rag-course-01' },
       { text: '命令知识', link: '/posts/conda-commands' },
-      { text: 'LLM', link: '/posts/context-rot' },
+      { text: 'LLM', link: '/posts/pi-agent' },
       { text: 'LLM Wiki', link: '/posts/llm-wiki' }
     ],
     sidebar: [
@@ -62,6 +62,7 @@ export default defineConfig({
         text: 'LLM',
         collapsed: false,
         items: [
+          { text: 'Pi Agent：极简内核的 AI 编程智能体', link: '/posts/pi-agent' },
           { text: '上下文腐烂（Context Rot）', link: '/posts/context-rot' },
           { text: 'LLM Wiki 从零到一（七个版本）', link: '/posts/llm-wiki' }
         ]

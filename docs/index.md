@@ -41,6 +41,7 @@ features:
 
 ## 最近更新
 
+- [Pi Agent：极简内核的 AI 编程智能体](/posts/pi-agent) —— 只留四个工具，其余靠扩展长出来
 - [上下文腐烂（Context Rot）](/posts/context-rot) —— 窗口越大不代表记得越多，Chroma 测了 18 个模型都退化
 - [RAG 笔记（一）：RAG 是什么、三种架构、用 LangChain 搭知识库](/posts/rag-course-01) —— 从概念到建库流水线，Milvus 实搭
 - [RAG 笔记（二）：查询改写、混合检索、Rerank、LangGraph 自纠错](/posts/rag-course-02) —— 把"能跑通"做成"真能用"
