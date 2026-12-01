@@ -2,10 +2,43 @@
 layout: home
 
 hero:
-  name: 我的技术博客
-  tagline: LLM / Agent / 全栈学习笔记
+  name: 1Nondai
+  text: AI 应用开发笔记
+  tagline: RAG / Agent 交付 · 关注召回率、成本、延迟这三件事
   actions:
     - theme: brand
-      text: 开始阅读
+      text: 看文章
       link: /posts/post1
+    - theme: alt
+      text: GitHub
+      link: https://github.com/1Nondai
+
+features:
+  - icon: 🔍
+    title: ragkit
+    details: 模块化 RAG 服务：混合检索（稠密 + BM25 / RRF）、Corrective 编排、多模态入库、可量化评测、全链路 trace
+    link: https://github.com/1Nondai/ragkit
+    linkText: 看仓库
+  - icon: 🧾
+    title: erp-procurement-agent
+    details: ERP 采购智能助手：DeepAgents 多 Agent + MCP 工具 + PostgreSQL 业务库 + per-user 沙箱池（预热/自愈/熔断）+ HITL 审批
+    link: https://github.com/1Nondai/erp-procurement-agent
+    linkText: 看仓库
+  - icon: 🛠️
+    title: agent-workspace
+    details: 仓库级编码任务工作台：五层意图路由、SSE 实时事件、多租户隔离、token 与成本观测
+    link: https://github.com/1Nondai/agent-workspace
+    linkText: 看仓库
 ---
+
+## 这里写什么
+
+做 LLM 应用落到交付这一层，绕不开三个指标：**召回够不够、花的钱多不多、用户等得久不久**。文章主要写这三件事的做法和踩过的坑：
+
+- RAG 检索与评测：混合检索、rerank、切分策略、怎么把召回率量出来
+- Agent 工程：工具调用、意图路由、HITL、沙箱与多租户隔离
+- 成本与延迟：token 账单怎么拆、SSE 流式、缓存与并发
+
+## 最近更新
+
+- [第一篇：博客搭好了](/posts/post1) —— VitePress + GitHub Actions，push 即发布
