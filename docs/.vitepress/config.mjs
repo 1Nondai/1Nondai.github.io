@@ -36,6 +36,7 @@ export default defineConfig({
     nav: [
       { text: '首页', link: '/' },
       { text: 'RAG 笔记', link: '/posts/rag-course-01' },
+      { text: '命令知识', link: '/posts/conda-commands' },
       { text: 'LLM Wiki', link: '/posts/llm-wiki' }
     ],
     sidebar: [
@@ -46,6 +47,14 @@ export default defineConfig({
           { text: '一：RAG 是什么、三种架构、LangChain 搭知识库', link: '/posts/rag-course-01' },
           { text: '二：查询改写、混合检索、Rerank、LangGraph 自纠错', link: '/posts/rag-course-02' },
           { text: '三：怎么评估一个 RAG 到底好不好', link: '/posts/rag-course-03' }
+        ]
+      },
+      {
+        text: '命令知识',
+        collapsed: false,
+        items: [
+          { text: 'Conda 常用命令总结', link: '/posts/conda-commands' },
+          { text: 'Linux 常用命令手册（大模型部署向）', link: '/posts/linux-commands' }
         ]
       },
       {
