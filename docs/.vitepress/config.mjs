@@ -37,7 +37,7 @@ export default defineConfig({
       { text: '首页', link: '/' },
       { text: 'RAG 笔记', link: '/posts/rag-course-01' },
       { text: '命令知识', link: '/posts/conda-commands' },
-      { text: '面试笔记', link: '/posts/context-rot' },
+      { text: 'LLM', link: '/posts/context-rot' },
       { text: 'LLM Wiki', link: '/posts/llm-wiki' }
     ],
     sidebar: [
@@ -51,13 +51,6 @@ export default defineConfig({
         ]
       },
       {
-        text: '面试笔记',
-        collapsed: false,
-        items: [
-          { text: '上下文腐烂（Context Rot）', link: '/posts/context-rot' }
-        ]
-      },
-      {
         text: '命令知识',
         collapsed: false,
         items: [
@@ -66,9 +59,10 @@ export default defineConfig({
         ]
       },
       {
-        text: '其他',
+        text: 'LLM',
         collapsed: false,
         items: [
+          { text: '上下文腐烂（Context Rot）', link: '/posts/context-rot' },
           { text: 'LLM Wiki 从零到一（七个版本）', link: '/posts/llm-wiki' }
         ]
       }
