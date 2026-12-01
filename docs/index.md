@@ -41,4 +41,7 @@ features:
 
 ## 最近更新
 
-- [LLM Wiki 从零到一（七个版本）](/posts/llm-wiki) —— 从 95 行存储层做到接进 LangGraph 工作流，七版递进，代码都真跑过
+- [RAG 笔记（一）：RAG 是什么、三种架构、用 LangChain 搭知识库](/posts/rag-course-01) —— 从概念到建库流水线，Milvus 实搭
+- [RAG 笔记（二）：查询改写、混合检索、Rerank、LangGraph 自纠错](/posts/rag-course-02) —— 把"能跑通"做成"真能用"
+- [RAG 笔记（三）：怎么评估一个 RAG 到底好不好](/posts/rag-course-03) —— Hit@K、忠实性、线上 trace，Ragas 实操
+- [LLM Wiki 从零到一（七个版本）](/posts/llm-wiki) —— 从 95 行存储层做到接进 LangGraph 工作流

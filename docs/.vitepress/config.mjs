@@ -12,7 +12,10 @@ export default defineConfig({
       {
         text: '文章',
         items: [
-          { text: 'LLM Wiki 从零到一（七个版本）', link: '/posts/llm-wiki' }
+          { text: 'LLM Wiki 从零到一（七个版本）', link: '/posts/llm-wiki' },
+          { text: 'RAG 笔记（一）：RAG 是什么、三种架构、用 LangChain 搭知识库', link: '/posts/rag-course-01' },
+          { text: 'RAG 笔记（二）：查询改写、混合检索、Rerank、LangGraph 自纠错', link: '/posts/rag-course-02' },
+          { text: 'RAG 笔记（三）：怎么评估一个 RAG 到底好不好', link: '/posts/rag-course-03' }
         ]
       }
     ],
