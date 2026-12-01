@@ -41,4 +41,4 @@ features:
 
 ## 最近更新
 
-- [第一篇：博客搭好了](/posts/post1) —— VitePress + GitHub Actions，push 即发布
+- [LLM Wiki 从零到一（七个版本）](/posts/llm-wiki) —— 从 95 行存储层做到接进 LangGraph 工作流，七版递进，代码都真跑过
