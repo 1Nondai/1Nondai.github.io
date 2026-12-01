@@ -36,6 +36,7 @@ export default defineConfig({
     nav: [
       { text: '首页', link: '/' },
       { text: 'RAG 笔记', link: '/posts/rag-course-01' },
+      { text: 'Learn-langchain', link: '/posts/langgraph-01' },
       { text: '命令知识', link: '/posts/conda-commands' },
       { text: 'LLM', link: '/posts/pi-agent' },
       { text: 'LLM Wiki', link: '/posts/llm-wiki' }
@@ -48,6 +49,20 @@ export default defineConfig({
           { text: '一：RAG 是什么、三种架构、LangChain 搭知识库', link: '/posts/rag-course-01' },
           { text: '二：查询改写、混合检索、Rerank、LangGraph 自纠错', link: '/posts/rag-course-02' },
           { text: '三：怎么评估一个 RAG 到底好不好', link: '/posts/rag-course-03' }
+        ]
+      },
+      {
+        text: 'Learn-langchain',
+        collapsed: false,
+        items: [
+          { text: '一：快速入门', link: '/posts/langgraph-01' },
+          { text: '二：工作模式与运行', link: '/posts/langgraph-02' },
+          { text: '三：Checkpointer 短期记忆', link: '/posts/langgraph-03' },
+          { text: '四：Store 长期记忆', link: '/posts/langgraph-04' },
+          { text: '五：容错', link: '/posts/langgraph-05' },
+          { text: '七：人工介入', link: '/posts/langgraph-07' },
+          { text: '八：子图', link: '/posts/langgraph-08' },
+          { text: '九：时间旅行', link: '/posts/langgraph-09' }
         ]
       },
       {
