@@ -37,6 +37,7 @@ export default defineConfig({
       { text: '首页', link: '/' },
       { text: 'RAG 笔记', link: '/posts/rag-course-01' },
       { text: '命令知识', link: '/posts/conda-commands' },
+      { text: '面试笔记', link: '/posts/context-rot' },
       { text: 'LLM Wiki', link: '/posts/llm-wiki' }
     ],
     sidebar: [
@@ -47,6 +48,13 @@ export default defineConfig({
           { text: '一：RAG 是什么、三种架构、LangChain 搭知识库', link: '/posts/rag-course-01' },
           { text: '二：查询改写、混合检索、Rerank、LangGraph 自纠错', link: '/posts/rag-course-02' },
           { text: '三：怎么评估一个 RAG 到底好不好', link: '/posts/rag-course-03' }
+        ]
+      },
+      {
+        text: '面试笔记',
+        collapsed: false,
+        items: [
+          { text: '上下文腐烂（Context Rot）', link: '/posts/context-rot' }
         ]
       },
       {
