@@ -94,6 +94,7 @@ export default defineConfig({
         text: 'LLM',
         collapsed: false,
         items: [
+          { text: 'Hermes Agent 使用笔记', link: '/posts/hermes-agent' },
           { text: 'vibe coding 是桨，你是舵', link: '/posts/vibe-coding-captain' },
           { text: 'Pi Agent：极简内核的 AI 编程智能体', link: '/posts/pi-agent' },
           { text: '上下文腐烂（Context Rot）', link: '/posts/context-rot' },

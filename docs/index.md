@@ -41,6 +41,7 @@ features:
 
 ## 最近更新
 
+- [Hermes Agent 使用笔记](/posts/hermes-agent) —— 安装配置、Session、MCP、Skill、记忆与上下文、消息平台
 - [vibe coding 是桨，你是舵](/posts/vibe-coding-captain) —— 三条前提：架构图、产品手感、调试本事
 - [LangChain 系列（九篇）](/posts/lc-01) —— Models、Agent、记忆、HITL、护栏、Runtime 与 MCP
 - [LangGraph 系列（八篇）](/posts/langgraph-01) —— 从 Hello World 到子图、人工介入与时间旅行
