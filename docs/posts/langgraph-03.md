@@ -141,7 +141,7 @@ print(snapshot)
 
 以上代码运行后输出如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786291750045/c136179045594d9bbae39c0016384144.jpg)
+![image.png](/lg-img/b626f4718a.jpg)
 
 StateSnapshot对象内容如下：
 
@@ -315,7 +315,7 @@ print("=" * 60)
 
 运行结果如下，bar 在第二次调用后变成了 ['a', 'b', 'a', 'b']——因为每次 invoke 都是一次完整的图执行（START → A → B → END），两次执行的输出被 add 归并器叠加在了一起。
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786291750045/d143892abfef4f36b773faff4edfa5fa.jpg)
+![image.png](/lg-img/f5fbf80dde.jpg)
 
 ## 3.3. **状态的读取与修改**
 
@@ -400,7 +400,7 @@ print(f"  parent_config:      {snapshot.parent_config}")
 
 运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786291750045/45ca2dc350d442df85df3e172b0ebdbc.jpg)
+![image.png](/lg-img/2f772ced6d.jpg)
 
 ### **3.3.2. 获取状态历史**
 
@@ -473,7 +473,7 @@ if root:
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786291750045/fe794ab11d9a4c148e5fc0cb6a90e43e.jpg)
+![image.png](/lg-img/a58e062aa8.jpg)
 
 以上代码注意如下几点：
 
@@ -559,7 +559,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786291750045/4c98024a3af94f1fab93ad11076435c1.jpg)
+![image.png](/lg-img/b5e47583f1.jpg)
 
 可以看到基于step1进行checkpoint重放，node_a节点没有执行，只有node_b节点执行。
 
@@ -660,7 +660,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786291750045/06645914325f415da1ba92d436455246.jpg)
+![image.png](/lg-img/e729cfaed7.jpg)
 
 以上代码注意如下几点：
 
@@ -755,7 +755,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786291750045/670c8c42fddd44c4bf95fd24efc8e706.jpg)
+![image.png](/lg-img/86b12e31e9.jpg)
 
 以上代码注意如下几点：
 
@@ -776,7 +776,7 @@ if __name__ == "__main__":
 
 特别注意：持久化存储支持的数据库可以通过“https://pypi.org/search/[”查看，搜索“langgraph-checkpoint-\*”查看对应需要安装的依赖和使用方式。](https://pypi.org/search/?o=&q=langgraph-checkpoint&page=2”查看，搜索“langgraph-checkpoint-*”查看对应需要安装的依赖和使用方式。)
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786291750045/985df7200fcb46f0a864e76b3d7703bc.jpg)
+![image.png](/lg-img/69697e536b.jpg)
 
 ### **3.5.1. PostgreSQL搭建与操作**
 
@@ -903,13 +903,13 @@ psql连接数据库验证参数解释如下：
 
 按照如下操作通过Navicate连接PostgreSQL。
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786291750045/95be5cf300b84ba89a3773661e2518cf.jpg)
+![image.png](/lg-img/1350b09a97.jpg)
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786291750045/9154cd1f5a3d4bebb584f394fab700d2.jpg)
+![image.png](/lg-img/09769ab273.jpg)
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786291750045/68fa73a6ec99493aa49b3c4a9d393f78.jpg)
+![image.png](/lg-img/d369df3e7f.jpg)
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786291750045/13bc662d62bb41b0bd89def012c0859a.jpg)
+![image.png](/lg-img/fa36e0e504.jpg)
 
 新建查询，测试如下语句：
 
@@ -1040,7 +1040,7 @@ print(f"result:{result}")
 
 以上代码当运行第一次时，在当前代码目录下会生成“checkpoints.db”文件，当第二次运行后会从该文件中获取到上次运行的状态，基于上次状态进行更新状态。
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786291750045/e4308f5d016e4206abc41229f0159a62.jpg)
+![image.png](/lg-img/95458e7f9b.jpg)
 
 以上代码需要注意“sqlite3.connect("checkpoints.db", check_same_thread=False)”中的check_same_thread参数设置为False表示允许多个线程安全地共享同一个连接对象。
 
@@ -1182,7 +1182,7 @@ with PostgresSaver.from_conn_string(DB_URI) as checkpointer:
 
 整个流程是确定的，LLM 只在特定节点被调用（识别意图、生成回复），而不是自主决定整个流程，所以我们这里使用LangGraph来实现这个业务需求。
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786291750045/885369804f5f4116bb0a5ccfc528dcad.jpg)
+![image.png](/lg-img/53606d662f.jpg)
 
 运行代码前，首先需要运行起来docker中的PostgreSQL:
 
@@ -1437,7 +1437,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786291750045/c07addc78d4f405899df07999f99708b.jpg)
+![image.png](/lg-img/88a6f22d8f.jpg)
 
 当多次重复运行代码后，可以看到最终每个thread_id输出的result['messages']会有之前的状态。
 
@@ -1804,7 +1804,7 @@ docker start postgres16
 
 在项目中断启动LangGraph dev:
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786291750045/dadaeb38b51e45608d535820149aeba7.jpg)
+![image.png](/lg-img/c2ef02090d.jpg)
 
 **3.** [**启动client.py**](http://启动client.py)**，输入如下对话**
 

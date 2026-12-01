@@ -23,7 +23,7 @@ LangGraph 为节点级容错提供了三种可组合的机制：重试（Retry�
 
 它们按固定顺序协作：节点执行时可能被超时中断(抛 NodeTimeoutError)；节点抛异常后,重试策略决定是否重试；重试耗尽后,错误处理器接管,执行对应路由。
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786895935083/909b30fae5ee459f8728e843474b0a15.jpg)
+![image.png](/lg-img/e435b27b9a.jpg)
 
 ## 5.2. **重试策略（RetryPolicy）**
 
@@ -92,7 +92,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786895935083/e8a9050c9b7b4cd79e881ca827ec9f2b.jpg)
+![image.png](/lg-img/daec48e9d8.jpg)
 
 以上代码注意点如下：
 
@@ -196,7 +196,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786895935083/c37c70baace247359f55aaa58f1ec8a9.jpg)
+![image.png](/lg-img/499e30a848.jpg)
 
 以上代码注意如下几点：
 
@@ -259,7 +259,7 @@ asyncio.run(main())
 
 以上代码运行后结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786895935083/e6bc4fd82d7144b3bc6bd93c1d83339c.jpg)
+![image.png](/lg-img/c1d6f3ebb5.jpg)
 
 以上代码注意如下几点：
 
@@ -323,7 +323,7 @@ asyncio.run(main())
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786895935083/1f57548e296a444da070b04846649a3f.jpg)
+![image.png](/lg-img/3436b29a82.jpg)
 
 以上代码运行注意如下几点：
 
@@ -491,7 +491,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786895935083/dc7d127920384b2b903d34b9806eb04a.jpg)
+![image.png](/lg-img/3ad6035252.jpg)
 
 以上代码注意如下几点：
 
@@ -613,7 +613,7 @@ asyncio.run(main())
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786895935083/5d04706682aa4ea98b1bd88bfd762115.jpg)
+![image.png](/lg-img/18fa855002.jpg)
 
 以上代码需要注意如下几点：
 

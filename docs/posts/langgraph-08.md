@@ -76,7 +76,7 @@ if __name__ == "__main__":
 
 以上代码运行后，结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1787537792020/7e8e80b7ca074f1291cd1c44b1e5bb83.jpg)
+![image.png](/lg-img/6de231b3b5.jpg)
 
 以上代码注意如下几点：
 
@@ -185,7 +185,7 @@ if __name__ == "__main__":
 
 以上代码运行后结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1787537792020/ccbced0963304b98ab202f7bda78ab0c.jpg)
+![image.png](/lg-img/b2f25dacc7.jpg)
 
 以上代码注意点：
 
@@ -199,7 +199,7 @@ if __name__ == "__main__":
 
 需要注意的是：即使共享字段，子图也可以拥有父图没有的私有字段。这些字段只在子图内部可见（子图的节点可以读写），不会进入父图状态，也不会出现在父图的最终输出里。
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1787537792020/8b92815fcb924df5a4db11dd37801a62.jpg)
+![image.png](/lg-img/fd18673680.jpg)
 
 关于这部分案例，可以参考 8.1 子图介绍部分。下面通过一个案例演示子图私有字段的使用。
 
@@ -645,7 +645,7 @@ if __name__ == "__main__":
 
 以上代码运行后结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1787537792020/76ee08d6fb0b436592b7444476298087.jpg)
+![image.png](/lg-img/11ea45bd3c.jpg)
 
 以上代码注意如下：per-thread 子 Agent 被 LLM 并行调用时，两个并发调用写同一 namespace 会冲突。ToolCallLimitMiddleware(tool_name=..., run_limit=1) 限制同一工具单次只能执行一次，从根源上避免并行。
 
@@ -765,7 +765,7 @@ if __name__ == "__main__":
 
 以上代码运行后可以看到“snap1”内容如下，graph.get_state(config, subgraphs=True) 返回的 snap.tasks 里，每个 task 对应一个当前挂起的子图任务，[task.name](http://task.name) 是子图在主图中的节点名，task.state 是子图状态快照。
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1787537792020/b88ced9a481d4f4e8a4d0e732136303f.jpg)
+![image.png](/lg-img/e9ddf605c0.jpg)
 
 ## 8.5. **综合案例**
 
@@ -777,7 +777,7 @@ if __name__ == "__main__":
 | **售前** | 咨询固定商品信息（规格/价格/物流） | **StateGraph** 子图（作为节点）                |
 | **售后** | 售后退款（查订单/物流/确认退款）   | **StateGraph** 子图（作为节点）                |
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1787537792020/1211ede083ba45d28ba4d9cba4233647.jpg)
+![image.png](/lg-img/583e644ed1.jpg)
 
 本案覆盖的知识点：
 

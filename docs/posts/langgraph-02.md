@@ -33,7 +33,7 @@ date: 2026-12-01
 
 拿到一个需求后，第一件事不是写代码，而是画出业务流程图，每个离散的步骤对应一个节点（一个单一职责的函数）。根据以上需求，可以画出如下流程图：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/850367f8e6a94a7b918202d7c889cb34.jpg)
+![image.png](/lg-img/5cc46a4f44.jpg)
 
 以上流程图构建注意：划分节点的时候，尽量划分细一些，这样方便后续编写业务逻辑，最好每个节点都是单一功能的函数。
 
@@ -337,11 +337,11 @@ if __name__ == "__main__":
 
 代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/a5a09184979d4fa08875f535b41eb7a0.jpg)
+![image.png](/lg-img/13ea1ba354.jpg)
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/1985f542fd2d46758e66e08118442472.jpg)
+![image.png](/lg-img/5d743a02ea.jpg)
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/3b098dcd9e7e415b8945a673f1c4a2e2.jpg)
+![image.png](/lg-img/4d3819aef3.jpg)
 
 以上代码注意如下几点：
 
@@ -360,7 +360,7 @@ LangGraph 官方文档归纳了五种最常用的"图结构模板"，称为工�
 * 工作流（Workflow）：执行路径是预定的。步骤按设计好的顺序走，可能在条件分支中有变化，但整体骨架固定。特点是确定性——你知道它每一步会做什么。适合"我知道怎么做，只需要自动化"的场景。
 * Agent：执行路径是动态的。LLM 自主决定调用哪些工具、调用多少次、什么时候结束。特点是自主性——它自己选择达成目标的路径。适合"我不确定具体怎么做，让 AI 自己探索"的场景。
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/0c0b214fa4ec43839a469189709f19de.jpg)
+![image.png](/lg-img/6634b4968f.jpg)
 
 如上图中，最左边是完全确定性的工作流（比如流水线式的文档处理），最右边是高度自主的 Agent（比如开放式对话助手），大多数实际系统介于两者之间——关键步骤走预定流程，细节处理交给 LLM 自主决策。
 
@@ -370,11 +370,11 @@ LangGraph 官方文档归纳了五种最常用的"图结构模板"，称为工�
 
 适用场景：任务可以分解为多个有序的子步骤，且每步的输出是下一步的输入。例如：文档翻译（翻译→校对→润色）、内容生成（大纲→正文→标题）、代码生成（需求分析→方案设计→代码编写→代码审查）。
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/55f84559a4ed45f3a030b10b2c328ad1.jpg)
+![image.png](/lg-img/254bf7d40c.jpg)
 
 **案例：产品文案流水线（生成→字数判断→扩写→润色）**
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/169a3fe87cee4c9f8f924194798fde3b.jpg)
+![image.png](/lg-img/727b3ad90f.jpg)
 
 该案例中首先通过大模型节点来生成指定产品文案，然后判断该文案字数是否满足40字符，如果不满足则进行扩写文案，然后进行润色。
 
@@ -460,7 +460,7 @@ if __name__ == "__main__":
 
 以上代码运行后结果：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/f68b392dff8b4bd694041642ccee1afb.jpg)
+![image.png](/lg-img/72b7157292.jpg)
 
 以上代码中add_conditional_edges 的第三个参数有两种写法：列表格式和字典格式。列表格式中路由函数直接返回节点名，如下：
 
@@ -504,11 +504,11 @@ builder.add_conditional_edges(
 
 在 Graph API 中，并行化的实现方式是：从同一个源节点出发，向多个不同节点添加边——这些节点会在同一步并行执行。所有并行节点完成后，在汇聚节点（aggregator）合并结果。
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/3f9b3243f47e4d33ae48cd36110e585f.jpg)
+![image.png](/lg-img/6351ffa5fc.jpg)
 
 **案例：商品评论多维分析（情感分析、关键词提取、垃圾检测）三路并行，最后汇总**
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/941a45ab36eb4d0f82570b41276376d3.png)
+![image.png](/lg-img/424ba802d4.png)
 
 ```python
 """
@@ -599,7 +599,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/60abd7d72de3455bb1d34289611fda0a.jpg)
+![image.png](/lg-img/531e09e5c7.jpg)
 
 以上代码注意如下几点：
 
@@ -612,11 +612,11 @@ if __name__ == "__main__":
 
 适用场景：输入的类型多样化，每种类型需要不同的处理逻辑。例如：客服工单分发（退款/技术/咨询走不同流程）、代码审查（按语言类型分配给不同的审查子流程）。
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/4ea0d0643bdb4507b96b4c5f4e049846.jpg)
+![image.png](/lg-img/2617df163e.jpg)
 
 **案例：客服工单自动分发系统，根据用户不同问题进行分类（退款、技术、一般咨询），然后通过不同的节点进行处理不同类别的问题。**
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/f628606e2a4c4c2e876d8822912b2451.png)
+![image.png](/lg-img/89bf7201f2.png)
 
 ```python
 """
@@ -730,7 +730,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/4ccc4553388b46eb87b1ec3000882c73.jpg)
+![image.png](/lg-img/5d82189691.jpg)
 
 ### **2.2.4. 工作流模式四：编排者-工作者（Orchestrator-Worker）**
 
@@ -740,13 +740,13 @@ if __name__ == "__main__":
 
 该模式与并行化的区别：并行化的子任务是预定义的（图中固定有 N 个节点），而编排器-工作者的子任务是动态生成的（根据输入内容运行时决定创建多少个 Worker）。
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/2c6d9bfb81394634b93827a813fc5b9e.jpg)
+![image.png](/lg-img/d19eac3d18.jpg)
 
 LangGraph 的 Send API 专为这个模式设计——编排器的条件边函数返回一个 Send 对象列表，框架自动为每个 Send 创建一个 Worker 实例并行执行，每个 Worker 拿到自己专属的输入。
 
 **案例：产品发布公告生成。该案例中首先由大模型生成指定产品的发布公告组成模块，然后针对每个模块动态派发Worker撰写，最后将多个Worker输出结果进行合并输出。**
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/24a5f1d418d345c9a3d00f1e92ff6c98.jpg)
+![image.png](/lg-img/1148c8fb90.jpg)
 
 ```python
 """
@@ -872,7 +872,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/e712547866b34129a9cb666dd2ebd657.jpg)
+![image.png](/lg-img/198441fbbd.jpg)
 
 以上代码注意如下几点：
 
@@ -887,11 +887,11 @@ if __name__ == "__main__":
 
 适用场景：输出质量有明确标准但需要迭代才能满足。例如：文案撰写（生成→打分→修改重来）、代码优化（生成→审查→重构）、翻译质量（翻译→校对→修正）。
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/f931026c14a245238cf6909ca8ce0143.jpg)
+![image.png](/lg-img/3904655a41.jpg)
 
 **案例：AI 文案审核系统。首先生成文案，再进行评估，如果超过3次则接受文案**
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/b9e3a0f8cb794e55b4eee7bca08680d8.jpg)
+![image.png](/lg-img/6c580a9c54.jpg)
 
 ```python
 """
@@ -992,7 +992,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/c2043f37cc0a4fe6a21287cd45edb6df.jpg)
+![image.png](/lg-img/e2a546a516.jpg)
 
 ## 2.3. **ToolRuntime&ToolNode**
 
@@ -1250,9 +1250,9 @@ LangGraph 提供了 本地开发服务器（langgraph dev）和配套的 Studi
 
 本地LangGraph服务器需要一个 LangSmith API Key（免费注册）,可以访问 [https://smith.langchain.com/settings](https://smith.langchain.com/settings) 创建 API Key，稍后写入项目的 .env 文件。
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/1559d69708b6478d8794ddd408018299.jpg)
+![image.png](/lg-img/9750bb9330.jpg)
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/2113c3c8df504e2d96fdb6364b3f3544.jpg)
+![image.png](/lg-img/4fb8beafba.jpg)
 
 创建好API Key后记得复制，稍后创建LangGraph项目需要使用。
 
@@ -1260,7 +1260,7 @@ LangGraph 提供了 本地开发服务器（langgraph dev）和配套的 Studi
 
 在Window中配置系统环境变量“PYTHONUTF8”,设置值为1。运行LangGraph时“langgraph-api”包某些文件需要使用UTF-8编码，否则运行中出现错误。
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/7dbe207192804568a93162e9cd249f05.jpg)
+![image.png](/lg-img/80696b3479.jpg)
 
 **3) 安装LangGraph CLI依赖**
 
@@ -1274,7 +1274,7 @@ pip install -U "langgraph-cli[inmem]"
 
 注意：LangGraph需要python>=3.11,[inmeminmem] 表示附带内存存储模式的依赖，适合开发和测试。这里我们使用的python环境是Conda管理的“langgraph_course” 
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/e817d864f24d47a997756ef1b79efdbd.jpg)
+![image.png](/lg-img/6c900198ea.jpg)
 
 **4) 创建LangGraph应用**
 
@@ -1296,7 +1296,7 @@ langgraph new path/to/your/app --template new-langgraph-project-python
 langgraph new D:\PyCharmSpace\LangGraphApp --template new-langgraph-project-python
 ```
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/afd36ec5b7994e219e5fef813bd278a1.jpg)
+![image.png](/lg-img/2d79bcb66c.jpg)
 
 注意：如果速度很慢，可以尝试开启VPN切换不同节点基于模版进行创建。
 
@@ -1304,7 +1304,7 @@ langgraph new D:\PyCharmSpace\LangGraphApp --template new-langgraph-project-pyth
 
 使用PyCharm打开创建好的项目，然后配置Python解析器:
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/75b03078a6264240b230d9b75077d6c7.jpg)
+![image.png](/lg-img/80245cdc83.jpg)
 
 然后切换到对应python环境中并进入到该项目目录中，执行如下命令安装LangGraph依赖：
 
@@ -1312,7 +1312,7 @@ langgraph new D:\PyCharmSpace\LangGraphApp --template new-langgraph-project-pyth
 pip install -e .
 ```
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/1fb991dc0b7943b1bd5bebf8c1d8af96.jpg)
+![image.png](/lg-img/5a4a9f6be2.jpg)
 
 注意：这里也可以通过CMD窗口进入到项目目录且切换到对应python环境中执行“pip install -e .”命令进行依赖安装。
 
@@ -1434,11 +1434,11 @@ DEEPSEEK_BASE_URL=https://api.deepseek.com
 langgraph dev
 ```
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/34a3ee439e4b4500889bcd0fe3b555ec.jpg)
+![image.png](/lg-img/00f803f293.jpg)
 
 启动LangGraph服务器之后，可以看到自动打开“Studio UI”,在浏览器中可以看到对应的页面（如果报错多等待一会进行刷新即可）：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/3fccc6a71fe94860969cc7dea9653419.jpg)
+![image.png](/lg-img/49d80dd3f6.jpg)
 
 **最后特别注意：langgraph dev 启动的是内存模式服务器，仅适合开发和测试；生产环境需要持久化存储后端，部署到服务器的图编译时不要自带 checkpointer，平台会自动注入持久化后端。**
 
@@ -1472,7 +1472,7 @@ langgraph dev
 
 **1) 首先将“env_**[**utils.py**](http://utils.py)**”和“init_**[**llm.py**](http://llm.py)**”两个文件复制到新建的LangGraph项目中**
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/f3807fb4bcc647a39c8997b98eb71108.jpg)
+![image.png](/lg-img/c2b8a5d504.jpg)
 
 **2) 然后将如下计算器Agent代码复制到项目的“**[**graph.py**](http://graph.py)**”文件中**
 
@@ -1572,11 +1572,11 @@ langgraph dev 启动后，你可以用 "agent" 这个别名调用它，例如
 
 打开终端，输入“langgraph dev”启动LangGraph服务器，启动后会自动打开浏览器，如果没有跳转到浏览器可以手动访问（Stduio UI）:
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/af98c46093eb40fd87bdd7e9046939be.jpg)
+![image.png](/lg-img/08339e7385.jpg)
 
 在Stdio UI中进行对话：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/4ceec18c2ddd4ce38cc5feea00dbf20a.jpg)
+![image.png](/lg-img/4adb493abd.jpg)
 
 ### **2.4.3. 基于现有项目构建LangGraph项目**
 
@@ -1757,11 +1757,11 @@ pip install -e .
 
 在终端执行“langgraph dev”启动Langgraph本地服务。
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/c8dc62455c7c4de2bfdbb75f29205623.jpg)
+![image.png](/lg-img/e426744993.jpg)
 
 对话测试：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/7179e3dcfb51425db7f1453c61d93b98.jpg)
+![image.png](/lg-img/304ee299de.jpg)
 
 **8) 配置第二个Agent（LangChain Agent）**
 
@@ -1803,11 +1803,11 @@ agent = create_agent(
 
 然后重启LangGraph服务器，可以在WebUI中看到对应的Agent:
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/16fafd0b729a4370b44c713d6b426eaa.jpg)
+![image.png](/lg-img/c8e4779fb3.jpg)
 
 勾选“weather_agent”可以进行如下对话：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1785210596066/fb611f10bb7a4a7fb9e170da7b65ee0c.jpg)
+![image.png](/lg-img/1ecc18f3c7.jpg)
 
 特别注意：LangChain Agent中不必指定checkpoint，因为 langgraph dev 会自动注入持久化后端。
 

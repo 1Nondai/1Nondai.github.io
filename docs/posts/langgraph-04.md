@@ -97,7 +97,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786292926083/822720b575454f7f8b529749798cc940.jpg)
+![image.png](/lg-img/40abd3569e.jpg)
 
 以上代码注意如下几点：
 
@@ -179,7 +179,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786292926083/19554b9ed7894c499d1d27d6c549a685.jpg)
+![image.png](/lg-img/9bae8fd040.jpg)
 
 以上代码注意如下几点：
 
@@ -197,7 +197,7 @@ if __name__ == "__main__":
 
 余弦相似度的数学本质是向量空间模型中夹角的余弦值，计算公式为两个向量的点积除以它们的模长乘积。对于n维向量A和B，公式可表示为：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786292926083/47f80957dcc5477d9bbf8b303f521be8.jpg)
+![image.png](/lg-img/a7b2c11ff8.jpg)
 
 其值范围在-1到1之间，1表示完全相同，-1表示完全相反，0表示无关。
 
@@ -286,7 +286,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786292926083/4d50ed190ad34ebdb8dd9f73d3a56d92.jpg)
+![image.png](/lg-img/0a1f110b35.jpg)
 
 以上代码注意如下几点：
 
@@ -442,9 +442,9 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786292926083/a8c4b447f498477bbb7d8dd2cdbd70dc.jpg)
+![image.png](/lg-img/90ff4103d0.jpg)
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786292926083/deceae2789574ee0b592bec9aa96632d.jpg)
+![image.png](/lg-img/d11f788515.jpg)
 
 以上代码中注意如下几点：
 
@@ -609,7 +609,7 @@ docker start postgres16
 
 业务背景：一个电商平台的智能购物助手。用户在多轮对话中会透露自己的偏好（"我一般穿M码"、"预算2000以内"、"不喜欢红色"），助手需要将这些信息持久化为用户画像。下次用户换一个新会话再来，助手仍然能读取到之前的画像，给出个性化推荐，而不需要用户重复介绍自己。
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786292926083/51356545452d4087b772da3d0ceeb8dc.jpg)
+![image.png](/lg-img/2cf9a295d9.jpg)
 
 ### **4.6.1. python脚本直接运行**
 
@@ -825,7 +825,7 @@ if __name__ == "__main__":
 
 运行代码前，如果PostgreSQL中有表和数据，需要删除对应表，以免影响后续存储。代码运行结果如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786292926083/56bf32a1e0614044a1385f1a45b70c48.jpg)
+![image.png](/lg-img/a3d64abce1.jpg)
 
 ### **4.6.2. langgraph dev部署运行**
 
@@ -1198,7 +1198,7 @@ docker start postgres16
 
 在项目中断启动LangGraph dev:
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786292926083/c5e83047482c447ba0440148da921ddc.jpg)
+![image.png](/lg-img/032f59cd11.jpg)
 
 **3.** [**启动client.py**](http://启动client.py)**，输入如下对话**
 
@@ -1214,4 +1214,4 @@ docker start postgres16
 
 可以看到对话内容中有存入对应的长期记忆，输出内容如下：
 
-![image.png](https://fynotefile.oss-cn-zhangjiakou.aliyuncs.com/fynote/fyfile/20/1786292926083/2b731dac76b54e44acefbf453a36d8db.jpg)
+![image.png](/lg-img/1aba7cb1ef.jpg)
