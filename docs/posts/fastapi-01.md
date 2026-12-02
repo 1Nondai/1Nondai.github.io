@@ -59,7 +59,7 @@ date: 2026-12-02
 | 协议 | HTTP | HTTP、HTTP2、WebSocket |
 | 典型框架 | Flask、Django（3.2 之前） | FastAPI、Django 3.2+ |
 
-一句话记：**WSGI 是给同步框架的，ASGI 是给异步框架的。** 要做流式输出、WebSocket、长连接，只能选 ASGI。
+记这一句就够了：**WSGI 是给同步框架的，ASGI 是给异步框架的。** 要做流式输出、WebSocket、长连接，只能选 ASGI。
 
 ## 三、FastAPI 是什么
 
@@ -271,7 +271,7 @@ app.add_middleware(
 )
 ```
 
-三个坑：
+下面这三条，我按被坑的顺序写：
 
 - **`allow_origins=["*"]` 和 `allow_credentials=True` 不能共存**。带 cookie 时浏览器不允许通配，必须写具体域名，否则控制台报 `The value of the 'Access-Control-Allow-Origin' header must not be the wildcard '*'`。
 - **预检请求（OPTIONS）不经过视图函数**，别在中间件里把 OPTIONS 拦掉，否则所有跨域 POST 全废。

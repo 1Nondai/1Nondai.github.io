@@ -80,7 +80,7 @@ engine = create_engine(
 )
 ```
 
-两个参数值得单独说：
+这两个参数得单独看一眼：
 
 - `pool_recycle=3600`：MySQL 默认 `wait_timeout` 是 8 小时，连接空闲超过就被服务端踢掉，而你本地池子里还以为它是活的。不设这个，第二天早上第一个请求必然报 `Lost connection`。
 - `pool_pre_ping=True`：每次取连接前先探活，代价是一次轻量 round-trip，换掉整类「连接已失效」的报错。
@@ -143,7 +143,7 @@ class Employee(Base):
 | `insert_default=func.now()` | SQL 函数默认值 | 时间戳，由数据库算 |
 | `onupdate=func.now()` | 更新时自动刷新 | 修改时间 |
 
-`default` 和 `insert_default` 的区别值得记：前者是 Python 算好一个值塞进去，后者是把 `NOW()` 写进 DDL，由数据库执行。跨时区、多实例部署时，后者更可靠——以数据库的时钟为准。
+`default` 和 `insert_default` 不一样，这点我搞错过：前者是 Python 算好一个值塞进去，后者是把 `NOW()` 写进 DDL，由数据库执行。跨时区、多实例部署时，后者更可靠——以数据库的时钟为准。
 
 `DECIMAL(10, 2)` 的 10 是总位数、2 是小数位，最大能存 `99999999.99`。金额字段不要用 float，浮点存钱迟早出事。
 
@@ -263,7 +263,7 @@ __table_args__ = (
 
 最后那个字典是建表选项，`comment` 是表注释，`mysql_charset` 管字符集。
 
-四件事值得记：
+说到这儿有四件事得留意：
 
 1. **索引不是越多越好。** 每个索引都拖慢写入、占磁盘。区分度低的字段（性别、是否离职）单独建索引基本没用，优化器宁愿全表扫。
 2. **复合索引看最左。** 不在最左位置的字段用不上索引。
@@ -298,7 +298,7 @@ __table_args__ = (
 | `dict` / `list` | `JSON` | JSON | JSONB（PG 用 JSONB） |
 | `enum.Enum` | `Enum(SexValue)` | ENUM 或 VARCHAR | 原生 ENUM 或 VARCHAR |
 
-三个坑：
+几个我踩过的：
 
 1. **`String` 不写长度，MySQL 会报错**。`VARCHAR` 必须有长度，PG 可以不带。写 `String(200)` 两边都能跑。
 2. **`DateTime` 不带时区，跨时区必错**。要么全用 UTC 存，要么用 `DateTime(timezone=True)`。

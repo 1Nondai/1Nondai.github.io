@@ -340,7 +340,7 @@ class User(Base):
     )
 ```
 
-三个要点：
+三处要留意：
 
 1. **`secondary` 可以直接写表名字符串**，不用先建 `Table` 对象。
 2. **`viewonly=True` 必须加**，否则两套写入路径打架，报 `SAWarning: relationship will copy ...`。
