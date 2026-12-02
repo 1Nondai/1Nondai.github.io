@@ -8,7 +8,7 @@ hero:
   actions:
     - theme: brand
       text: 看文章
-      link: /posts/post1
+      link: /posts/pitfalls-ragkit
     - theme: alt
       text: GitHub
       link: https://github.com/1Nondai
