@@ -35,6 +35,7 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },
+      { text: 'Python 全栈', link: '/posts/fastapi-01' },
       { text: 'RAG 笔记', link: '/posts/rag-course-01' },
       { text: 'Learn-langgraph', link: '/posts/langgraph-01' },
       { text: 'Learn-langchain', link: '/posts/lc-01' },
@@ -45,6 +46,18 @@ export default defineConfig({
       { text: 'LLM Wiki', link: '/posts/llm-wiki' }
     ],
     sidebar: [
+      {
+        text: 'Python 全栈',
+        collapsed: false,
+        items: [
+          { text: '一：FastAPI 框架入门', link: '/posts/fastapi-01' },
+          { text: '二：路由和请求参数', link: '/posts/fastapi-02' },
+          { text: '三：SQLAlchemy 2.0 模型定义', link: '/posts/sqlalchemy-03' },
+          { text: '四：Session 的相关操作', link: '/posts/sqlalchemy-04' },
+          { text: '五：模型类之间的关联关系', link: '/posts/sqlalchemy-05' },
+          { text: '六：FastAPI 和 SQLAlchemy 的整合', link: '/posts/fastapi-06' }
+        ]
+      },
       {
         text: 'RAG 笔记',
         collapsed: false,

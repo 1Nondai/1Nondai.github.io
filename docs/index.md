@@ -41,6 +41,7 @@ features:
 
 ## 最近更新
 
+- [Python 全栈系列（六篇）](/posts/fastapi-01) —— FastAPI 路由与参数、SQLAlchemy 2.0 模型与 Session、关联关系、整合 CRUD
 - [ragkit 踩过的坑](/posts/pitfalls-ragkit) · [ERP 采购助手踩过的坑](/posts/pitfalls-erp) · [agent-workspace 踩过的坑](/posts/pitfalls-agent-workspace) —— 三个项目分别汇总，含实测数字
 - [项目评测集怎么搭、怎么跑、怎么卡门禁](/posts/eval-methodology) —— 从造题到 CI 门禁的完整流程
 - [Learn-Langfuse](/posts/learn-langfuse) —— 从 0 到 1 给 RAG 和 Agent 装观测：旁路设计、五个坑、评测闭环
