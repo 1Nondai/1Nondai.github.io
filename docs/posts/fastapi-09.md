@@ -5,23 +5,23 @@ date: 2026-12-02
 
 欢迎观看火龙果的笔记。
 
-写过最大的一个接口文件是 800 行，里面混着路由、SQL、业务判断和响应拼接。改一个字段要在四个地方翻。
+我写过一个 800 行的接口文件，路由、SQL、业务判断、响应拼接全在一起。后来要给同一个功能加个内部调用入口，发现只能复制一份。
 
-分层不是为了好看，是为了让「改一处」真的只改一处。
+分层不是为了好看。是为了「改一处」真的只改一处。
 
-## 一、四层各管什么
+## 一、四层各自管什么
 
 ```
-api/       路由层：收参数、调服务、返回响应，不写业务
-service/   业务层：校验、编排、事务边界
-repo/      数据层：只跟数据库打交道，不发 HTTPException
+api/       收参数、调服务、返回响应，不写业务
+service/   校验、编排、定事务边界
+repo/      只跟数据库说话
 models/    ORM 模型
 schemas/   Pydantic 模型
 ```
 
-一句话记：**路由不碰数据库，入库不出 repo，业务错误抛异常、由路由翻译成 HTTP。**
+一句话：**路由不碰数据库，入库不出 repo，业务出错抛异常、路由层翻译成 HTTP。**
 
-## 二、先看反面：所有东西堆在路由里
+## 二、先看看不分层长什么样
 
 ```python
 @app.post("/emps")
@@ -35,9 +35,9 @@ def create_emp(payload: EmpCreate, db: DbSession):
     return emp
 ```
 
-问题：这段逻辑只能被 HTTP 调用。要写脚本批量导入、要加一个内部接口复用，只能复制一遍。而且它没法单测——测它就得起一个 HTTP 客户端。
+功能没问题。但这段逻辑被焊死在 HTTP 上：要写个脚本批量导数据，得复制一遍；要给它写测试，得起一个 TestClient。
 
-## 三、数据层：只管数据库
+## 三、数据层只管数据库
 
 ```python
 class EmpRepo:
@@ -53,9 +53,9 @@ class EmpRepo:
         return emp
 ```
 
-数据层不抛 `HTTPException`——它不知道 HTTP 是什么。找不到就返回 `None`，让上层决定怎么处理。
+注意它不抛 `HTTPException`——一个只跟数据库打交道的类，不该知道 HTTP 是什么。找不到就返回 `None`，让上层决定怎么办。
 
-## 四、业务层：校验 + 编排 + 事务
+## 四、业务层做判断和事务
 
 ```python
 class EmpService:
@@ -72,11 +72,11 @@ class EmpService:
         return emp
 ```
 
-注意这里抛的是自定义的 `BizError`，不是 `HTTPException`。业务层只知道「这是个冲突」，具体映射成 409 还是 400 是接口层的事。
+抛的是 `BizError`，不是 `HTTPException`。业务层只知道「这撞了，是冲突」，至于回 409 还是 400，那是接口层的事。
 
-好处很直接：同一个 `EmpService.create()` 可以被 HTTP 接口、定时任务、命令行脚本共用。
+好处是这一层谁都能用：HTTP 接口、定时任务、命令行脚本，同一份 `EmpService.create()`。
 
-## 五、路由层：只做三件事
+## 五、路由只剩三件事
 
 ```python
 @router.post("", response_model=EmpOut, status_code=201)
@@ -84,7 +84,7 @@ def create_emp(payload: EmpCreate, db: DbSession):
     return EmpService(db).create(payload)
 ```
 
-收参数、调服务、返回。异常交给全局处理器统一翻译：
+收参数、调服务、返回。异常丢给全局处理器：
 
 ```python
 @app.exception_handler(BizError)
@@ -95,9 +95,9 @@ async def biz_error_handler(request: Request, exc: BizError):
     )
 ```
 
-这样业务层哪里抛 `BizError`，前端都拿到同一个格式，不用每个接口写 try。
+这样业务层随便抛，前端永远拿到同一个格式。不用每个接口都写 try。
 
-## 六、依赖注入把服务装配起来
+## 六、服务也用依赖注入装配
 
 ```python
 def get_emp_service(db: DbSession) -> EmpService:
@@ -110,47 +110,50 @@ def get_emp(emp_id: int, svc: EmpSvc):
     return svc.get_or_404(emp_id)
 ```
 
-测试的时候换成 `app.dependency_overrides[get_emp_service] = lambda: FakeService()`，一行假实现就能测路由，不用碰数据库。
+看着像多绕了一圈，其实就是给测试留了个口子：
 
-## 七、目录长什么样
+```python
+app.dependency_overrides[get_emp_service] = lambda: FakeService()
+```
+
+一行假实现，路由测试就不用碰数据库了。
+
+## 七、目录
 
 ```
 app/
 ├── main.py
-├── core/
-│   ├── config.py          配置
-│   ├── database.py        engine / SessionLocal / get_db
-│   ├── errors.py          BizError + 异常处理器
-│   └── security.py        哈希、JWT
+├── core/          config、database、errors、security
 ├── api/
-│   ├── deps.py            DbSession、CurrentUser 等别名
+│   ├── deps.py    各种 Annotated 别名
 │   └── v1/
-│       ├── emp.py         路由
+│       ├── emp.py
 │       └── auth.py
 ├── services/
-│   └── emp_service.py
 ├── repos/
-│   └── emp_repo.py
 ├── models/
 ├── schemas/
 └── tests/
 ```
 
-按功能拆文件（`emp.py` 全套）而不是按类型拆（`all_routers.py`）——后者的文件会无限膨胀，前者的边界清楚。
+按功能拆文件，别按类型拆。`all_routers.py` 这种文件我吃过亏——它只会越来越大，最后又是一个 800 行。
 
 ## 八、什么时候不用分层
 
-小项目、脚本、一次性接口，堆在一起更省事。判断标准很简单：
+小项目别搞。判断标准就三条，占一条再说：
 
-- 一个文件超过 300 行 → 该拆
-- 同一段逻辑在两处出现 → 该抽
-- 想写单测但必须起数据库 → 该分数据层
+- 一个文件过 300 行
+- 同一段逻辑出现在两处
+- 想写单测，但必须起数据库
 
-**分层是有成本的**：多写两个文件、多一次跳转。所以别为了「架构感」上来就五层，先从「路由 + 服务」两层开始，等 repo 真需要复用再加。
+分层是有成本的：多两个文件，多一次跳转，调试时多按几次跳转键。所以我一般从「路由 + 服务」两层起，等 repo 真的需要复用了再加。
 
-## 九、三个常见误区
+## 九、几个容易走歪的地方
 
-1. **在 repo 里做业务判断。** 「余额不足就返回 None」这种是业务，应该抛异常，让上层决定。
-2. **service 返回 ORM 对象给前端序列化。** 一旦 Session 关闭、属性过期，就报 `DetachedInstanceError`。让 service 返回 ORM 对象没问题，但要保证序列化发生在 Session 内，或者返回 schema。
-3. **事务边界散在各处。** 一个业务操作只允许在一个地方 commit。我的习惯是只在 service 层 commit，repo 层从不 commit。
+**在 repo 里做业务判断**。「余额不足返回 None」这种是业务，应该抛异常让上层决定。
 
+**service 把 ORM 对象丢给前端序列化**。Session 一关、属性一过期，就 `DetachedInstanceError`。要么在 Session 内转成 schema，要么保证序列化发生在关之前。
+
+**事务四处提交**。一个业务操作只在一个地方 commit。我的习惯是 repo 层从不 commit，只在 service 层提交。
+
+就这样。
