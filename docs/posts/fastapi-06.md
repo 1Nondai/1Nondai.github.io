@@ -141,17 +141,25 @@ async def list_emps(db: AsyncSession = Depends(get_db)):
 
 ```python
 from contextlib import asynccontextmanager
+from sqlalchemy.ext.asyncio import create_async_engine
+
+async_engine = create_async_engine(
+    "mysql+aiomysql://root:pwd@localhost:3306/demo?charset=utf8mb4"
+)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # 启动：建表（开发期用，生产用 alembic upgrade head）
-    Base.metadata.create_all(engine)
+    async with async_engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
     yield
     # 关闭：释放连接池
-    engine.dispose()
+    await async_engine.dispose()
 
 app = FastAPI(lifespan=lifespan)
 ```
+
+异步引擎上不能直接 `Base.metadata.create_all(engine)`——那是同步 API，会报 `MissingGreenlet`。要用 `run_sync` 把它丢进线程池执行。
 
 `@app.on_event("startup")` 的老写法已经弃用，现在是 `lifespan`。它还有个好处：启动和关闭写在一起，不会像两个独立事件那样忘记清理。
 

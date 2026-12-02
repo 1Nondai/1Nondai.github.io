@@ -9,6 +9,21 @@ date: 2026-12-02
 
 这一篇从「为什么要前后端分离」讲到第一个能跑起来的接口，最后解决一个国内开发者都撞过的问题：文档页打不开。
 
+## 这一套的环境
+
+三年前的笔记里常见 Python 3.7 + `virtualenv` + `pip install fastapi[all]`，这几样现在都变了。下面按当前版本走：
+
+| 组件 | 版本 | 变化 |
+| --- | --- | --- |
+| Python | 3.12（最低 3.11） | FastAPI 0.165 起要求 3.11+ |
+| FastAPI | 0.165 | 稳定版 |
+| Pydantic | 2.x | v1 的 `Config` 类、`validator` 已弃用 |
+| SQLAlchemy | 2.1 | 2.0 之后 `future=True` 成为默认，不用再写 |
+| uv | 最新 | 装依赖用它，比 pip 快一个数量级 |
+| MySQL / PostgreSQL | 8.4 / 17 | 驱动：`pymysql` / `psycopg`（3.x） |
+
+版本不是重点，重点是那些「照抄旧教程就报错」的地方，后面遇到会标出来。
+
 ## 一、两种 Web 开发模式
 
 **前后端不分离**：客户端看到的内容和所有界面效果，由同一个服务端提供。模板在后端渲染，浏览器拿到的是拼好的 HTML。
@@ -67,7 +82,7 @@ FastAPI 是一个现代、快速的 Web 框架，用于构建 API。它建立在
 一个项目一个虚拟环境，这没什么好争的。老教程里的 `virtualenv` 现在可以不用了，标准库自带 `venv`，或者用 uv 更快：
 
 ```bash
-# 用 uv（推荐，装依赖快一个数量级）
+# 用 uv（推荐）
 uv venv
 uv pip install "fastapi[standard]"
 

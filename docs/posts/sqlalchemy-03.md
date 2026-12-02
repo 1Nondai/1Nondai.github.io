@@ -26,6 +26,12 @@ ORM 的意思是 Object Relational Mapper，关系对象映射器：把 Python �
 
 一个数据库通常只建一个 Engine，全局复用。
 
+```bash
+uv pip install "sqlalchemy>=2.0" pymysql
+```
+
+sync 用 `pymysql`，异步用 `aiomysql`；PostgreSQL 分别是 `psycopg[binary]` 和 `asyncpg`。
+
 ```python
 from sqlalchemy import create_engine
 
