@@ -257,7 +257,7 @@ async def data(user: User):
 
 | 过时 | 现在 | 说明 |
 | --- | --- | --- |
-| `Union[str, None]` | `str | None` | Python 3.10+ 直接用管道 |
+| `Union[str, None]` | `str \| None` | Python 3.10+ 直接用管道 |
 | `Query(regex="...")` | `Query(pattern="...")` | 0.100 起改名 |
 | `@validator("x")` | `@field_validator("x")` | pydantic v2 改名，且要 `@classmethod` |
 
