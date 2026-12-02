@@ -263,7 +263,133 @@ async def data(user: User):
 
 这三处不改也能跑，但会有警告，读代码的人也会愣一下。既然要更新，就一起换掉。
 
-## 五、小结
+## 五、Header、Cookie 和表单
+
+前面三种参数（路径、查询、body）之外，还有三个入口。它们的声明方式和查询参数一样，FastAPI 按类型自动判断来源。
+
+### 1）Header
+
+```python
+from typing import Annotated
+from fastapi import Header
+
+@app.get("/who")
+def who(
+    user_agent: Annotated[str | None, Header()] = None,
+    x_token: Annotated[str | None, Header()] = None,
+):
+    return {"ua": user_agent, "token": x_token}
+```
+
+两个细节：
+
+- **下划线自动转横线**：`user_agent` 对应请求头 `user-agent`，不用手动写 `alias`。
+- 想关掉这个转换，传 `convert_underscores=False`。
+
+### 2）Cookie
+
+```python
+from fastapi import Cookie
+
+@app.get("/me")
+def me(session_id: Annotated[str | None, Cookie()] = None):
+    return {"session_id": session_id}
+```
+
+### 3）表单与文件上传
+
+表单（`application/x-www-form-urlencoded`）不能用 Pydantic 模型接，要用 `Form`；文件用 `File` / `UploadFile`：
+
+```python
+from fastapi import File, Form, UploadFile
+
+@app.post("/upload")
+async def upload(
+    username: Annotated[str, Form()],
+    file: Annotated[UploadFile, File()],
+):
+    content = await file.read()
+    return {
+        "username": username,
+        "filename": file.filename,
+        "content_type": file.content_type,
+        "size": len(content),
+    }
+```
+
+依赖 `python-multipart`，装 `fastapi[standard]` 时已经带了。忘了装会报 `Form data requires "python-multipart" to be installed`。
+
+`UploadFile` 和 `bytes` 的区别：`UploadFile` 是流式的，大文件不会一次性读进内存，还能 `.seek()`；`bytes` 会全量载入，只适合小文件。
+
+```python
+# 落盘，不要 await file.read() 然后整体写
+@app.post("/upload2")
+async def upload2(file: UploadFile):
+    dst = f"uploads/{file.filename}"
+    with open(dst, "wb") as f:
+        while chunk := await file.read(1024 * 1024):   # 1MB 一块
+            f.write(chunk)
+    return {"saved": dst}
+```
+
+**别直接用 `file.filename` 拼路径**——那是客户端给的，可以包含 `../`。要么用 uuid 重命名，要么 `os.path.basename()` 一下。
+
+## 六、响应模型与状态码
+
+前面都在说「怎么收参数」，这一节说「怎么吐数据」。
+
+```python
+from pydantic import BaseModel, EmailStr
+
+class UserOut(BaseModel):
+    id: int
+    name: str
+    email: EmailStr            # password 故意不写，就不会漏出去
+
+@app.get("/users/{uid}", response_model=UserOut)
+def get_user(uid: int):
+    return fetch_from_db(uid)
+```
+
+`response_model` 干三件事：
+
+1. **过滤字段**：模型里没定义的字段不会返回，密码这类敏感字段天然安全
+2. **校验输出**：返回值不符合模型会直接 500，问题在自己这边暴露，而不是让前端拿到畸形数据
+3. **生成文档**：响应结构写进 OpenAPI
+
+常用的三个修饰参数：
+
+```python
+@app.get(
+    "/users/{uid}",
+    response_model=UserOut,
+    response_model_exclude_none=True,      # 值为 None 的字段不返回
+    response_model_exclude_unset=True,     # 只返回显式赋值过的字段
+    status_code=200,
+)
+def get_user(uid: int): ...
+```
+
+列表接口要写成 `response_model=list[UserOut]`。
+
+要返回完全自定义的响应（比如 HTML、文件流、204 空 body），就别走 response_model，直接返回 `Response`：
+
+```python
+from fastapi import Response
+from fastapi.responses import FileResponse, HTMLResponse
+
+@app.get("/download")
+def download():
+    return FileResponse("report.pdf", filename="报表.pdf", media_type="application/pdf")
+
+@app.get("/hello", response_class=HTMLResponse)
+def hello():
+    return "<h1>hi</h1>"
+```
+
+还有一点值得早点知道：**不要在一个接口里既 `return Response(...)` 又声明 `response_model`**，FastAPI 会尝试把 Response 对象当模型序列化，报一堆奇怪的错。
+
+## 七、小结
 
 FastAPI 的参数体系其实只有一句话：**从哪里来的参数，就用什么样的类型声明它。**
 

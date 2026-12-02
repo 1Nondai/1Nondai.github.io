@@ -259,7 +259,121 @@ dept = session.scalars(
 
 `joinedload` 配集合关系时会产生笛卡尔积（一行主表被复制多次），所以必须加 `.unique()`，不然报错或者数据重复。
 
-## 七、四条经验
+## 七、多对多带业务字段：关联对象模式
+
+`secondary` 那套写法有个前提：中间表只存两个外键。一旦中间表要记「谁在什么时候授予的角色」，`Table` 就不够了，得升级成「关联对象」（association object）。
+
+```python
+from datetime import datetime
+
+class UserRole(Base):
+    """中间表升级成模型，还能存额外字段"""
+    __tablename__ = "t_user_role"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("t_user.id"), primary_key=True)
+    role_id: Mapped[int] = mapped_column(ForeignKey("t_role.id"), primary_key=True)
+    granted_by: Mapped[str | None] = mapped_column(String(20))
+    granted_at: Mapped[datetime] = mapped_column(insert_default=func.now())
+
+    user: Mapped["User"] = relationship(back_populates="user_roles")
+    role: Mapped["Role"] = relationship(back_populates="user_roles")
+
+class User(Base):
+    __tablename__ = "t_user"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(20), unique=True)
+
+    user_roles: Mapped[list["UserRole"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    # 便捷访问：直接拿到角色列表，只读
+    roles: Mapped[list["Role"]] = relationship(
+        secondary="t_user_role", viewonly=True
+    )
+```
+
+三个要点：
+
+1. **`secondary="t_user_role"` 可以直接写表名字符串**，不用先定义 `Table` 对象。
+2. **`viewonly=True`** 表示这条关系只用于查询，写入必须走 `user_roles`。不加会有两套写入路径打架，报 `SAWarning: relationship will copy ...`。
+3. 授权要这样写，才有 `granted_by`：
+
+```python
+user.user_roles.append(UserRole(role=admin_role, granted_by="ops"))
+session.commit()
+```
+
+## 八、把 N+1 变成报错
+
+上一节讲的 `selectinload` 是「知道该预加载时」的解法。但人会忘。更狠的办法是让懒加载直接报错：
+
+```python
+class Dept(Base):
+    ...
+    emp_list: Mapped[list["Employee"]] = relationship(
+        back_populates="dept",
+        lazy="raise",          # 忘了预加载就报错，而不是悄悄发 N 条 SQL
+    )
+```
+
+配了 `lazy="raise"` 之后，没写 `options(selectinload(...))` 就访问 `dept.emp_list`，会抛：
+
+```
+sqlalchemy.exc.InvalidRequestError: 'Dept.emp_list' is not available due to lazy='raise'
+```
+
+这个报错很吵，但它出现在开发期，而不是用户抱怨「接口要 5 秒」的时候。我的习惯是：**所有集合关系一律 `lazy="raise"`**，用得着的查询显式预加载。
+
+还有两个配套工具：
+
+```python
+# 1) 只要子表里满足条件的部分
+from sqlalchemy.orm import contains_eager
+stmt = (
+    select(Dept)
+    .join(Dept.emp_list)
+    .where(Employee.is_leave == False)
+    .options(contains_eager(Dept.emp_list))
+)
+# join 的结果直接填进 emp_list，不再额外发查询
+
+# 2) 多对一方向，用 joinedload 一次拿回
+from sqlalchemy.orm import joinedload
+stmt = select(Employee).options(joinedload(Employee.dept))
+```
+
+`contains_eager` 和 `selectinload` 的差别：前者复用你已经写好的 join 条件（可以顺带过滤），后者是独立的 `IN` 查询（不能带过滤）。
+
+## 九、关联与删除：谁先消失
+
+有外键的删除顺序是个实战问题，两种思路。
+
+**思路一：应用层管（cascade）**
+
+```python
+emp_list: Mapped[list["Employee"]] = relationship(
+    back_populates="dept", cascade="all, delete-orphan"
+)
+```
+
+`session.delete(dept)` 时，SQLAlchemy 会先删掉所有员工，再删部门。缺点是需要把子对象加载进内存，一万条员工就得先查一万行。
+
+**思路二：数据库管（ON DELETE）**
+
+```python
+dept_id: Mapped[int | None] = mapped_column(
+    ForeignKey("t_dept.id", ondelete="SET NULL")
+)
+# 或者 ondelete="CASCADE"（子记录一起删）、ondelete="RESTRICT"（有子记录就禁止删）
+```
+
+数据库直接处理，不用加载对象，速度快。
+
+**但要小心**：`ondelete` 只在真实 SQL 层生效，而 SQLAlchemy 的 Session 里还缓存着那些对象，删完之后访问会拿到过期数据。所以用了 `ondelete`，删完最好 `session.expire_all()` 一下，或者在下次查询前 `expire`。
+
+我的选择是：**逻辑删除优先**（加 `is_deleted` 字段），物理删除只用在确实不需要留痕的表上。业务数据删干净了，出问题连查都没得查。
+
+## 十、四条经验
 
 1. **外键写在多的一侧。** 写错了关系能建起来，但查询会绕远路。
 2. **`back_populates` 两边都要写。** 只写一边，另一边的赋值不会同步，你会以为 ORM 坏了。

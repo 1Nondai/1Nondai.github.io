@@ -228,7 +228,79 @@ alembic current
 
 **自动生成之后一定要打开脚本看一遍。** Alembic 能识别加表、加列、加索引，但改类型、改约束这类操作经常生成得不完整，甚至反过来删数据。它是助手，不是保险。
 
-## 五、三条经验
+## 五、索引、约束和表选项
+
+字段定义完了，还有一半东西在 `__table_args__` 里：索引、唯一约束、检查约束、表注释。
+
+```python
+from sqlalchemy import Index, UniqueConstraint, CheckConstraint, text
+
+class Employee(Base):
+    __tablename__ = "t_emp"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    dept_id: Mapped[int | None] = mapped_column(ForeignKey("t_dept.id"))
+    name: Mapped[str] = mapped_column(String(20), nullable=False)
+    phone: Mapped[str | None] = mapped_column(String(20))
+    sal: Mapped[Decimal] = mapped_column(DECIMAL(10, 2), default=0)
+    is_leave: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    __table_args__ = (
+        UniqueConstraint("name", name="uq_emp_name"),
+        UniqueConstraint("phone", name="uq_emp_phone"),
+        Index("ix_emp_dept_leave", "dept_id", "is_leave"),      # 复合索引，顺序有意义
+        CheckConstraint("sal >= 0", name="ck_emp_sal"),
+        {"comment": "员工表", "mysql_charset": "utf8mb4"},
+    )
+```
+
+四件事值得说清。
+
+**1）索引不是越多越好。** 每个索引都会拖慢写入、占磁盘。区分度低的字段（性别、是否离职）单独建索引几乎没用，因为一次查询能命中一半数据，优化器宁愿全表扫。
+
+**2）复合索引的顺序决定它能不能用上。** `(dept_id, is_leave)` 能加速「按部门查」「按部门 + 是否离职查」，但加速不了「只按 is_leave 查」——最左前缀原则。所以高频单列查询要单独建。
+
+**3）唯一约束和唯一索引不是一回事。** `unique=True` 在列上建索引，`UniqueConstraint` 能跨列。复合唯一（比如「同一门店同一日期只能有一条排班」）只能用后者。
+
+**4）`primary_key=True` 之外，别手动给 MySQL 的自增列建索引。** 主键自带。
+
+关于主键还有个常被问的点：**自增 ID 还是 UUID？**
+
+| | 自增 int | UUID |
+| --- | --- | --- |
+| 写入性能 | 好（顺序追加） | 差（随机页分裂，MySQL 上尤其明显） |
+| 泄露信息 | 会（`/users/1` 能猜出总量） | 不会 |
+| 分布式 | 需要号段/雪花 | 天然 |
+
+我的做法是：**主键用自增 int，对外暴露用另一个 UUID 列**。既不让写入变慢，也不让别人数出你有多少用户。
+
+## 六、类型对照表
+
+这一步最容易想当然：Python 类型写 `str`，数据库里到底是 varchar 还是 text？对照一下：
+
+| Python | SQLAlchemy | MySQL | PostgreSQL |
+| --- | --- | --- | --- |
+| `int` | `Integer` / `BigInteger` | INT / BIGINT | INTEGER / BIGINT |
+| `str` | `String(200)` | VARCHAR(200) | VARCHAR(200) |
+| `str`（长文本） | `Text` | TEXT | TEXT |
+| `bool` | `Boolean` | TINYINT(1) | BOOLEAN |
+| `Decimal` | `DECIMAL(10, 2)` | DECIMAL | NUMERIC |
+| `float` | `Float` | FLOAT | DOUBLE PRECISION |
+| `datetime` | `DateTime` | DATETIME | TIMESTAMP |
+| `date` | `Date` | DATE | DATE |
+| `bytes` | `LargeBinary` | BLOB | BYTEA |
+| `dict` / `list` | `JSON` | JSON | JSONB（PG 用 JSONB） |
+| `enum.Enum` | `Enum(SexValue)` | ENUM 或 VARCHAR | 原生 ENUM 或 VARCHAR |
+
+三个坑：
+
+1. **`String` 不写长度，MySQL 会报错**。`VARCHAR` 必须有长度，PG 可以不带。写 `String(200)` 两边都能跑。
+2. **`DateTime` 不带时区，跨时区必错**。要么全用 UTC 存，要么用 `DateTime(timezone=True)`。
+3. **PG 的 JSON 用 `JSONB`**，`JSON` 只是存文本，`JSONB` 才建索引、能查字段。
+
+金额还有一个：**`Float` 不要用来存钱**。`0.1 + 0.2 != 0.3` 在数据库里一样成立，对账时差一分钱能查一天。用 `DECIMAL`，Python 侧用 `Decimal`，别用 `float`。
+
+## 七、三条经验
 
 1. **一个 Engine，一个 Base。** 到处 `create_engine` 会建出一堆连接池，把数据库连接数吃光。
 2. **`Mapped[int | None]` 和 `nullable=True` 要一起用。** 只写 `nullable=True`，类型检查器仍认为它非空，代码里到处 `# type: ignore`。

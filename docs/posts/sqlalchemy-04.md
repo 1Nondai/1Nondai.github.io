@@ -281,7 +281,132 @@ async with AsyncSessionLocal() as session:
 
 `session.get()` 也一样要 `await`——这是最容易漏的一个，漏了不报错，只是拿到一个协程对象。
 
-## 十、小结
+## 十、事务与并发
+
+前面所有操作都默认「一个请求一个事务」。真出了并发，还得知道三样东西。
+
+### 1）嵌套事务：savepoint
+
+```python
+with SessionLocal.begin() as session:
+    session.add(User(name="a"))          # 外层事务
+
+    try:
+        with session.begin_nested():      # 打一个 savepoint
+            session.add(User(name="a"))   # 唯一键冲突
+    except IntegrityError:
+        pass                              # 只回滚内层，外层还能继续
+
+    session.add(User(name="b"))
+```
+
+`begin_nested()` 生成的是 SAVEPOINT，内层失败只回滚到断点，外层不受影响。典型场景就是批量导入时「跳过重复行，其余照常写入」。
+
+注意：**savepoint 是数据库级别的，不是 SQLAlchemy 造的假象**。SQLite 支持，MySQL 的 InnoDB 支持，MyISAM 不支持。
+
+### 2）读已提交还不够：行锁
+
+两个人同时抢最后一件库存，先查后改的模式必然超卖：
+
+```python
+# 错误：查和改之间有窗口
+stock = session.get(Stock, 1)
+if stock.count > 0:
+    stock.count -= 1
+    session.commit()
+```
+
+正确做法是用 `SELECT ... FOR UPDATE` 把行锁住：
+
+```python
+stmt = select(Stock).where(Stock.id == 1).with_for_update()
+stock = session.scalars(stmt).one()
+if stock.count > 0:
+    stock.count -= 1
+session.commit()
+```
+
+`with_for_update()` 之后，第二个请求会阻塞在第一句，直到第一个事务提交。
+
+更稳的写法是条件更新，让数据库自己判断：
+
+```python
+result = session.execute(
+    update(Stock)
+    .where(Stock.id == 1, Stock.count > 0)
+    .values(count=Stock.count - 1)
+)
+if result.rowcount == 0:
+    raise HTTPException(409, "库存不足")
+session.commit()
+```
+
+`rowcount` 是 0 就说明条件没满足，一条 SQL 解决，不需要先查。
+
+### 3）乐观锁：加一个 version 列
+
+不想锁行的时候，加版本号：
+
+```python
+class Document(Base):
+    __tablename__ = "t_doc"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    content: Mapped[str] = mapped_column(Text)
+    version_id: Mapped[int] = mapped_column(default=0, nullable=False)
+
+    __mapper_args__ = {"version_id_col": version_id}
+```
+
+配上 `version_id_col`，SQLAlchemy 会自动在 UPDATE 里带上 `WHERE version_id = 读到的值`，并自增。两个人都读到了 version=3，先提交的变成 4，后提交的那条 UPDATE 影响 0 行，抛 `StaleDataError`。
+
+这样你至少能捕获到冲突，告诉用户「内容已被别人修改，请刷新」。而不是安静地覆盖掉别人的修改。
+
+## 十一、批量与性能
+
+一万行数据，`add_all` 和 `execute` 差一个数量级，这个差距值得记住。
+
+### 1）快速批量插入
+
+```python
+# 慢：每个对象都走一遍 ORM 工作单元
+session.add_all([User(name=f"u{i}") for i in range(10000)])
+
+# 快：直接 executemany
+session.execute(insert(User), [{"name": f"u{i}"} for i in range(10000)])
+session.commit()
+```
+
+`execute(insert(Model), list_of_dicts)` 走的是 DBAPI 的 `executemany`，一次网络往返发一批。十万行能在秒级完成，`add_all` 要等几分钟。
+
+老版本还有 `bulk_insert_mappings()` / `bulk_save_objects()`，2.0 起已被 `execute(insert())` 取代，新代码别用。
+
+### 2）流式读取大结果集
+
+```python
+# 危险：一百万行全读进内存
+for emp in session.scalars(select(Employee)):
+    process(emp)
+
+# 安全：分批取，边取边处理
+for emp in session.scalars(select(Employee).execution_options(yield_per=1000)):
+    process(emp)
+```
+
+`yield_per` 会让游标分批返回，内存占用稳定在 1000 行左右。导出报表、跑数据清洗必用。
+
+### 3）只取需要的列
+
+```python
+# 拿整行：所有字段都反序列化成对象
+session.scalars(select(Employee)).all()
+
+# 只拿两列：Row 元组，省内存也省时间
+session.execute(select(Employee.id, Employee.name)).all()
+```
+
+列表页只需要 id 和名字的时候，别 `select(Model)` 全查——多出来的字段既占带宽又占内存。
+
+## 十二、小结
 
 1. **Engine 是连接池，Session 是工作单元。** 前者全局一个，后者一个请求一个。
 2. **`scalars()` 要比 `execute()` 常用。** 前者直接给模型对象，后者给你 Row。

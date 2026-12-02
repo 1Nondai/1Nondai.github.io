@@ -193,7 +193,93 @@ async def custom_swagger_ui():
 
 不用改 FastAPI 源码——老办法是直接动库里的文件，升级一次就白改。现在用 `get_swagger_ui_html` 自己拼一个页面，升级不会失效。
 
-## 六、三条留给面试的
+## 六、RESTful 到底怎么设计
+
+前面说了「URL 表示资源、方法表示动作」，具体落地有四条规矩。
+
+**1）路径用名词，别用动词。**
+
+```
+GET    /users          查用户列表
+GET    /users/1        查单个用户
+POST   /users          新建
+PATCH  /users/1        局部更新（只改传了的字段）
+PUT    /users/1        整体替换
+DELETE /users/1        删除
+```
+
+`/getUserList`、`/deleteUserById` 这种是 RPC 风格，不是 restful。两种都能用，但一个项目里别混。
+
+**2）用状态码表达结果，别在 body 里再造一套 code。**
+
+| 状态码 | 含义 | 场景 |
+| --- | --- | --- |
+| 200 | OK | 查询、更新成功 |
+| 201 | Created | 新建成功，`Location` 头带新资源地址 |
+| 204 | No Content | 删除成功，无 body |
+| 400 | Bad Request | 参数格式错 |
+| 401 | Unauthorized | 没登录 / token 过期 |
+| 403 | Forbidden | 登录了但没权限 |
+| 404 | Not Found | 资源不存在（越权也常返回 404，避免探测） |
+| 409 | Conflict | 唯一键冲突 |
+| 422 | Unprocessable Entity | 能解析但业务校验不过（FastAPI 默认用它） |
+| 500 | Internal Server Error | 未捕获异常 |
+
+```python
+from fastapi import HTTPException, status
+
+@app.delete("/users/{uid}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_user(uid: int):
+    if not repo.delete(uid):
+        raise HTTPException(status_code=404, detail="用户不存在")
+```
+
+**3）列表接口必须有分页。**
+
+不分页的 `GET /users` 会在数据变多的那天把你送走。最少给 `skip` / `limit`，并且给上限：
+
+```python
+@app.get("/users")
+def list_users(skip: int = 0, limit: int = 20, db: Session = Depends(get_db)):
+    limit = min(limit, 100)          # 防止有人传 limit=100000
+    return db.scalars(select(User).offset(skip).limit(limit)).all()
+```
+
+**4）版本号放进路径。**
+
+`/v1/users`。等你要改字段时会感谢自己——线上还有客户端在调老接口，没有版本号就只能硬兼。
+
+## 七、CORS：前端联调必踩
+
+前端跑在 `localhost:5173`、后端在 `localhost:8000`，浏览器直接拦掉跨域请求。这不是后端写错了，是同源策略。
+
+```python
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "https://1nondai.github.io"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+```
+
+三个坑：
+
+- **`allow_origins=["*"]` 和 `allow_credentials=True` 不能共存**。带 cookie 时浏览器不允许通配，必须写具体域名，否则控制台报 `The value of the 'Access-Control-Allow-Origin' header must not be the wildcard '*'`。
+- **预检请求（OPTIONS）不经过视图函数**，别在中间件里把 OPTIONS 拦掉，否则所有跨域 POST 全废。
+- 生产环境白名单要收窄。`*` 是开发期的便利，不是配置项。
+
+静态文件同理：
+
+```python
+app.mount("/static", StaticFiles(directory="static"), name="static")
+```
+
+`mount` 放在路由声明之后，否则它会把 `/` 抢走。
+
+## 八、三条留给面试的
 
 1. **ASGI 和 WSGI 的区别**：一个异步多协议，一个同步 HTTP；FastAPI 走 ASGI，所以能做 WebSocket 和流式。
 2. **FastAPI 为什么快**：底层 Starlette 是 ASGI，加上 Pydantic 的校验用 Rust 实现（v2 的 core 是 pydantic-core），不是纯 Python 逐字段判断。

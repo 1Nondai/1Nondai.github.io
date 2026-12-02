@@ -270,7 +270,241 @@ def get_db():
 
 `DetachedInstanceError` 是最常见的那个。原因通常是把 ORM 对象返回给前端之后，序列化发生在 Session 关闭之后——懒加载属性这时候想查库，Session 已经没了。
 
-## 八、这一套够不够上生产
+## 八、工程结构：别把东西全塞 main.py
+
+能跑的 demo 和能维护的项目，差的就是目录。这是我用的骨架：
+
+```
+app/
+├── main.py              # 只做装配：建 app、挂路由、挂中间件
+├── core/
+│   ├── config.py        # 配置（env / pydantic-settings）
+│   ├── database.py      # engine、SessionLocal、get_db
+│   └── security.py      # 密码哈希、JWT
+├── models/              # ORM 模型，一张表一个文件
+│   ├── base.py          # Base + 公共字段
+│   ├── employee.py
+│   └── dept.py
+├── schemas/             # Pydantic 模型
+│   └── employee.py
+├── api/
+│   ├── deps.py          # 公共依赖（get_db、get_current_user）
+│   └── v1/
+│       ├── employee.py  # APIRouter
+│       └── dept.py
+└── tests/
+    ├── conftest.py
+    └── test_employee.py
+```
+
+`main.py` 该有多干净：
+
+```python
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.v1 import employee, dept
+from app.core.config import settings
+from app.core.database import lifespan
+
+app = FastAPI(title="员工管理", version="1.0.0", lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=True,
+                   allow_methods=["*"], allow_headers=["*"])
+app.include_router(employee.router, prefix="/v1/emps", tags=["员工"])
+app.include_router(dept.router, prefix="/v1/depts", tags=["部门"])
+```
+
+配置用 `pydantic-settings` 读环境变量：
+
+```python
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    db_url: str = "mysql+pymysql://root:123456@localhost/demo?charset=utf8mb4"
+    cors_origins: list[str] = ["http://localhost:5173"]
+    debug: bool = False
+
+settings = Settings()
+```
+
+`extra="ignore"` 很重要——`.env` 里常有别的工具写的变量，不忽略会直接启动失败。
+
+## 九、异常处理：别让 500 裸露出去
+
+默认行为是：未捕获异常 → 500 + 一段纯文本 `Internal Server Error`。前端拿不到任何有用信息，你拿到的是日志里的一坨堆栈。
+
+统一处理分两层。
+
+**第一层，业务异常类。**
+
+```python
+class BizError(Exception):
+    def __init__(self, code: str, message: str, status_code: int = 400):
+        self.code = code
+        self.message = message
+        self.status_code = status_code
+
+@app.exception_handler(BizError)
+async def biz_error_handler(request: Request, exc: BizError):
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"code": exc.code, "message": exc.message},
+    )
+```
+
+抛的时候就不用管 HTTP 细节：`raise BizError("EMP_NOT_FOUND", "员工不存在", 404)`。
+
+**第二层，兜底。**
+
+```python
+@app.exception_handler(Exception)
+async def unhandled_handler(request: Request, exc: Exception):
+    logger.exception("未处理异常 path=%s", request.url.path)   # 完整堆栈进日志
+    return JSONResponse(status_code=500, content={"code": "INTERNAL", "message": "服务器开小差了"})
+```
+
+关键是那句 `logger.exception`——堆栈必须落在自己手里，但**不能返回给客户端**。错误信息里经常带表名、SQL 片段、内部路径，全是最容易被利用的东西。
+
+另外，把 FastAPI 默认的 422 也收一下，前端处理起来更统一：
+
+```python
+from fastapi.exceptions import RequestValidationError
+
+@app.exception_handler(RequestValidationError)
+async def validation_handler(request: Request, exc: RequestValidationError):
+    first = exc.errors()[0]
+    return JSONResponse(
+        status_code=422,
+        content={"code": "INVALID_PARAM",
+                 "message": f"{'.'.join(map(str, first['loc']))}: {first['msg']}"},
+    )
+```
+
+## 十、测试：三个必会的技巧
+
+后端不写测试，改一个字段要手动点十遍接口。这一套配好，改动才敢下手。
+
+```bash
+uv pip install pytest httpx
+```
+
+### 1）用独立的内存库，别碰开发库
+
+```python
+# tests/conftest.py
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.main import app
+from app.core.database import get_db
+from app.models.base import Base
+
+@pytest.fixture()
+def client():
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,           # 内存库必须共用同一个连接
+    )
+    Base.metadata.create_all(engine)
+    TestingSession = sessionmaker(bind=engine, expire_on_commit=False)
+
+    def override_get_db():
+        db = TestingSession()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as c:
+        yield c
+    app.dependency_overrides.clear()
+```
+
+三个细节：
+
+- **`sqlite://` 加 `StaticPool`**：内存库是连接级的，不加 StaticPool，每个连接看到的是不同的空库，建的表立刻消失。
+- **`check_same_thread=False`**：TestClient 在多线程里跑，SQLite 默认禁止跨线程用同一连接。
+- **`app.dependency_overrides[get_db]`**：这就是依赖注入最好用的地方——不改一行业务代码，把生产库换成测试库。
+
+### 2）测试用事务包裹，跑完自动回滚
+
+```python
+@pytest.fixture()
+def db_session(client):
+    """每个用例一个事务，结束回滚，互不污染"""
+    ...
+```
+
+简单项目用一个库 + 每个用例自己清理也够。但用例一多，「上一条测试留下的数据」会让你半夜改测试。
+
+### 3）写断言，写三种
+
+```python
+def test_create_and_get(client):
+    # 1) 正常路径
+    r = client.post("/v1/emps", json={"name": "张三", "sal": "5000"})
+    assert r.status_code == 201
+    emp_id = r.json()["id"]
+
+    r = client.get(f"/v1/emps/{emp_id}")
+    assert r.status_code == 200
+    assert r.json()["name"] == "张三"
+
+    # 2) 边界：不存在
+    assert client.get("/v1/emps/999999").status_code == 404
+
+    # 3) 非法输入
+    r = client.post("/v1/emps", json={"sal": "-1"})
+    assert r.status_code == 422
+```
+
+第三种最容易漏，但它最有价值——你的校验规则到底生效没有，只看这个。
+
+```bash
+pytest -q            # 全跑
+pytest -q -k emp     # 只跑文件名含 emp 的
+pytest -x -vv        # 第一个失败就停，打印详细
+```
+
+## 十一、分页响应的统一格式
+
+前端最烦的就是每个列表接口格式都不一样。定一个壳子：
+
+```python
+from typing import Generic, TypeVar
+from pydantic import BaseModel
+
+T = TypeVar("T")
+
+class Page(BaseModel, Generic[T]):
+    items: list[T]
+    total: int
+    page: int
+    size: int
+
+@app.get("/v1/emps", response_model=Page[EmpOut])
+def list_emps(page: int = 1, size: int = 20, db: Session = Depends(get_db)):
+    size = min(size, 100)
+    total = db.scalar(select(func.count(Employee.id))) or 0
+    items = db.scalars(
+        select(Employee).order_by(Employee.id.desc())
+        .offset((page - 1) * size).limit(size)
+    ).all()
+    return {"items": items, "total": total, "page": page, "size": size}
+```
+
+`Page[T]` 泛型在 FastAPI 里能正常生成 OpenAPI 文档，比手写四个字段干净。
+
+`total` 用单独一条 `count(*)`，别 `len(items)`——后者只告诉你这一页有几条，前端算不出总页数。
+
+## 十二、这一套够不够上生产
 
 不够，但骨架对了。要上生产还差四样：
 
@@ -279,7 +513,7 @@ def get_db():
 3. **限流与超时**：连接池参数要按并发量算，`pool_size + max_overflow` 是单实例的并发上限。
 4. **慢查询日志**：`echo=True` 只适合调试，线上要用 `event.listen` 记录超过阈值的 SQL。
 
-## 九、收尾
+## 十三、收尾
 
 这六篇走完，从「装个框架」到「能跑的 CRUD」就通了。回头看，FastAPI 省事的本质是两件事：
 
