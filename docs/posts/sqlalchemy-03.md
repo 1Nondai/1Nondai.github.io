@@ -230,49 +230,55 @@ alembic current
 
 ## 五、索引、约束和表选项
 
-字段定义完了，还有一半东西在 `__table_args__` 里：索引、唯一约束、检查约束、表注释。
+字段定义完，还有一半东西放在 `__table_args__` 里。先看最小的样子：
 
 ```python
-from sqlalchemy import Index, UniqueConstraint, CheckConstraint, text
-
 class Employee(Base):
     __tablename__ = "t_emp"
-
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    dept_id: Mapped[int | None] = mapped_column(ForeignKey("t_dept.id"))
-    name: Mapped[str] = mapped_column(String(20), nullable=False)
-    phone: Mapped[str | None] = mapped_column(String(20))
-    sal: Mapped[Decimal] = mapped_column(DECIMAL(10, 2), default=0)
-    is_leave: Mapped[bool] = mapped_column(Boolean, default=False)
+    id: Mapped[int] = mapped_column(primary_key=True)
 
     __table_args__ = (
-        UniqueConstraint("name", name="uq_emp_name"),
         UniqueConstraint("phone", name="uq_emp_phone"),
-        Index("ix_emp_dept_leave", "dept_id", "is_leave"),      # 复合索引，顺序有意义
-        CheckConstraint("sal >= 0", name="ck_emp_sal"),
-        {"comment": "员工表", "mysql_charset": "utf8mb4"},
     )
 ```
 
-四件事值得说清。
+**再往上加索引。** 复合索引的字段顺序有意义：
 
-**1）索引不是越多越好。** 每个索引都会拖慢写入、占磁盘。区分度低的字段（性别、是否离职）单独建索引几乎没用，因为一次查询能命中一半数据，优化器宁愿全表扫。
+```python
+Index("ix_emp_dept_leave", "dept_id", "is_leave")
+```
 
-**2）复合索引的顺序决定它能不能用上。** `(dept_id, is_leave)` 能加速「按部门查」「按部门 + 是否离职查」，但加速不了「只按 is_leave 查」——最左前缀原则。所以高频单列查询要单独建。
+它（`dept_id, is_leave`）能加速「按部门查」和「按部门 + 是否离职查」，但加速不了「只按 is_leave 查」——这就是最左前缀原则。
 
-**3）唯一约束和唯一索引不是一回事。** `unique=True` 在列上建索引，`UniqueConstraint` 能跨列。复合唯一（比如「同一门店同一日期只能有一条排班」）只能用后者。
+**再加检查约束和表注释。**
 
-**4）`primary_key=True` 之外，别手动给 MySQL 的自增列建索引。** 主键自带。
+```python
+__table_args__ = (
+    UniqueConstraint("phone", name="uq_emp_phone"),
+    Index("ix_emp_dept_leave", "dept_id", "is_leave"),
+    CheckConstraint("sal >= 0", name="ck_emp_sal"),
+    {"comment": "员工表", "mysql_charset": "utf8mb4"},
+)
+```
 
-关于主键还有个常被问的点：**自增 ID 还是 UUID？**
+最后那个字典是建表选项，`comment` 是表注释，`mysql_charset` 管字符集。
+
+四件事值得记：
+
+1. **索引不是越多越好。** 每个索引都拖慢写入、占磁盘。区分度低的字段（性别、是否离职）单独建索引基本没用，优化器宁愿全表扫。
+2. **复合索引看最左。** 不在最左位置的字段用不上索引。
+3. **`unique=True` 和 `UniqueConstraint` 不一样。** 前者是单列，后者能跨列，比如「同一门店同一日期只能有一条排班」。
+4. **主键别手动建索引。** 它自带。
+
+自增 id 还是 UUID，顺带说一句：
 
 | | 自增 int | UUID |
 | --- | --- | --- |
-| 写入性能 | 好（顺序追加） | 差（随机页分裂，MySQL 上尤其明显） |
-| 泄露信息 | 会（`/users/1` 能猜出总量） | 不会 |
-| 分布式 | 需要号段/雪花 | 天然 |
+| 写入性能 | 好（顺序追加） | 差（随机页分裂） |
+| 泄露信息 | 会（`/users/1` 能猜总量） | 不会 |
+| 分布式 | 要号段或雪花 | 天然 |
 
-我的做法是：**主键用自增 int，对外暴露用另一个 UUID 列**。既不让写入变慢，也不让别人数出你有多少用户。
+我的做法是主键用自增 int，对外暴露再给一个 UUID 列。写入不慢，别人也数不出你有多少用户。
 
 ## 六、类型对照表
 

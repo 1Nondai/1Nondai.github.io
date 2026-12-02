@@ -27,72 +27,52 @@ date: 2026-12-02
 
 ## 二、定义 Pydantic 模型
 
+先写最小的：返回给前端的模型。
+
 ```python
-from datetime import date
-from decimal import Decimal
+from pydantic import BaseModel, ConfigDict
 
-from pydantic import BaseModel, ConfigDict, Field
+class EmpOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
 
+    id: int
+    name: str
+```
+
+`from_attributes = True` 是整件事的关键，它告诉 Pydantic：「我要转换的不是 dict，是有属性的对象」。没它，`EmpOut.model_validate(orm_obj)` 直接报错。
+
+**再加一个创建用的模型。** 注意这里没有 `id`——自增字段不该让客户端传：
+
+```python
+class EmpCreate(BaseModel):
+    name: str
+    sal: Decimal = Decimal("0")
+    dept_id: int | None = None
+```
+
+**改（PATCH）用的模型，所有字段都可选：**
+
+```python
+class EmpUpdate(BaseModel):
+    name: str | None = None
+    sal: Decimal | None = None
+    dept_id: int | None = None
+```
+
+**想带上关联对象，就嵌一层：**
+
+```python
 class DeptOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     name: str
-    city: str | None = None
 
-class EmpBase(BaseModel):
-    name: str = Field(description="员工姓名")
-    gender: SexValue = Field(default=SexValue.MALE, description="性别")
-    sal: Decimal = Field(default=Decimal("0"), description="基本薪资")
-    bonus: int = Field(default=0, description="奖金津贴")
-    is_leave: bool = Field(default=False, description="是否离职")
-    entry_date: date | None = None
-    dept_id: int | None = Field(default=None, description="所属部门 ID")
-
-class EmpCreate(EmpBase):
-    pass
-
-class EmpUpdate(BaseModel):
-    """PATCH 用：所有字段可选，没传的不改"""
-    name: str | None = None
-    gender: SexValue | None = None
-    sal: Decimal | None = None
-    bonus: int | None = None
-    is_leave: bool | None = None
-    entry_date: date | None = None
-    dept_id: int | None = None
-
-class EmpOut(EmpBase):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
+class EmpDetail(EmpOut):
     dept: DeptOut | None = None
 ```
 
-### `from_attributes = True` 是关键
-
-它告诉 Pydantic：「我要转换的对象不是 dict，是一个有属性的对象（ORM 实例），请按属性读。」
-
-```python
-# 没有 from_attributes
-EmpOut.model_validate(emp_obj)      # 报错，期望 dict
-
-# 有了 from_attributes
-EmpOut.model_validate(emp_obj)      # 自动读 emp_obj.id / emp_obj.name ...
-```
-
-响应模型里可以直接在路径装饰器上声明，FastAPI 会自动转换：
-
-```python
-@app.get("/emps/{emp_id}", response_model=EmpOut)
-def get_emp(emp_id: int, db: Session = Depends(get_db)):
-    emp = db.get(Employee, emp_id)
-    if not emp:
-        raise HTTPException(status_code=404, detail="员工不存在")
-    return emp          # 直接返回 ORM 对象，FastAPI 用 EmpOut 转换
-```
-
-**老写法提醒**：`class Config: from_attributes = True` 是 pydantic v1 的风格，v2 里改成了 `model_config = ConfigDict(from_attributes=True)`。两者都能跑，但 `Config` 类已经标记弃用，新代码别用。
+三个模型分工清楚：`EmpCreate` 管输入、`EmpUpdate` 管局部改、`EmpOut` 管输出。用一套模型硬套，结果就是「创建接口允许传 id」这种漏洞。
 
 ## 三、依赖注入 Session
 
@@ -165,64 +145,74 @@ app = FastAPI(lifespan=lifespan)
 
 ## 五、完整 CRUD
 
+一个接口一个接口加，别一次写五个。
+
+**第一步，新增。**
+
 ```python
-from fastapi import FastAPI, Depends, HTTPException, status
-from sqlalchemy import select
-
-app = FastAPI(lifespan=lifespan)
-
-# 新增
-@app.post("/emps", response_model=EmpOut, status_code=status.HTTP_201_CREATED)
+@app.post("/emps", response_model=EmpOut, status_code=201)
 def create_emp(payload: EmpCreate, db: Session = Depends(get_db)):
     emp = Employee(**payload.model_dump())
     db.add(emp)
     db.commit()
-    db.refresh(emp)          # 拿回自增 id 和数据库默认值
+    db.refresh(emp)
     return emp
+```
 
-# 列表（带分页）
-@app.get("/emps", response_model=list[EmpOut])
-def list_emps(skip: int = 0, limit: int = 20, db: Session = Depends(get_db)):
-    return db.scalars(
-        select(Employee).order_by(Employee.id.desc()).offset(skip).limit(limit)
-    ).all()
+`db.refresh(emp)` 是为了拿回自增 id 和数据库默认值——commit 之后对象的属性可能已经过期。
 
-# 详情
+**第二步，查详情。**
+
+```python
 @app.get("/emps/{emp_id}", response_model=EmpOut)
 def get_emp(emp_id: int, db: Session = Depends(get_db)):
     emp = db.get(Employee, emp_id)
     if emp is None:
         raise HTTPException(status_code=404, detail="员工不存在")
     return emp
+```
 
-# 更新
+**第三步，列表 + 分页。**
+
+```python
+@app.get("/emps", response_model=list[EmpOut])
+def list_emps(skip: int = 0, limit: int = 20, db: Session = Depends(get_db)):
+    return db.scalars(select(Employee).offset(skip).limit(limit)).all()
+```
+
+**第四步，改。** 关键在 `exclude_unset=True`——PATCH 的语义是只改传了的字段：
+
+```python
 @app.patch("/emps/{emp_id}", response_model=EmpOut)
 def update_emp(emp_id: int, payload: EmpUpdate, db: Session = Depends(get_db)):
-    emp = db.get(Employee, emp_id)
-    if emp is None:
-        raise HTTPException(status_code=404, detail="员工不存在")
+    emp = db.get(Employee, emp_id) or raise_404()
     for k, v in payload.model_dump(exclude_unset=True).items():
         setattr(emp, k, v)
     db.commit()
     db.refresh(emp)
     return emp
+```
 
-# 删除
-@app.delete("/emps/{emp_id}", status_code=status.HTTP_204_NO_CONTENT)
+**第五步，删。** 返回 204，不能带 body：
+
+```python
+@app.delete("/emps/{emp_id}", status_code=204)
 def delete_emp(emp_id: int, db: Session = Depends(get_db)):
-    emp = db.get(Employee, emp_id)
-    if emp is None:
-        raise HTTPException(status_code=404, detail="员工不存在")
+    emp = db.get(Employee, emp_id) or raise_404()
     db.delete(emp)
     db.commit()
 ```
 
-四个细节值得单独说：
+五个接口的共同点就三条：`Depends(get_db)` 拿 Session、先 `get` 再判断 None、写完 `commit`。
 
-1. **`payload.model_dump(exclude_unset=True)`**：PATCH 的语义是「只改传了的字段」。不加这个参数，没传的字段会被默认值覆盖成 None。
-2. **`db.refresh(emp)`**：commit 之后对象的某些属性可能已过期（`expire_on_commit=True` 时全部过期）。refresh 会重新读一次，保证返回的是数据库里的真实值。
-3. **`response_model`**：它同时干两件事——过滤字段（`password` 这种就不会漏出去）和生成文档。
-4. **删除返回 204**：204 不能带 body，所以视图函数不要 `return {"ok": True}`，会冲突。
+`raise_404()` 是自己封的一个小函数，省掉重复的 if：
+
+```python
+from fastapi import HTTPException
+
+def raise_404(msg: str = "记录不存在"):
+    raise HTTPException(status_code=404, detail=msg)
+```
 
 ## 六、事务边界
 
@@ -382,104 +372,105 @@ async def validation_handler(request: Request, exc: RequestValidationError):
     )
 ```
 
-## 十、测试：三个必会的技巧
+## 十、测试：从最小的一条开始
 
-后端不写测试，改一个字段要手动点十遍接口。这一套配好，改动才敢下手。
+不写测试的后端，改一个字段要手动点十遍接口。分三步搭起来。
 
 ```bash
-uv pip install pytest httpx
+uv pip install pytest httpx       # httpx 是 TestClient 的依赖
 ```
 
-### 1）用独立的内存库，别碰开发库
+**第一步，测试文件里不连生产库。**
 
 ```python
-# tests/conftest.py
-import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+engine = create_engine(
+    "sqlite://",
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
+TestingSession = sessionmaker(bind=engine, expire_on_commit=False)
+```
+
+两个参数必须加：`sqlite://` 是内存库，不加 `StaticPool` 每个连接看到的是不同的空库；`check_same_thread=False` 是因为 TestClient 在多线程里跑。
+
+**第二步，把应用的 get_db 换掉。**
+
+```python
 from app.main import app
 from app.core.database import get_db
 from app.models.base import Base
 
-@pytest.fixture()
-def client():
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,           # 内存库必须共用同一个连接
-    )
-    Base.metadata.create_all(engine)
-    TestingSession = sessionmaker(bind=engine, expire_on_commit=False)
+Base.metadata.create_all(engine)
 
-    def override_get_db():
-        db = TestingSession()
-        try:
-            yield db
-        finally:
-            db.close()
+def override_get_db():
+    db = TestingSession()
+    try:
+        yield db
+    finally:
+        db.close()
 
-    app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app) as c:
-        yield c
-    app.dependency_overrides.clear()
+app.dependency_overrides[get_db] = override_get_db
 ```
 
-三个细节：
+一句 `dependency_overrides`，业务代码一行都不用改——这就是依赖注入最实在的好处。
 
-- **`sqlite://` 加 `StaticPool`**：内存库是连接级的，不加 StaticPool，每个连接看到的是不同的空库，建的表立刻消失。
-- **`check_same_thread=False`**：TestClient 在多线程里跑，SQLite 默认禁止跨线程用同一连接。
-- **`app.dependency_overrides[get_db]`**：这就是依赖注入最好用的地方——不改一行业务代码，把生产库换成测试库。
-
-### 2）测试用事务包裹，跑完自动回滚
+**第三步，写第一条用例。**
 
 ```python
-@pytest.fixture()
-def db_session(client):
-    """每个用例一个事务，结束回滚，互不污染"""
-    ...
-```
+from fastapi.testclient import TestClient
 
-简单项目用一个库 + 每个用例自己清理也够。但用例一多，「上一条测试留下的数据」会让你半夜改测试。
+client = TestClient(app)
 
-### 3）写断言，写三种
-
-```python
-def test_create_and_get(client):
-    # 1) 正常路径
-    r = client.post("/v1/emps", json={"name": "张三", "sal": "5000"})
+def test_create_then_get():
+    r = client.post("/emps", json={"name": "张三", "sal": "5000"})
     assert r.status_code == 201
+
     emp_id = r.json()["id"]
-
-    r = client.get(f"/v1/emps/{emp_id}")
-    assert r.status_code == 200
+    r = client.get(f"/emps/{emp_id}")
     assert r.json()["name"] == "张三"
-
-    # 2) 边界：不存在
-    assert client.get("/v1/emps/999999").status_code == 404
-
-    # 3) 非法输入
-    r = client.post("/v1/emps", json={"sal": "-1"})
-    assert r.status_code == 422
 ```
 
-第三种最容易漏，但它最有价值——你的校验规则到底生效没有，只看这个。
+跑通了，再补两类断言——它们比正常路径更有价值：
+
+```python
+def test_not_found():
+    assert client.get("/emps/999999").status_code == 404
+
+def test_invalid_input():
+    assert client.post("/emps", json={"sal": "-1"}).status_code == 422
+```
+
+第一条验证「查不到就是 404」，第二条验证「校验规则真的生效」。很多人只写正常路径，结果校验永远是假的。
+
+用例多了以后，把上面这些放进 `tests/conftest.py` 的 fixture，每个测试函数注入 `client` 就行，库会自动重新建。
 
 ```bash
-pytest -q            # 全跑
-pytest -q -k emp     # 只跑文件名含 emp 的
-pytest -x -vv        # 第一个失败就停，打印详细
+pytest -q          # 全跑
+pytest -x -vv      # 第一个失败就停
 ```
 
 ## 十一、分页响应的统一格式
 
-前端最烦的就是每个列表接口格式都不一样。定一个壳子：
+前端最烦的是每个列表接口格式都不一样。定一个壳子，两层就够：
+
+```python
+from pydantic import BaseModel
+
+class Page(BaseModel):
+    items: list[dict]
+    total: int
+    page: int
+    size: int
+```
+
+想让它带类型，用泛型：
 
 ```python
 from typing import Generic, TypeVar
-from pydantic import BaseModel
 
 T = TypeVar("T")
 
@@ -488,21 +479,22 @@ class Page(BaseModel, Generic[T]):
     total: int
     page: int
     size: int
+```
 
-@app.get("/v1/emps", response_model=Page[EmpOut])
+接口里这样用：
+
+```python
+@app.get("/emps", response_model=Page[EmpOut])
 def list_emps(page: int = 1, size: int = 20, db: Session = Depends(get_db)):
     size = min(size, 100)
     total = db.scalar(select(func.count(Employee.id))) or 0
     items = db.scalars(
-        select(Employee).order_by(Employee.id.desc())
-        .offset((page - 1) * size).limit(size)
+        select(Employee).offset((page - 1) * size).limit(size)
     ).all()
     return {"items": items, "total": total, "page": page, "size": size}
 ```
 
-`Page[T]` 泛型在 FastAPI 里能正常生成 OpenAPI 文档，比手写四个字段干净。
-
-`total` 用单独一条 `count(*)`，别 `len(items)`——后者只告诉你这一页有几条，前端算不出总页数。
+`total` 单独一条 `count(*)`，别用 `len(items)`——后者只告诉你这页有几条，前端算不出总页数。
 
 ## 十二、这一套够不够上生产
 

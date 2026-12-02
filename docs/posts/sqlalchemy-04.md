@@ -202,41 +202,65 @@ session.execute(delete(Employee).where(Employee.id == 6))
 
 ## 七、查询条件速查
 
+条件全写在 `where` 里，一条一条加就行。
+
+**等于 / 不等于。**
+
 ```python
-# 等于 / 不等于
 select(Employee).where(Employee.name == "张三")
 select(Employee).where(Employee.name != "张三")
+```
 
-# 模糊，ilike 不区分大小写
+**模糊，`ilike` 不区分大小写。**
+
+```python
 select(Employee).where(Employee.name.like("%四%"))
+```
 
-# 在集合里
+**在集合里。**
+
+```python
 select(Employee).where(Employee.id.in_([1, 2, 3]))
 select(Employee).where(Employee.id.notin_([1, 2, 3]))
+```
 
-# 与 / 或
+**与 / 或，条件多了要写括号。**
+
+```python
 from sqlalchemy import and_, or_
+
 select(Employee).where(and_(Employee.name.like("%四%"), Employee.sal > 3000))
 select(Employee).where(or_(Employee.name.like("%四%"), Employee.sal > 3000))
+```
 
-# 聚合
+**聚合。**
+
+```python
 from sqlalchemy import func
-session.execute(select(func.count(Employee.id))).scalar_one()
-session.execute(select(func.avg(Employee.sal))).scalar_one()
 
-# 分页
-session.scalars(select(Employee).offset(0).limit(2)).all()
+count = session.execute(select(func.count(Employee.id))).scalar_one()
+avg   = session.execute(select(func.avg(Employee.sal))).scalar_one()
+```
 
-# 排序
-session.scalars(select(Employee).order_by(Employee.sal.desc()).limit(10)).all()
+`scalar_one()` 在结果不是恰好一行时会抛异常，比 `.scalar()` 安全。
 
-# 分组
+**分页 + 排序。**
+
+```python
+stmt = select(Employee).order_by(Employee.sal.desc()).offset(0).limit(2)
+for emp in session.scalars(stmt):
+    print(emp.name, emp.sal)
+```
+
+`offset` 在数据量很大时很慢（数据库要跳过 N 行），深分页建议改成「记住上一页最后一个 id，`where id > last_id`」。
+
+**分组。**
+
+```python
 stmt = select(Employee.gender, func.count(Employee.id)).group_by(Employee.gender)
 for gender, count in session.execute(stmt):
     print(gender, count)
 ```
-
-`scalar_one()` 会在结果不是恰好一行时抛异常，比 `.scalar()` 多一层保护，单值查询建议用它。
 
 ## 八、三个词的分工
 

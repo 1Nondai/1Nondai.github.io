@@ -132,34 +132,42 @@ class Employee(Base):
 
 ## 四、多对多
 
-多对多需要一个中间表。中间表不存业务数据，只存两边的主键对应关系。
+多对多需要一个中间表，只存两边的 id，不存业务数据。
+
+**第一步，建中间表。**
 
 ```python
 from sqlalchemy import Table, Column
 
-# 中间表：没有对应的模型类
 user_role = Table(
     "t_user_role",
     Base.metadata,
     Column("user_id", ForeignKey("t_user.id"), primary_key=True),
     Column("role_id", ForeignKey("t_role.id"), primary_key=True),
 )
+```
 
+两个 `primary_key=True` 构成联合主键，重复绑定会直接报错——防重不用自己写。
+
+**第二步，两边各加一条 relationship。**
+
+```python
 class User(Base):
     __tablename__ = "t_user"
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(20), unique=True)
-    password: Mapped[str] = mapped_column(String(128))
 
     roles: Mapped[list["Role"]] = relationship(
         secondary=user_role, back_populates="users"
     )
+```
 
+```python
 class Role(Base):
     __tablename__ = "t_role"
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(20), unique=True)
 
     users: Mapped[list["User"]] = relationship(
@@ -167,47 +175,62 @@ class Role(Base):
     )
 ```
 
-两个外键都设 `primary_key=True`，构成联合主键——这样同一个用户重复绑定同一个角色会直接报主键冲突，天然防重。
+`secondary` 指向中间表。现在 `user.roles` 就是一个角色列表，直接 append 就会写中间表：
 
-`secondary` 指向中间表对象。如果中间表需要额外的业务字段（比如「谁在什么时候授予的」），就不能用 `Table` 了，得定义成一个真正的模型类，然后用 `secondary` 配 `association` 或者干脆拆成两个一对多。
+```python
+user.roles.append(admin_role)
+session.commit()
+```
+
+如果中间表还要存业务字段（比如「谁在什么时候授权的」），`Table` 就不够用了，见第七节的关联对象模式。
 
 ## 五、关联查询
 
-有了关系属性，查询可以写得像遍历对象：
+有了关系属性，查询可以一点一点往上加。下面每个例子只做一件事。
+
+**先看最简单的：员工名 + 部门名。**
 
 ```python
-# 1) 2020 年入职的员工姓名 + 部门名
+stmt = select(Employee.name, Dept.name).join(Dept)
+result = session.execute(stmt).all()
+```
+
+`.join(Dept)` 能成，是因为 `Employee.dept` 这条 relationship 已经告诉 ORM 怎么拼。
+
+**想连没员工的部门也要？加 `isouter=True`。**
+
+```python
+stmt = select(Dept.name, func.count(Employee.id)).join(Employee, isouter=True).group_by(Dept.id)
+```
+
+不写 `isouter` 就是 INNER JOIN，「没有员工的部门」直接从结果里消失，你还会以为它不存在。
+
+**按条件筛，再 `where`。**
+
+```python
+from sqlalchemy import extract
+
 stmt = (
     select(Employee.name, Dept.name)
     .join(Dept, isouter=True)
     .where(extract("year", Employee.entry_date) == 2020)
 )
+```
 
-# 2) 身份证号查员工姓名 + 部门
+**三层关联就再 join 一次。**
+
+```python
 stmt = (
     select(Employee.name, Dept.name)
     .join(Dept, isouter=True)
-    .join(IdCard)
+    .join(IdCard)                       # 靠关系属性自动找到 ON 条件
     .where(IdCard.card_number == "111111111111")
 )
+```
 
-# 3) 每个部门的名称、城市、员工数
-stmt = (
-    select(Dept.name, Dept.city, func.count(Employee.id))
-    .join(Employee, isouter=True)
-    .group_by(Dept.id)
-)
+**分组 + 排序。**
 
-# 4) 角色数超过 1 的用户
-sub = (
-    select(User.username.label("username"), func.count(Role.id).label("role_count"))
-    .join(User.roles)
-    .group_by(User.id)
-    .subquery()
-)
-stmt = select(sub.c.username, sub.c.role_count).where(sub.c.role_count > 1)
-
-# 5) 部门 + 员工数，按人数降序
+```python
 stmt = (
     select(Dept.name, func.count(Employee.id).label("cnt"))
     .join(Employee, isouter=True)
@@ -216,7 +239,24 @@ stmt = (
 )
 ```
 
-`isouter=True` 是 LEFT OUTER JOIN，不写就是 INNER JOIN。要统计「没有员工的部门」，必须写 `isouter=True`——否则那个部门直接从结果里消失，你还会以为它不存在。
+`label("cnt")` 是为了在 `order_by` 里用短名，不然得把整个聚合表达式再写一遍。
+
+**子查询：先算一层，再筛。**
+
+```python
+# 先算出「每个用户有几个角色」
+sub = (
+    select(User.username.label("username"), func.count(Role.id).label("role_count"))
+    .join(User.roles)
+    .group_by(User.id)
+    .subquery()
+)
+
+# 再筛角色数大于 1 的
+stmt = select(sub.c.username, sub.c.role_count).where(sub.c.role_count > 1)
+```
+
+子查询出来是一个临时表，用 `sub.c.列名` 访问它的列。名字都起过 `label`，所以不用猜。
 
 ## 六、N+1：关系属性最大的坑
 
@@ -261,32 +301,40 @@ dept = session.scalars(
 
 ## 七、多对多带业务字段：关联对象模式
 
-`secondary` 那套写法有个前提：中间表只存两个外键。一旦中间表要记「谁在什么时候授予的角色」，`Table` 就不够了，得升级成「关联对象」（association object）。
+`secondary` 那套写法有个前提：中间表只存两个外键。一旦要记「谁在什么时候授予的角色」，`Table` 就不够用了。
+
+**第一步，把中间表升级成模型。**
 
 ```python
-from datetime import datetime
-
 class UserRole(Base):
-    """中间表升级成模型，还能存额外字段"""
     __tablename__ = "t_user_role"
 
     user_id: Mapped[int] = mapped_column(ForeignKey("t_user.id"), primary_key=True)
     role_id: Mapped[int] = mapped_column(ForeignKey("t_role.id"), primary_key=True)
     granted_by: Mapped[str | None] = mapped_column(String(20))
-    granted_at: Mapped[datetime] = mapped_column(insert_default=func.now())
+```
 
+**第二步，加两条多对一关系。**
+
+```python
     user: Mapped["User"] = relationship(back_populates="user_roles")
     role: Mapped["Role"] = relationship(back_populates="user_roles")
+```
 
+**第三步，User 侧写两条：一条用于写入，一条用于读取。**
+
+```python
 class User(Base):
     __tablename__ = "t_user"
+
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(20), unique=True)
 
+    # 写入走这条
     user_roles: Mapped[list["UserRole"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
-    # 便捷访问：直接拿到角色列表，只读
+    # 读取走这条，只读
     roles: Mapped[list["Role"]] = relationship(
         secondary="t_user_role", viewonly=True
     )
@@ -294,12 +342,12 @@ class User(Base):
 
 三个要点：
 
-1. **`secondary="t_user_role"` 可以直接写表名字符串**，不用先定义 `Table` 对象。
-2. **`viewonly=True`** 表示这条关系只用于查询，写入必须走 `user_roles`。不加会有两套写入路径打架，报 `SAWarning: relationship will copy ...`。
-3. 授权要这样写，才有 `granted_by`：
+1. **`secondary` 可以直接写表名字符串**，不用先建 `Table` 对象。
+2. **`viewonly=True` 必须加**，否则两套写入路径打架，报 `SAWarning: relationship will copy ...`。
+3. 授权要这样写，`granted_by` 才有值：
 
 ```python
-user.user_roles.append(UserRole(role=admin_role, granted_by="ops"))
+user.user_roles.append(UserRole(role=admin, granted_by="ops"))
 session.commit()
 ```
 

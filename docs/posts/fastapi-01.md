@@ -168,30 +168,36 @@ if __name__ == "__main__":
         └── favicon-32x32.png
 ```
 
-**第三步，关掉默认文档，挂静态目录，自己挂一个 /docs。**
+**第三步，关掉默认文档，挂静态目录。**
 
 ```python
 from fastapi import FastAPI
-from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.staticfiles import StaticFiles
 
-app = FastAPI(docs_url=None, redoc_url=None)          # 关掉默认的
+app = FastAPI(docs_url=None, redoc_url=None)     # 关掉自带的
 app.mount("/static", StaticFiles(directory="static"), name="static")
+```
+
+`docs_url=None` 是关键，不关掉它，默认的 `/docs` 会先抢走路由。
+
+**第四步，自己挂一个 /docs，只指定 js 和 css。**
+
+```python
+from fastapi.openapi.docs import get_swagger_ui_html
 
 @app.get("/docs", include_in_schema=False)
 async def custom_swagger_ui():
     return get_swagger_ui_html(
         openapi_url=app.openapi_url,
-        title=f"{app.title} - Swagger UI",
+        title="API 文档",
         swagger_js_url="/static/swagger-ui/swagger-ui-bundle.js",
         swagger_css_url="/static/swagger-ui/swagger-ui.css",
-        swagger_favicon_url="/static/swagger-ui/favicon-32x32.png",
     )
 ```
 
-`docs_url=None` 是关键，不关掉它，默认的 `/docs` 会先抢走路由。
+想加图标，就在 `get_swagger_ui_html` 里再补一行 `swagger_favicon_url="/static/swagger-ui/favicon-32x32.png"`。
 
-不用改 FastAPI 源码——老办法是直接动库里的文件，升级一次就白改。现在用 `get_swagger_ui_html` 自己拼一个页面，升级不会失效。
+不用改 FastAPI 源码——老办法是直接动库里的文件，升级一次就白改。用 `get_swagger_ui_html` 自己拼页面，升级不会失效。
 
 ## 六、RESTful 到底怎么设计
 

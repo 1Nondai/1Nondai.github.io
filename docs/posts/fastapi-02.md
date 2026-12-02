@@ -217,41 +217,77 @@ async def read_items(
 
 ## 四、请求体
 
-请求体是客户端发给 API 的数据，通常用 POST/PUT 带 JSON。用 Pydantic 模型声明：
+请求体是客户端发给 API 的数据，通常用 POST/PUT 带 JSON。用 Pydantic 模型声明。
+
+**第一步，最简单的模型。**
 
 ```python
-from datetime import date
-from pydantic import BaseModel, Field, field_validator
-
-class Addr(BaseModel):
-    province: str
-    city: str
+from pydantic import BaseModel
 
 class User(BaseModel):
-    name: str = Field(pattern="^a")
-    age: int = Field(default=0, ge=0, lt=100)
-    birth: date | None = None
-    friends: list[int] = []
-    description: str | None = None
-    addr: Addr                        # 嵌套模型
-
-    @field_validator("name")
-    @classmethod
-    def name_must_alpha(cls, value: str) -> str:
-        assert value.isalpha(), "name must be alpha"
-        return value
+    name: str
+    age: int
 
 @app.post("/data")
 async def data(user: User):
     return user
 ```
 
-几个点：
+发 `{"name": "张三", "age": 18}` 就进来了。`age` 传字符串 `"18"` 也能过——Pydantic 会自动转。
 
-- **嵌套**：`addr: Addr` 直接嵌一个模型，请求体就是 `{"addr": {"province": ..., "city": ...}}`
-- **校验**：`Field` 的参数和 `Query` 完全一样，`ge` 管下限，`lt` 管上限
-- **自定义校验**：`@field_validator` 是 pydantic v2 的写法，老版本是 `@validator`；一定要加 `@classmethod`
-- **默认值**：`friends: list[int] = []` 这种可变默认值，pydantic 会帮你深拷贝，不像裸函数那样共享同一个 list
+**第二步，加约束和默认值。**
+
+```python
+from pydantic import Field
+
+class User(BaseModel):
+    name: str = Field(min_length=1, max_length=20)
+    age: int = Field(default=0, ge=0, lt=100)
+    friends: list[int] = []
+    description: str | None = None
+```
+
+`Field` 的参数和 `Query` 完全一样：`ge` 下限、`lt` 上限、`min_length` 长度。
+
+**第三步，嵌套一个模型。**
+
+```python
+class Addr(BaseModel):
+    province: str
+    city: str
+
+class User(BaseModel):
+    name: str
+    age: int = 0
+    addr: Addr              # 嵌套
+```
+
+请求体就是：
+
+```json
+{
+  "name": "张三",
+  "age": 18,
+  "addr": {"province": "浙江", "city": "杭州"}
+}
+```
+
+**第四步，要自定义规则就加 validator。**
+
+```python
+from pydantic import field_validator
+
+class User(BaseModel):
+    name: str
+
+    @field_validator("name")
+    @classmethod
+    def name_must_alpha(cls, value: str) -> str:
+        assert value.isalpha(), "name must be alpha"
+        return value
+```
+
+`@classmethod` 别漏，pydantic v2 要求这么写（v1 的 `@validator` 已经弃用）。
 
 ### 老代码里常见三处过时写法
 
