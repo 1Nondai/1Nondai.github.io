@@ -55,7 +55,17 @@ export default defineConfig({
           { text: '三：SQLAlchemy 2.0 模型定义', link: '/posts/sqlalchemy-03' },
           { text: '四：Session 的相关操作', link: '/posts/sqlalchemy-04' },
           { text: '五：模型类之间的关联关系', link: '/posts/sqlalchemy-05' },
-          { text: '六：FastAPI 和 SQLAlchemy 的整合', link: '/posts/fastapi-06' }
+          { text: '六：FastAPI 和 SQLAlchemy 的整合', link: '/posts/fastapi-06' },
+          { text: '七：依赖注入与中间件', link: '/posts/fastapi-07' },
+          { text: '八：认证与权限控制', link: '/posts/fastapi-08' },
+          { text: '九：项目分层与代码结构', link: '/posts/fastapi-09' },
+          { text: '十：配置管理与多环境', link: '/posts/fastapi-10' },
+          { text: '十一：Redis 缓存与限流', link: '/posts/fastapi-11' },
+          { text: '十二：后台任务与定时任务', link: '/posts/fastapi-12' },
+          { text: '十三：SSE 与 WebSocket', link: '/posts/fastapi-13' },
+          { text: '十四：测试进阶', link: '/posts/fastapi-14' },
+          { text: '十五：部署上线', link: '/posts/fastapi-15' },
+          { text: '十六：安全与性能', link: '/posts/fastapi-16' }
         ]
       },
       {
