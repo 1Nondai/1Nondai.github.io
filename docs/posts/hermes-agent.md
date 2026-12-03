@@ -21,19 +21,19 @@ VMware Workstation 是一系列桌面 Hypervisor 产品，允许用户运行虚�
 
 双击“VMware-workstation-full-16.0.0-16894299.exe”安装包即可安装VMware Workstaion。
 
-![image.png](/hermes-img/3fe4fd791a.jpg)
+<a class="img-zoom" href="/hermes-img/3fe4fd791a-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/3fe4fd791a-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/2d27a7279a.jpg)
+<a class="img-zoom" href="/hermes-img/2d27a7279a-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/2d27a7279a-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/da64e353e3.jpg)
+<a class="img-zoom" href="/hermes-img/da64e353e3-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/da64e353e3-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/a221a9f92f.jpg)
+<a class="img-zoom" href="/hermes-img/a221a9f92f-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/a221a9f92f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/04e709a41c.jpg)
+<a class="img-zoom" href="/hermes-img/04e709a41c-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/04e709a41c-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/45426e2855.jpg)
+<a class="img-zoom" href="/hermes-img/45426e2855-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/45426e2855-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/3cd6ac09da.jpg)
+<a class="img-zoom" href="/hermes-img/3cd6ac09da-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/3cd6ac09da-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 首次打开需要输入许可证，可以从如下许可证选择一个输入即可：
 
@@ -43,9 +43,9 @@ VMware Workstation 是一系列桌面 Hypervisor 产品，允许用户运行虚�
 
 > ZF71R-DMX85-08DQY-8YMNC-PPHV8
 
-![image.png](/hermes-img/41894ff32c.jpg)
+<a class="img-zoom" href="/hermes-img/41894ff32c-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/41894ff32c-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/d3e07a055b.jpg)
+<a class="img-zoom" href="/hermes-img/d3e07a055b-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/d3e07a055b-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 #### **1.1.2. 配置VMware网络环境**
 
@@ -53,29 +53,29 @@ VMware Workstation 是一系列桌面 Hypervisor 产品，允许用户运行虚�
 
 * **配置VMnet1 仅主机模式**
 
-![image.png](/hermes-img/21e72f19b4.jpg)
+<a class="img-zoom" href="/hermes-img/21e72f19b4-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/21e72f19b4-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 点击DHCP设置，采用默认即可：
 
-![image.png](/hermes-img/3afea8cf3e.jpg)
+<a class="img-zoom" href="/hermes-img/3afea8cf3e-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/3afea8cf3e-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **配置VMnet8 NAT模式**
 
-![image.png](/hermes-img/474b7769ce.jpg)
+<a class="img-zoom" href="/hermes-img/474b7769ce-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/474b7769ce-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 点击DHCP设置，采用默认即可：
 
-![image.png](/hermes-img/f5a621bd6f.jpg)
+<a class="img-zoom" href="/hermes-img/f5a621bd6f-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/f5a621bd6f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 #### **1.1.3. 配置本地网卡环境**
 
 * **在网络连接中打开VMnet1,右键->属性->IPv4**
 
-![image.png](/hermes-img/58973659ac.jpg)
+<a class="img-zoom" href="/hermes-img/58973659ac-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/58973659ac-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **在网络连接中打开VMnet8,右键->属性->IPv4**
 
-![image.png](/hermes-img/3d453efbd3.jpg)
+<a class="img-zoom" href="/hermes-img/3d453efbd3-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/3d453efbd3-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### 1.2. **VM安装Ubuntu系统**
 
@@ -83,89 +83,89 @@ VMware Workstation 是一系列桌面 Hypervisor 产品，允许用户运行虚�
 
 这里基于VMware安装Ubuntu22.04系统，系统下载地址：[https://mirrors.tuna.tsinghua.edu.cn/ubuntu-releases/22.04/](https://mirrors.tuna.tsinghua.edu.cn/ubuntu-releases/22.04/)
 
-![image.png](/hermes-img/a9720e5727.jpg)
+<a class="img-zoom" href="/hermes-img/a9720e5727-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/a9720e5727-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 #### **1.2.2. VM安装Ubuntu系统**
 
 按照如下步骤基于VMware安装Ubuntu系统：
 
-![image.png](/hermes-img/41061027eb.jpg)
+<a class="img-zoom" href="/hermes-img/41061027eb-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/41061027eb-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/d30d6da177.jpg)
+<a class="img-zoom" href="/hermes-img/d30d6da177-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/d30d6da177-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/698c5a4dfe.jpg)
+<a class="img-zoom" href="/hermes-img/698c5a4dfe-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/698c5a4dfe-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/03ecb5a315.jpg)
+<a class="img-zoom" href="/hermes-img/03ecb5a315-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/03ecb5a315-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/a8841048f5.jpg)
+<a class="img-zoom" href="/hermes-img/a8841048f5-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/a8841048f5-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/28fabcc01c.jpg)
+<a class="img-zoom" href="/hermes-img/28fabcc01c-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/28fabcc01c-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/b165010b86.jpg)
+<a class="img-zoom" href="/hermes-img/b165010b86-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/b165010b86-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/af50d45626.jpg)
+<a class="img-zoom" href="/hermes-img/af50d45626-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/af50d45626-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/abdeb6213c.jpg)
+<a class="img-zoom" href="/hermes-img/abdeb6213c-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/abdeb6213c-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/c7ff75fe17.jpg)
+<a class="img-zoom" href="/hermes-img/c7ff75fe17-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/c7ff75fe17-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/fa3ed714ed.jpg)
+<a class="img-zoom" href="/hermes-img/fa3ed714ed-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/fa3ed714ed-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/836d0692f5.jpg)
+<a class="img-zoom" href="/hermes-img/836d0692f5-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/836d0692f5-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/0efaab0eff.jpg)
+<a class="img-zoom" href="/hermes-img/0efaab0eff-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/0efaab0eff-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/ae6f1e3504.jpg)
+<a class="img-zoom" href="/hermes-img/ae6f1e3504-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/ae6f1e3504-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/2a6d48729d.jpg)
+<a class="img-zoom" href="/hermes-img/2a6d48729d-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/2a6d48729d-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上配置完成后，启动并安装Ubuntu系统：
 
-![image.png](/hermes-img/abd9ea19f3.jpg)
+<a class="img-zoom" href="/hermes-img/abd9ea19f3-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/abd9ea19f3-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/d3cd423597.jpg)
+<a class="img-zoom" href="/hermes-img/d3cd423597-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/d3cd423597-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/5980bf93f8.jpg)
+<a class="img-zoom" href="/hermes-img/5980bf93f8-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/5980bf93f8-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/b823b40242.jpg)
+<a class="img-zoom" href="/hermes-img/b823b40242-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/b823b40242-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/1b932be3b7.jpg)
+<a class="img-zoom" href="/hermes-img/1b932be3b7-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/1b932be3b7-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/55421ccca7.jpg)
+<a class="img-zoom" href="/hermes-img/55421ccca7-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/55421ccca7-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/7da647e68c.jpg)
+<a class="img-zoom" href="/hermes-img/7da647e68c-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/7da647e68c-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/3fa89f2dd0.jpg)
+<a class="img-zoom" href="/hermes-img/3fa89f2dd0-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/3fa89f2dd0-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/c3eda57ea6.jpg)
+<a class="img-zoom" href="/hermes-img/c3eda57ea6-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/c3eda57ea6-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/84d81848be.jpg)
+<a class="img-zoom" href="/hermes-img/84d81848be-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/84d81848be-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/ebe174705d.jpg)
+<a class="img-zoom" href="/hermes-img/ebe174705d-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/ebe174705d-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/7986202c70.jpg)
+<a class="img-zoom" href="/hermes-img/7986202c70-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/7986202c70-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 等待大约10分钟：
 
-![image.png](/hermes-img/866fef5b04.jpg)
+<a class="img-zoom" href="/hermes-img/866fef5b04-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/866fef5b04-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 重启后会安装相关依赖，大约30分钟后安装完成并再次重启，选择用户名，输入密码进入系统：
 
-![image.png](/hermes-img/0cad7a1bff.jpg)
+<a class="img-zoom" href="/hermes-img/0cad7a1bff-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/0cad7a1bff-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/a6b7714653.jpg)
+<a class="img-zoom" href="/hermes-img/a6b7714653-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/a6b7714653-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/cf5cde2736.jpg)
+<a class="img-zoom" href="/hermes-img/cf5cde2736-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/cf5cde2736-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 配置Ubuntu系统，可以在系统中安装中文输入法：
 
-![image.png](/hermes-img/aaccf733f7.jpg)
+<a class="img-zoom" href="/hermes-img/aaccf733f7-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/aaccf733f7-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/d6e5d1e908.jpg)
+<a class="img-zoom" href="/hermes-img/d6e5d1e908-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/d6e5d1e908-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/7a5d4cb0ef.jpg)
+<a class="img-zoom" href="/hermes-img/7a5d4cb0ef-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/7a5d4cb0ef-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/9e0d2828ac.jpg)
+<a class="img-zoom" href="/hermes-img/9e0d2828ac-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/9e0d2828ac-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 然后，重启系统即可。
 
@@ -212,7 +212,7 @@ vpn-科学上网工具使用参考：https://cloud.fynote.com/share/d/PRLPXg7
 
 等待一定时间后，进入如下页面说明Hermes Agent 已经安装成功。
 
-![image.png](/hermes-img/ee1b442d85.jpg)
+<a class="img-zoom" href="/hermes-img/ee1b442d85-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/ee1b442d85-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### 2.3. **Hermes Agent 配置**
 
@@ -220,15 +220,15 @@ vpn-科学上网工具使用参考：https://cloud.fynote.com/share/d/PRLPXg7
 
 直接选择默认的第一项，回车，然后进入到快速设置模式。
 
-![image.png](/hermes-img/3236e35ff8.jpg)
+<a class="img-zoom" href="/hermes-img/3236e35ff8-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/3236e35ff8-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **2) 选择模型供应商**
 
 推荐大家选择DeepSeek，国内可以直接使用，效果也不错。
 
-![image.png](/hermes-img/5a34c91600.jpg)
+<a class="img-zoom" href="/hermes-img/5a34c91600-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/5a34c91600-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/1dbc310276.jpg)
+<a class="img-zoom" href="/hermes-img/1dbc310276-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/1dbc310276-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 注意：选择DeepSeek后需要输入API_KEY ,为了保护密钥安全，这里粘贴过来是看不到的。
 
@@ -238,17 +238,17 @@ vpn-科学上网工具使用参考：https://cloud.fynote.com/share/d/PRLPXg7
 
 接下来是 Terminal Backend（终端后端） 选择。简单来说就是：Hermes 在哪里执行命令和代码，这里选择默认的local即可。
 
-![image.png](/hermes-img/1df8fbd6e9.jpg)
+<a class="img-zoom" href="/hermes-img/1df8fbd6e9-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/1df8fbd6e9-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **4) 配置消息平台**
 
 这里我们将在后续配置消息平台，这里选择skip跳过这一步。
 
-![image.png](/hermes-img/9e32fdbe79.jpg)
+<a class="img-zoom" href="/hermes-img/9e32fdbe79-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/9e32fdbe79-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **5) 配置完成**
 
-![image.png](/hermes-img/2c5aa82774.jpg)
+<a class="img-zoom" href="/hermes-img/2c5aa82774-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/2c5aa82774-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 可以在当前shell窗口中执行“source ~/.bashrc”使环境变量生效，然后输入“hermes”进行使用。
 
@@ -262,11 +262,11 @@ vpn-科学上网工具使用参考：https://cloud.fynote.com/share/d/PRLPXg7
 hermes
 ```
 
-![image.png](/hermes-img/01cd4a6528.jpg)
+<a class="img-zoom" href="/hermes-img/01cd4a6528-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/01cd4a6528-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/a837e8dc1f.jpg)
+<a class="img-zoom" href="/hermes-img/a837e8dc1f-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/a837e8dc1f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/24bcc26970.jpg)
+<a class="img-zoom" href="/hermes-img/24bcc26970-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/24bcc26970-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 可以看到桌面上会生成“故事.txt”文件。
 
@@ -274,13 +274,13 @@ hermes
 
 如果要多行输入，可以按 Alt+Enter或者Ctrl+J 换行。
 
-![image.png](/hermes-img/7b241f36e9.jpg)
+<a class="img-zoom" href="/hermes-img/7b241f36e9-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/7b241f36e9-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **中断Agent**
 
 与Hermes Agent进行对话过程中，可以按“Ctrl+C”中断Agent运行并切换到新的指令。2秒内再次按下“Ctrl+C”会退出 Hermes Agent。
 
-![image.png](/hermes-img/fca7a330e4.jpg)
+<a class="img-zoom" href="/hermes-img/fca7a330e4-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/fca7a330e4-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 退出对话后，可以看到可以通过“hermes --resume xxx”来恢复本次对话。
 
@@ -292,7 +292,7 @@ hermes
 /models
 ```
 
-![image.png](/hermes-img/c4230f1d3f.jpg)
+<a class="img-zoom" href="/hermes-img/c4230f1d3f-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/c4230f1d3f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **/tools**
 
@@ -302,7 +302,7 @@ hermes
 /tools
 ```
 
-![image.png](/hermes-img/98bba44148.jpg)
+<a class="img-zoom" href="/hermes-img/98bba44148-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/98bba44148-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### 2.5. **Hermes Agent 命令**
 
@@ -392,7 +392,7 @@ Hermes Agent中虽保存了完整历史，但在每一轮对话中，并不会�
 hermes sessions list
 ```
 
-![image.png](/hermes-img/883e2c4a55.jpg)
+<a class="img-zoom" href="/hermes-img/883e2c4a55-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/883e2c4a55-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **手动设置会话标题-/title**
 
@@ -402,7 +402,7 @@ hermes sessions list
 /title myfirst_chat
 ```
 
-![image.png](/hermes-img/dd866230ff.jpg)
+<a class="img-zoom" href="/hermes-img/dd866230ff-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/dd866230ff-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 退出Hermes 再次查看生成的标题,可以看到最近对话名称为自己设置的内容。
 
@@ -440,7 +440,7 @@ hermes --resume  myfirst  等价于 hermes -r myfirest
 hermes sessions export backup.jsonl
 ```
 
-![image.png](/hermes-img/48bd5a7051.jpg)
+<a class="img-zoom" href="/hermes-img/48bd5a7051-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/48bd5a7051-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 也可以执行如下命令导出指定的会话内容：
 
@@ -451,7 +451,7 @@ hermes sessions export session.jsonl --session-id 20260520_142041_660118
 
 注意：session_id 需要通过执行“hermes sessions list”命令查看确定。
 
-![image.png](/hermes-img/e359f65f30.jpg)
+<a class="img-zoom" href="/hermes-img/e359f65f30-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/e359f65f30-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **删除会话-hermes sessions delete xxx**
 
@@ -463,7 +463,7 @@ hermes sessions export session.jsonl --session-id 20260520_142041_660118
 hermes sessions delete
 ```
 
-![image.png](/hermes-img/f10bb2cbbe.jpg)
+<a class="img-zoom" href="/hermes-img/f10bb2cbbe-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/f10bb2cbbe-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **清理旧会话-hermes session prune**
 
@@ -510,11 +510,11 @@ Browser 工具集提供了完整的浏览器控制能力，特别适合处理需
 
 我们可以在CLI对话中询问Hermes支持的内置工具：
 
-![image.png](/hermes-img/0ccff01401.jpg)
+<a class="img-zoom" href="/hermes-img/0ccff01401-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/0ccff01401-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 或者在终端执行“hermes tools list”来查看Hermes支持的内置工具集：
 
-![image.png](/hermes-img/3f255fac2a.jpg)
+<a class="img-zoom" href="/hermes-img/3f255fac2a-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/3f255fac2a-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 关于Hermes Agent支持的更多工具集可以查看官网：[https://hermes-agent.nousresearch.com/docs/zh-Hans/reference/tools-reference](https://hermes-agent.nousresearch.com/docs/zh-Hans/reference/tools-reference)
 
@@ -590,11 +590,11 @@ mcp_servers:
 ... ...
 ```
 
-![image.png](/hermes-img/c331d48de4.jpg)
+<a class="img-zoom" href="/hermes-img/c331d48de4-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/c331d48de4-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 注意：@modelcontextprotocol/server-filesystem是由 Anthropic（Claude大模型的开发公司）官方编写并开源，当在命令行中执行 npx -y @modelcontextprotocol/server-filesystem时，npx工具会自动从 npm (Node Package Manager)官方仓库中下载并临时运行这个由 Anthropic 发布的标准化包。更多工具参考：[https://github.com/modelcontextprotocol/servers。](https://github.com/modelcontextprotocol/servers。)
 
-![image.png](/hermes-img/7f30ba855b.jpg)
+<a class="img-zoom" href="/hermes-img/7f30ba855b-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/7f30ba855b-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **2) 重新启动hermes ，使用mcp工具**
 
@@ -603,15 +603,15 @@ mcp_servers:
 列出 /home/zs/.hermes 目录下的文件，并总结该目录下的内容结构。
 ```
 
-![image.png](/hermes-img/a0a30dc3f5.jpg)
+<a class="img-zoom" href="/hermes-img/a0a30dc3f5-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/a0a30dc3f5-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/bf4c1be537.jpg)
+<a class="img-zoom" href="/hermes-img/bf4c1be537-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/bf4c1be537-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 #### **4.2.2. HTTP服务器（远程）**
 
 这里以魔塔社区中MCP为例演示Hermes Agent中配置远程MCP 工具服务。登录“[https://www.modelscope.cn/mcp/servers/@Joooook/12306-mcp”，启动该服务：](https://www.modelscope.cn/mcp/servers/@Joooook/12306-mcp”，启动该服务：)
 
-![image.png](/hermes-img/fb00a85f47.jpg)
+<a class="img-zoom" href="/hermes-img/fb00a85f47-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/fb00a85f47-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 然后将远程URL配置在Hermes Agent中，步骤如下：
 
@@ -637,9 +637,9 @@ url: "https://mcp.api-inference.modelscope.net/e852f7efa65040/mcp"
 查询今日北京到上海的高铁还有座位的高铁车次
 ```
 
-![image.png](/hermes-img/cadbd0d026.jpg)
+<a class="img-zoom" href="/hermes-img/cadbd0d026-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/cadbd0d026-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/39ad99d53d.jpg)
+<a class="img-zoom" href="/hermes-img/39ad99d53d-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/39ad99d53d-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ## 5. **Hermes Agent Skill**
 
@@ -796,9 +796,9 @@ version: 1.0.0
 /tech-news 大模型
 ```
 
-![image.png](/hermes-img/d4f9031d5c.jpg)
+<a class="img-zoom" href="/hermes-img/d4f9031d5c-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/d4f9031d5c-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/ccb6c212a5.jpg)
+<a class="img-zoom" href="/hermes-img/ccb6c212a5-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/ccb6c212a5-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 查看对应目录中也有对应的md文件。
 
@@ -808,15 +808,15 @@ Hermes Agent中还可以通过ClawHub搜索公开、免费的Skill。ClawHub是O
 
 直接进入ClawHub官网搜索技能，找到对应技能名称再进行安装：
 
-![image.png](/hermes-img/4041688ad2.jpg)
+<a class="img-zoom" href="/hermes-img/4041688ad2-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/4041688ad2-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/41c16f60b6.jpg)
+<a class="img-zoom" href="/hermes-img/41c16f60b6-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/41c16f60b6-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 将下载好的SKILL技能包解压放入“~/.hermes/skills/&#x3c;类别目录>/&#x3c;skill名称>”目录下即可。
 
 这里下载搜索微信公众号文章技能来演示如何在HermesAgent中配置使用外部的skill。该skill地址：[https://clawhub.ai/wuchubuzai2018/wechat-article-search，我们可以下载该SKILL](https://clawhub.ai/wuchubuzai2018/wechat-article-search，我们可以下载该SKILL) 直接上传至“~/.hermes/skills/weixin/”目录下后并解压即可（weixin目录需要手动创建）。
 
-![image.png](/hermes-img/4b406a4165.jpg)
+<a class="img-zoom" href="/hermes-img/4b406a4165-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/4b406a4165-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 进入到hermes agent中使用该技能：
 
@@ -824,7 +824,7 @@ Hermes Agent中还可以通过ClawHub搜索公开、免费的Skill。ClawHub是O
 /wechat-article-search 俄罗斯
 ```
 
-![image.png](/hermes-img/159b59bec9.jpg)
+<a class="img-zoom" href="/hermes-img/159b59bec9-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/159b59bec9-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ## 6. **Hermes Agent 记忆与上下文**
 
@@ -861,7 +861,7 @@ Agent 通过内置的 memory工具来对记忆文件进行 CRUD（增删改查�
 请记住我的系统环境是Ubuntu系统
 ```
 
-![image.png](/hermes-img/c65ca541e5.jpg)
+<a class="img-zoom" href="/hermes-img/c65ca541e5-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/c65ca541e5-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### 6.2. **上下文系统**
 
@@ -957,7 +957,7 @@ sudo apt install portaudio19-dev ffmpeg libopus0
 sudo apt install espeak-ng
 ```
 
-![image.png](/hermes-img/a26afd4443.jpg)
+<a class="img-zoom" href="/hermes-img/a26afd4443-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/a26afd4443-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **2) 安装python依赖**
 
@@ -1002,15 +1002,15 @@ hermes
 
 输入 “/voice off” ,关闭录音。
 
-![image.png](/hermes-img/6a3823bda3.jpg)
+<a class="img-zoom" href="/hermes-img/6a3823bda3-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/6a3823bda3-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 输入“/voice tts”，Agent 回复内容后，将使用语音读出，如果默认使用的英语，可以对话中让Hermes Agent 自动配置成中文。
 
-![image.png](/hermes-img/f5bee0c60f.jpg)
+<a class="img-zoom" href="/hermes-img/f5bee0c60f-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/f5bee0c60f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 输入“/voice status”查看状态：
 
-![image.png](/hermes-img/2510cf362f.jpg)
+<a class="img-zoom" href="/hermes-img/2510cf362f-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/2510cf362f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### 7.2. **Hermes Agent WebUI**
 
@@ -1027,13 +1027,13 @@ python3 bootstrap.py --host 0.0.0.0
 
 安装启动好WebUI后，可以在Window 浏览器中输入“[http://Ubuntu](http://Ubuntu) IP:8787”访问WebUI:
 
-![image.png](/hermes-img/9f43f49e90.jpg)
+<a class="img-zoom" href="/hermes-img/9f43f49e90-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/9f43f49e90-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-设置中文显示，然后点击页面![image.png](/hermes-img/d2a337d19d.jpg)
+设置中文显示，然后点击页面<a class="img-zoom" href="/hermes-img/d2a337d19d-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/d2a337d19d-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 进行对话：
 
-![image.png](/hermes-img/235de072f5.jpg)
+<a class="img-zoom" href="/hermes-img/235de072f5-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/235de072f5-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ## 8. **Hermes Agent 配置消息平台**
 
@@ -1058,49 +1058,49 @@ uv pip install aiohttp cryptography
 uv pip install qrcode
 ```
 
-![image.png](/hermes-img/c2a36d4511.jpg)
+<a class="img-zoom" href="/hermes-img/c2a36d4511-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/c2a36d4511-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **2) Hermes Agent中配置微信**
 
 执行“hermes gateway setup”命令，选择微信进行配置：
 
-![image.png](/hermes-img/b122a478d2.jpg)
+<a class="img-zoom" href="/hermes-img/b122a478d2-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/b122a478d2-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 输入“y”后，出现一个二维码，使用微信进行扫描即可。
 
-![image.png](/hermes-img/d8e3b0c6e6.jpg)
+<a class="img-zoom" href="/hermes-img/d8e3b0c6e6-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/d8e3b0c6e6-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 扫描通过后，私信授权方式选择默认的“使用私信配对审批”：
 
-![image.png](/hermes-img/7abaa9ab16.jpg)
+<a class="img-zoom" href="/hermes-img/7abaa9ab16-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/7abaa9ab16-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 群聊处理方式选择默认的禁用：
 
-![image.png](/hermes-img/fc43fdc889.jpg)
+<a class="img-zoom" href="/hermes-img/fc43fdc889-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/fc43fdc889-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/f2a043c34a.jpg)
+<a class="img-zoom" href="/hermes-img/f2a043c34a-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/f2a043c34a-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/8dd14d5b95.jpg)
+<a class="img-zoom" href="/hermes-img/8dd14d5b95-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/8dd14d5b95-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 设置gateway是系统服务并开机自动启动：
 
-![image.png](/hermes-img/c00c7db484.jpg)
+<a class="img-zoom" href="/hermes-img/c00c7db484-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/c00c7db484-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **3) 微信中对话并在Hermes Agent中配对**
 
 当配置完成后，在微信中会有“ClawBot”，首次对话后会发送配对命令：
 
-![image.png](/hermes-img/db710dddc3.jpg)
+<a class="img-zoom" href="/hermes-img/db710dddc3-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/db710dddc3-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 将以上命令在Ubuntu系统中执行配对即可：
 
-![image.png](/hermes-img/1c23600b58.jpg)
+<a class="img-zoom" href="/hermes-img/1c23600b58-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/1c23600b58-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 可以继续在微信中对话，也可以开启“/voice on”、“/voice tts”来进行语音对话和语音回复：
 
-![image.png](/hermes-img/938b2db2fc.jpg)
+<a class="img-zoom" href="/hermes-img/938b2db2fc-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/938b2db2fc-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/b64d7506e1.jpg)![image.png](/hermes-img/b72c4cf0fe.jpg)
+<a class="img-zoom" href="/hermes-img/b64d7506e1-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/b64d7506e1-800.webp" alt="image.png" loading="lazy" decoding="async"></a><a class="img-zoom" href="/hermes-img/b72c4cf0fe-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/b72c4cf0fe-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### 8.2. **QQ机器人**
 
@@ -1119,39 +1119,39 @@ source venv/bin/activate
 uv pip install aiohttp httpx
 ```
 
-![image.png](/hermes-img/ba442b27ae.jpg)
+<a class="img-zoom" href="/hermes-img/ba442b27ae-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/ba442b27ae-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **2) QQ开放平台注册应用**
 
 登录“[https://q.qq.com”，选择“创建QQ机器人”：](https://q.qq.com”，选择“创建QQ机器人”：)
 
-![image.png](/hermes-img/c44896731d.jpg)
+<a class="img-zoom" href="/hermes-img/c44896731d-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/c44896731d-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/3d496727ee.jpg)
+<a class="img-zoom" href="/hermes-img/3d496727ee-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/3d496727ee-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **3) Hermes Agent中配置QQ**
 
 执行“hermes gateway setup”命令，选择QQ进行配置：
 
-![image.png](/hermes-img/9709ada3f9.jpg)
+<a class="img-zoom" href="/hermes-img/9709ada3f9-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/9709ada3f9-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 选择扫码添加机器人：
 
-![image.png](/hermes-img/2a1d1443bd.jpg)
+<a class="img-zoom" href="/hermes-img/2a1d1443bd-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/2a1d1443bd-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 手机登录QQ扫码绑定机器人，然后按照如下确认即可：
 
-![image.png](/hermes-img/1dcda57379.jpg)
+<a class="img-zoom" href="/hermes-img/1dcda57379-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/1dcda57379-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **4) QQ中进行对话**
 
-![image.png](/hermes-img/9e0d6fb4ae.jpg)
+<a class="img-zoom" href="/hermes-img/9e0d6fb4ae-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/9e0d6fb4ae-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 开启语音输入和回复：
 
-![image.png](/hermes-img/294ce6fc32.jpg)
+<a class="img-zoom" href="/hermes-img/294ce6fc32-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/294ce6fc32-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/6c17809900.jpg)
+<a class="img-zoom" href="/hermes-img/6c17809900-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/6c17809900-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### 8.3. **飞书**
 
@@ -1170,44 +1170,44 @@ source venv/bin/activate
 uv pip install websockets aiohttp lark-oapi
 ```
 
-![image.png](/hermes-img/f882b754a2.jpg)
+<a class="img-zoom" href="/hermes-img/f882b754a2-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/f882b754a2-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **2) Hermes Agent中配置飞书**
 
 执行“hermes gateway setup”命令，选择飞书进行配置：
 
-![image.png](/hermes-img/dfce58b9ce.jpg)
+<a class="img-zoom" href="/hermes-img/dfce58b9ce-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/dfce58b9ce-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 选择扫码验证：
 
-![image.png](/hermes-img/2a90bf4bfd.jpg)
+<a class="img-zoom" href="/hermes-img/2a90bf4bfd-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/2a90bf4bfd-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 使用飞书app扫描二维码，选择私信配对审批方式：
 
-![image.png](/hermes-img/0e08bec522.jpg)
+<a class="img-zoom" href="/hermes-img/0e08bec522-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/0e08bec522-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/3cf5a50f94.jpg)
+<a class="img-zoom" href="/hermes-img/3cf5a50f94-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/3cf5a50f94-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/a575276cf8.jpg)
+<a class="img-zoom" href="/hermes-img/a575276cf8-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/a575276cf8-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/79b3170441.jpg)
+<a class="img-zoom" href="/hermes-img/79b3170441-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/79b3170441-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/32830794d2.jpg)
+<a class="img-zoom" href="/hermes-img/32830794d2-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/32830794d2-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **3) 飞书中对话并在Hermes Agent中配对并进行对话**
 
 当配置完成后，在飞书中找到对应机器人进行对话，首次对话后会发送配对命令：
 
-![image.png](/hermes-img/f9e4e25e7f.jpg)
+<a class="img-zoom" href="/hermes-img/f9e4e25e7f-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/f9e4e25e7f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/d8fe03a1bb.jpg)
+<a class="img-zoom" href="/hermes-img/d8fe03a1bb-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/d8fe03a1bb-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/fd18683071.jpg)
+<a class="img-zoom" href="/hermes-img/fd18683071-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/fd18683071-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/3f621fd323.jpg)
+<a class="img-zoom" href="/hermes-img/3f621fd323-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/3f621fd323-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 开启语音：
 
-![image.png](/hermes-img/ccc888385a.jpg)
+<a class="img-zoom" href="/hermes-img/ccc888385a-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/ccc888385a-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/hermes-img/73f8552310.jpg)
+<a class="img-zoom" href="/hermes-img/73f8552310-1600.webp" target="_blank" rel="noopener"><img src="/hermes-img/73f8552310-800.webp" alt="image.png" loading="lazy" decoding="async"></a>

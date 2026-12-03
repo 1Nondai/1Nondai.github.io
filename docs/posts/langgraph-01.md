@@ -21,7 +21,7 @@ LangChain 和 LangGraph 并不是二选一的关系，而是不同层级的互�
 
 下图展示了 LangChain 产品栈中各产品的层次关系：
 
-![image.png](/lg-img/549afd108f.jpg)
+<a class="img-zoom" href="/lg-img/549afd108f-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/549afd108f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 从下往上，由LangGraph（封装少，灵活性高）到DeepAgent（封装多，灵活性低）越往上越“省事”，越往下越“自由”。Deep Agents适合快速交付，标准场景；LangChain适合定制Agent，组合模型/工具场景；LangGraph适合复杂流程，需要精确控制场景。此外，LangSmith提供追踪、评估、部署Agent能力。
 
@@ -75,7 +75,7 @@ conda activate langgraph_course
 
 在IDEA中创建LangGraphProject项目并指定python环境为“langgraph_course”。
 
-![image.png](/lg-img/0823ca249d.jpg)
+<a class="img-zoom" href="/lg-img/0823ca249d-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/0823ca249d-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **2) 安装必要依赖**
 
@@ -308,7 +308,7 @@ graph.invoke({
 
 这个 Agent 的执行流程如下：
 
-![image.png](/lg-img/b56a7469bf.jpg)
+<a class="img-zoom" href="/lg-img/b56a7469bf-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/b56a7469bf-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 LLM 节点和工具节点之间形成一个循环：LLM 分析问题决定调用工具 → 工具节点执行调用并返回结果 → LLM 根据工具结果决定是继续调用工具还是给出最终答案。当 LLM 不再发出工具调用时，条件边将执行导向 END 结束。
 

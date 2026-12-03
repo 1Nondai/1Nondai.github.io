@@ -125,7 +125,7 @@ if __name__ == "__main__":
 
 以上代码运行结果：
 
-![image.png](/lg-img/d0c5097de8.jpg)
+<a class="img-zoom" href="/lg-img/d0c5097de8-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/d0c5097de8-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -302,7 +302,7 @@ if __name__ == "__main__":
 
 以上代码运行后结果如下：
 
-![image.png](/lg-img/9b7c3c0eb9.jpg)
+<a class="img-zoom" href="/lg-img/9b7c3c0eb9-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/9b7c3c0eb9-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -436,7 +436,7 @@ if __name__ == "__main__":
 
 以上代码运行后直接输入“是/否”，可以进行对话操作。
 
-![image.png](/lg-img/5ba5a1ed78.jpg)
+<a class="img-zoom" href="/lg-img/5ba5a1ed78-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/5ba5a1ed78-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### **7.4.2. 审核并编辑内容**
 
@@ -567,7 +567,7 @@ if __name__ == "__main__":
 
 以上代码运行后，输入随意的内容作为新的回复内容。
 
-![image.png](/lg-img/cc7b8d7cab.jpg)
+<a class="img-zoom" href="/lg-img/cc7b8d7cab-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/cc7b8d7cab-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### **7.4.3. 校验人工输入**
 
@@ -672,7 +672,7 @@ if __name__ == "__main__":
 
 以上代码运行后，对每部分进行中断输入对应信息得到如下：
 
-![image.png](/lg-img/5afe7237ee.jpg)
+<a class="img-zoom" href="/lg-img/5afe7237ee-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/5afe7237ee-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -807,7 +807,7 @@ if __name__ == "__main__":
 
 以上代码后，输入“approve”，运行结果如下：
 
-![image.png](/lg-img/b5c637cf84.jpg)
+<a class="img-zoom" href="/lg-img/b5c637cf84-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/b5c637cf84-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ## 7.5. **interrupt使用规则**
 

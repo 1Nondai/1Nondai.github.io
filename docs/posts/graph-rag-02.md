@@ -19,7 +19,7 @@ Neo4j 是目前使用最广泛的图数据库，采用属性图模型（Property
 
 下面的示意图把这三个元素画在一起：两个节点（李明、王芳）和部门节点，用两条带类型的关系连起来，每个节点挂着自己的属性：
 
-![image.png](/graph-img/ceca3ff339.jpg)
+<a class="img-zoom" href="/graph-img/ceca3ff339-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/ceca3ff339-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 图里方框代表节点，括号中的 :Person、:Department 是标签，箭头上的 REPORTS_TO、HANDLED_BY 是关系类型，节点内的 name、role 是属性。这三样东西组合起来就是 Neo4j 的全部数据模型。
 
@@ -172,7 +172,7 @@ if __name__ == "__main__":
 
 以上代码运行后结果如下：
 
-![image.png](/graph-img/e604ee55c6.jpg)
+<a class="img-zoom" href="/graph-img/e604ee55c6-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/e604ee55c6-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码中，关于部分代码的解释如下：
 
@@ -215,13 +215,13 @@ http://192.168.179.5:7474
 
 首次访问要用数据库账号登录，前面设置的为“neo4j/ragp_password”,登录后进入查询界面，在顶部的输入框里输入 Cypher 语句，按“Ctrl+Enter”（Windows）或点击播放按钮执行。图结构的结果会以节点—关系图的形式渲染出来，节点可以拖动、缩放、点击查看属性。
 
-![image.png](/graph-img/3c4ab1d43c.jpg)
+<a class="img-zoom" href="/graph-img/3c4ab1d43c-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/3c4ab1d43c-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/graph-img/af31d6bca6.jpg)
+<a class="img-zoom" href="/graph-img/af31d6bca6-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/af31d6bca6-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 由于目前没有数据看不到图谱中的数据内容，下图是存入数据后可以查看到的图谱：
 
-![image.png](/graph-img/4bfc3e2c1a.jpg)
+<a class="img-zoom" href="/graph-img/4bfc3e2c1a-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/4bfc3e2c1a-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **6) docker操作Neo4j命令**
 
@@ -276,7 +276,7 @@ CREATE 是"新建"，(p:...) 里的 p 是给这个节点起的临时变量名（
 
 执行完成之后，可以看到如下：
 
-![image.png](/graph-img/3cc28c5135.jpg)
+<a class="img-zoom" href="/graph-img/3cc28c5135-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/3cc28c5135-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **一条语句创建多个节点**
 
@@ -295,9 +295,9 @@ RETURN p, m
 
 以上两个命令执行完成后，可以看到有5个节点和1条关系，Browser 会把结果渲染成节点-关系图，可以拖动、点击查看属性。
 
-![image.png](/graph-img/25697d7a02.jpg)
+<a class="img-zoom" href="/graph-img/25697d7a02-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/25697d7a02-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/graph-img/da0ceb2eb3.jpg)
+<a class="img-zoom" href="/graph-img/da0ceb2eb3-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/da0ceb2eb3-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **给已经存在的节点连关系**
 
@@ -315,7 +315,7 @@ RETURN p, m, d
 
 以上执行完成后，可以看到目前图谱关系如下：
 
-![image.png](/graph-img/fd513b7cd2.jpg)
+<a class="img-zoom" href="/graph-img/fd513b7cd2-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/fd513b7cd2-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### **2.3.2. MATCH-查询**
 
@@ -327,7 +327,7 @@ RETURN p, m, d
 MATCH (n:Demo) RETURN n
 ```
 
-![image.png](/graph-img/ee242416f1.jpg)
+<a class="img-zoom" href="/graph-img/ee242416f1-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/ee242416f1-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 Browser 里会渲染成一张图；如果只想看表格，把 RETURN n 改成 RETURN `n.name`, labels(n) 就可以。
 
@@ -338,7 +338,7 @@ MATCH (p:DemoProduct {name: "AB-120 蓝牙耳机"})
 RETURN p.name AS 名称, p.price AS 价格
 ```
 
-![image.png](/graph-img/d003399988.jpg)
+<a class="img-zoom" href="/graph-img/d003399988-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/d003399988-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **按属性精确匹配**
 
@@ -348,7 +348,7 @@ MATCH (p:DemoProduct {name: "AB-120 蓝牙耳机"})
 RETURN p.name AS 名称, p.price AS 价格
 ```
 
-![image.png](/graph-img/b3ce7ac245.jpg)
+<a class="img-zoom" href="/graph-img/b3ce7ac245-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/b3ce7ac245-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **沿关系查一跳**
 
@@ -358,7 +358,7 @@ MATCH (p:DemoProduct)-[:DEMO_MANUFACTURED_BY]->(m:DemoManufacturer)
 RETURN p.name AS 产品, m.name AS 代工厂家
 ```
 
-![image.png](/graph-img/83eb443b50.jpg)
+<a class="img-zoom" href="/graph-img/83eb443b50-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/83eb443b50-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 注意这条语句里没有任何 JOIN。SQL 要写 JOIN 关系表 ON 产品ID = 关系表.产品ID，Cypher 里关系就是语法的一部分——-[:类型]-> 直接把"通过这条边连接"画了出来。
 
@@ -372,7 +372,7 @@ MATCH path = (m:DemoManufacturer {name: "深圳声学工厂"})
 RETURN [n IN nodes(path) | n.name] AS 链路, length(path) AS 跳数
 ```
 
-![image.png](/graph-img/dc4ba52a90.jpg)
+<a class="img-zoom" href="/graph-img/dc4ba52a90-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/dc4ba52a90-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 这段语法解释如下：
 
@@ -393,7 +393,7 @@ WHERE NOT n:DemoDepartment
 RETURN count(*) AS 非部门节点数
 ```
 
-![image.png](/graph-img/098ee2c118.jpg)
+<a class="img-zoom" href="/graph-img/098ee2c118-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/098ee2c118-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 WHERE 里不仅能过滤属性，还能过滤标签（n:DemoDepartment 表示"有该标签"）。
 
@@ -408,7 +408,7 @@ SET p.price = 279.0
 RETURN p.name AS 名称, p.price AS 价格
 ```
 
-![image.png](/graph-img/f36c155fcd.jpg)
+<a class="img-zoom" href="/graph-img/f36c155fcd-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/f36c155fcd-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **加一个原本没有的属性**
 
@@ -421,7 +421,7 @@ RETURN p.name AS 名称, p.price AS 价格, p.launch_date AS 上市时间
 
 注意：SET 对不存在的属性就是"新建"，不需要先声明。
 
-![image.png](/graph-img/b46af1cf2f.jpg)
+<a class="img-zoom" href="/graph-img/b46af1cf2f-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/b46af1cf2f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **加标签**
 
@@ -432,7 +432,7 @@ SET p:DemoHot
 RETURN p.name AS 名称, labels(p) AS 标签
 ```
 
-![image.png](/graph-img/eda1e7e034.jpg)
+<a class="img-zoom" href="/graph-img/eda1e7e034-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/eda1e7e034-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### **2.3.4. DELET-删除**
 
@@ -450,7 +450,7 @@ DELETE r
 
 以上执行后，可以看到没有了如下这个关系：
 
-![image.png](/graph-img/c201ca6c7e.jpg)
+<a class="img-zoom" href="/graph-img/c201ca6c7e-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/c201ca6c7e-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **删一个没有关系的节点**
 
@@ -471,7 +471,7 @@ DELETE p
 
 执行后报错：
 
-![image.png](/graph-img/bfb562ec35.jpg)
+<a class="img-zoom" href="/graph-img/bfb562ec35-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/bfb562ec35-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **连带关系一起删：DETACH DELETE**
 
@@ -495,7 +495,7 @@ CREATE (p)-[:DEMO_MANUFACTURED_BY]->(m)
 
 目前在Neo4j中“AB-120 蓝牙耳机”到“深圳声学工厂”节点已经存在边“DEMO_MANUFACTURED_BY”，再次运行后会看到会创建重复的边：
 
-![image.png](/graph-img/b8253820cb.jpg)
+<a class="img-zoom" href="/graph-img/b8253820cb-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/b8253820cb-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 这种已经存在边的情况下，如果想要“存在就复用，不存在就创建”就可以使用MERGE，MERGE 可以做到天然的幂等，以下命令执行多次，可以看到存在已有的边就不会再添加：
 
@@ -513,7 +513,7 @@ MERGE (d:Demo:DemoDepartment {name: "客服中心"})
 
 连续运行多次可以看到“客服中心”稳定为1。
 
-![image.png](/graph-img/398b52a795.jpg)
+<a class="img-zoom" href="/graph-img/398b52a795-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/398b52a795-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 MERGE 还能区分"新建"和"复用"两种情况：
 
@@ -528,7 +528,7 @@ RETURN p.name AS 产品, d.name AS 部门, r.备注 AS 备注
 
 以上运行后第一次可以看到备注输出为“首次建立”，再次运行可以看到备注输出“已存在，复用”
 
-![image.png](/graph-img/5ee5ce47e4.jpg)
+<a class="img-zoom" href="/graph-img/5ee5ce47e4-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/5ee5ce47e4-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 在后续构建GraphRAG时，知识图谱构建必须用 MERGE。文档重复入库是常态（同一份文档重新上传、增量构建跑到一半中断后重跑、多租户共用一张图）,只要写入可能重复执行，用 CREATE 就会让同一实体在库里长出好几个节点，图谱直接碎片化,所以使用MERGE 来避免实体重复问题。
 
@@ -546,7 +546,7 @@ RETURN p.name AS 名称, p.price AS 价格
 
 以上示例可以一次写入2个节点，返回结果如下：
 
-![image.png](/graph-img/17bc7fd0f6.jpg)
+<a class="img-zoom" href="/graph-img/17bc7fd0f6-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/17bc7fd0f6-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ## 2.4. **Python操作Neo4j**
 

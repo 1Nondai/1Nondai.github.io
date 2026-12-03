@@ -27,7 +27,7 @@ RAG 没有让模型“记住”知识库，而是在模型回答前临时提供�
 
 RAG的工作原理如下：
 
-![image.png](/rag-images/1bcedff85c.jpg)
+<a class="img-zoom" href="/rag-images/1bcedff85c-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/1bcedff85c-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 我们有自己的文档（url、pdf、txt、数据库等），这些文档就是用户本地的知识，经过解析处理为chunks（小块）文档，然后这些文档通过嵌入模型（Embedding Model）将这些文本信息转换成向量（Vector）,即转换成数学表示，这就是嵌入的含义，这些向量保存在向量数据库中，这个过程我们称为indexing(索引)。
 
@@ -39,7 +39,7 @@ RAG的工作原理如下：
 
 余弦相似度的数学本质是向量空间模型中夹角的余弦值，计算公式为两个向量的点积除以它们的模长乘积。对于n维向量A和B，公式可表示为：
 
-![image.png](/rag-images/f25618c87b.jpg)
+<a class="img-zoom" href="/rag-images/f25618c87b-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/f25618c87b-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 其值范围在-1到1之间，1表示完全相同，-1表示完全相反，0表示无关。
 
@@ -241,7 +241,7 @@ print(answer)
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/8162e4256e.jpg)
+<a class="img-zoom" href="/rag-images/8162e4256e-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/8162e4256e-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 RecursiveCharacterTextSplitter的三个参数解释如下：
 
@@ -271,7 +271,7 @@ Agentic RAG 将 Retriever 包装成 Agent 可以调用的 Tool，模型不是先
 
 典型流程如下：
 
-![image.png](/rag-images/8c1ebfcd0f.jpg)
+<a class="img-zoom" href="/rag-images/8c1ebfcd0f-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/8c1ebfcd0f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 LangChain 的 create_agent() 是构建标准 Agentic RAG 的高层入口。它接收模型和工具，并在内部组织“模型 → 工具 → 模型”的循环。create_agent() 本身构建在 LangGraph 之上，使用者不需要手工编写每个节点和边。
 
@@ -357,7 +357,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/ae0c6807bc.jpg)
+<a class="img-zoom" href="/rag-images/ae0c6807bc-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/ae0c6807bc-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码中注意create_retriever_tool是将检索器包装成 LangChain 标准工具对象。Agent 可以像调用函数一样调用这个工具。
 
@@ -373,7 +373,7 @@ Hybrid RAG 是把确定性流程与受控的 Agentic 能力组合起来。常见
 
 典型流程如下：
 
-![image.png](/rag-images/d11606a5e2.jpg)
+<a class="img-zoom" href="/rag-images/d11606a5e2-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/d11606a5e2-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 Hybrid RAG 与 Hybrid Search 不是同一个概念：
 
@@ -552,11 +552,11 @@ if __name__ == "__main__":
 
 以上代码，选择question为“款项什么时候回银行卡？” 时候，输出结果如下：
 
-![image.png](/rag-images/4ef1ad4f2a.jpg)
+<a class="img-zoom" href="/rag-images/4ef1ad4f2a-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/4ef1ad4f2a-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 选择question为“你们产品质量怎么样？”时候，输出结果如下：
 
-![image.png](/rag-images/ed9b0c1163.jpg)
+<a class="img-zoom" href="/rag-images/ed9b0c1163-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/ed9b0c1163-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 可以看到检索重试后，达到一定次数就通过“fallback”节点直接输出固定结果。
 
@@ -631,7 +631,7 @@ metadata 应保存程序需要过滤和展示的结构化信息，不要把所�
 
 整体数据流如下：
 
-![image.png](/rag-images/5fde3e99d2.jpg)
+<a class="img-zoom" href="/rag-images/5fde3e99d2-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/5fde3e99d2-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 Document Loader 只负责读取和转换文档，不负责 Embedding、向量存储和语义检索。LangChain 为不同数据源提供了统一 Loader 接口：load() 一次返回全部文档，lazy_load() 按迭代方式逐个产生文档。可以参考：[https://docs.langchain.com/oss/python/integrations/document_loaders](https://docs.langchain.com/oss/python/integrations/document_loaders)
 
@@ -708,7 +708,7 @@ for index, document in enumerate(
 
 以上代码运行后结果如下：
 
-![image.png](/rag-images/172b4e984f.jpg)
+<a class="img-zoom" href="/rag-images/172b4e984f-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/172b4e984f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码中使用“langchain-community”包中的“TextLoader”，运行代码时会有警告，原因是langchain 仓库已经停止主动维护并进入归档状态。官方当前发布的 langchain-community 会在导入时主动产生 DeprecationWarning。官方目前没有提供一个明确的、独立维护的 TextLoader 替代包。对于这种没有替代包情况，我们也可以通过自定义Loader来实现。
 
@@ -792,7 +792,7 @@ for index, document in enumerate(documents,start=1,):
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/41867b0fc7.jpg)
+<a class="img-zoom" href="/rag-images/41867b0fc7-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/41867b0fc7-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码解释如下：
 
@@ -1177,7 +1177,7 @@ for document in documents:
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/1dcf9ea1f2.jpg)
+<a class="img-zoom" href="/rag-images/1dcf9ea1f2-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/1dcf9ea1f2-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码中自定义PDF处理Loader使用的是PyMuPDF，需要提前安装依赖：
 
@@ -1561,7 +1561,7 @@ for document in documents:
 
 以上代码运行后，结果如下:
 
-![image.png](/rag-images/30f13989c2.jpg)
+<a class="img-zoom" href="/rag-images/30f13989c2-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/30f13989c2-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### 2.3. Text Splitter
 
@@ -2160,7 +2160,7 @@ chunks, analysis = splitter.split_document(source_document)
 
 以上代码运行后，可以看到输出结果如下：
 
-![image.png](/rag-images/01dcf13154.jpg)
+<a class="img-zoom" href="/rag-images/01dcf13154-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/01dcf13154-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### 2.5. Embedding嵌入
 
@@ -2290,7 +2290,7 @@ if __name__ == "__main__":
 
 以上代码运行输出结果如下：
 
-![image.png](/rag-images/060e7384d0.jpg)
+<a class="img-zoom" href="/rag-images/060e7384d0-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/060e7384d0-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -2401,7 +2401,7 @@ docker compose down
 
 浏览器输入 [http://node2:9091/webui/](http://node2:9091/webui/) 查看Milvus WebUI。
 
-![image.png](/rag-images/7fc00ad2ba.jpg)
+<a class="img-zoom" href="/rag-images/7fc00ad2ba-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/7fc00ad2ba-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 4) **安装 attu可视化操作Milvus**
 
@@ -2409,9 +2409,9 @@ Attu是一款专为Milvus向量数据库打造的开源数据库管理工具，�
 
 双击资料中“attu-Setup-2.5.12.exe”进行Attu安装，安装完成后进入Attu并连接Milvus：
 
-![image.png](/rag-images/e0f8db0646.jpg)
+<a class="img-zoom" href="/rag-images/e0f8db0646-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/e0f8db0646-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/rag-images/cf82720e4a.jpg)
+<a class="img-zoom" href="/rag-images/cf82720e4a-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/cf82720e4a-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ##### 2.6.3.2. Milvus 核心概念
 
@@ -2425,19 +2425,19 @@ Milvus核心概念有数据库、Collections、Schema、Field、Entity、索引�
 
 在 Milvus 中，Collection 可以比作关系存储系统中的表。Collections 是 Milvus 中最大的数据单元，在 Milvus 中，所有数据都是按 Collections（集合）、shard（分片）、partition（分区）、segment（数据片段） 和 entity （数据实体，一行数据就是一个实体）组织的。
 
-![image.png](/rag-images/ad5f5eb302.jpg)
+<a class="img-zoom" href="/rag-images/ad5f5eb302-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/ad5f5eb302-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 为了在写入数据时充分利用集群的并行计算能力，Milvus 中的 Collection 必须将数据写入操作分散到不同的节点上，默认情况下，一个 Collections 包含两个分片，根据你的数据集容量，你可以在一个 Collection 中拥有更多的分片。Milvus 使用主密钥散列方法进行分片。关于Milvus数据模型参考：https://milvus.io/zh/blog/deep-dive-1-milvus-architecture-overview.md#Shard
 
 Collection 是一个二维表，具有固定的列和变化的行。每列代表一个字段，每行代表一个实体。下图显示了一个有 8 列和 6 个实体的 Collection。
 
-![image.png](/rag-images/d45621a1ef.jpg)
+<a class="img-zoom" href="/rag-images/d45621a1ef-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/d45621a1ef-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 3. **Schema**
 
 Schema 定义了 Collections 的数据结构。在创建一个 Collection 之前，你需要设计出它的 Schema，定义如何组织 Collection 中的数据。一个 Collection Schema 有一个主键、最多四个向量字段和几个标量字段。下图说明了如何将文章映射到模式字段列表。
 
-![image.png](/rag-images/b0437bcd9d.jpg)
+<a class="img-zoom" href="/rag-images/b0437bcd9d-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/b0437bcd9d-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 Milvus支持的更多类型参考：https://milvus.io/docs/zh/schema.md
 
@@ -2683,7 +2683,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/9ecc6dd6fd.jpg)
+<a class="img-zoom" href="/rag-images/9ecc6dd6fd-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/9ecc6dd6fd-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上使用Milvus代码注意如下几点：
 
@@ -2861,7 +2861,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/e1943b4015.jpg)
+<a class="img-zoom" href="/rag-images/e1943b4015-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/e1943b4015-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 #### 2.7.4. MilvusVectoreStore Retriever 检索与过滤案例
 
@@ -3146,7 +3146,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/aedb5391ff.jpg)
+<a class="img-zoom" href="/rag-images/aedb5391ff-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/aedb5391ff-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码中注意如下几点：
 

@@ -92,7 +92,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lc-img/64df9931f9.jpg)
+<a class="img-zoom" href="/lc-img/64df9931f9-1600.webp" target="_blank" rel="noopener"><img src="/lc-img/64df9931f9-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码中注意如下几点：
 
@@ -194,7 +194,7 @@ if __name__ == "__main__":
 
 以上代码运行后结果如下：
 
-![image.png](/lc-img/52c29d66db.jpg)
+<a class="img-zoom" href="/lc-img/52c29d66db-1600.webp" target="_blank" rel="noopener"><img src="/lc-img/52c29d66db-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码需要注意如下几点：
 
@@ -348,7 +348,7 @@ if __name__ == "__main__":
 
 以上代码运行后结果如下：
 
-![image.png](/lc-img/c890d479aa.jpg)
+<a class="img-zoom" href="/lc-img/c890d479aa-1600.webp" target="_blank" rel="noopener"><img src="/lc-img/c890d479aa-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -423,7 +423,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lc-img/956d1e78d9.jpg)
+<a class="img-zoom" href="/lc-img/956d1e78d9-1600.webp" target="_blank" rel="noopener"><img src="/lc-img/956d1e78d9-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意：updates 推送 2 个 chunk（每个节点一个），data 只含该节点改动的字段；values 推送 3 个 chunk（含初始状态），每个都是完整状态。
 
@@ -643,7 +643,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lc-img/e9a59b6815.jpg)
+<a class="img-zoom" href="/lc-img/e9a59b6815-1600.webp" target="_blank" rel="noopener"><img src="/lc-img/e9a59b6815-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意：
 
@@ -702,6 +702,6 @@ if __name__ == "__main__":
 
 代码运行结果如下：
 
-![image.png](/lc-img/ea68a4b940.jpg)
+<a class="img-zoom" href="/lc-img/ea68a4b940-1600.webp" target="_blank" rel="noopener"><img src="/lc-img/ea68a4b940-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 代码注意：interleave 返回 (投影名, 数据) 二元组，name 是投影名（"values" / "messages"），item 是对应投影的数据。

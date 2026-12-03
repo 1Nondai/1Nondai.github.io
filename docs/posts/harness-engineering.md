@@ -15,7 +15,7 @@ date: 2026-12-02
 
 2026 年 2 月 5 日，Mitchell Hashimoto 在自己的博客里写了一篇《My AI Adoption Journey》，把用 AI 写代码的过程拆成六步，最后一步叫 **Step 5: Engineer the Harness**：Agent 犯了错，别只修那一次的结果，去改工具、改提示、补测试，让它以后不再犯同样的错。
 
-![博客里的 Step 5](/harness-img/mitchell-step5.png)
+<a class="img-zoom" href="/harness-img/mitchell-step5-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/mitchell-step5-800.webp" alt="博客里的 Step 5" loading="lazy" decoding="async"></a>
 
 他在文里也说了，不确定业界有没有公认的叫法，就先这么叫。
 
@@ -23,7 +23,7 @@ date: 2026-12-02
 
 传播路径说白了就三步：一个老工程师先喊出来 → 大厂几天后背书 → 一周内整个圈子开始刷屏。
 
-![博客目录](/harness-img/mitchell-toc.png)
+<a class="img-zoom" href="/harness-img/mitchell-toc-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/mitchell-toc-800.webp" alt="博客目录" loading="lazy" decoding="async"></a>
 
 所以看到「Harness Engineering」的时候要知道两件事：这个名字是新的，里面的东西不新。Codex、Claude Code、OpenClaw、Hermes Agent、DSH 各有各的实现，没有谁照着那篇文章写，只是大家在不同的坑里爬出来，最后爬到了同一块平地上。
 
@@ -31,7 +31,7 @@ date: 2026-12-02
 
 把时间线摊开，Agent 这几年其实只做了一件事：把「模型能不能」这件事，一步步换成「系统能不能」。
 
-![四个阶段](/harness-img/agent-4-stages.png)
+<a class="img-zoom" href="/harness-img/agent-4-stages-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/agent-4-stages-800.webp" alt="四个阶段" loading="lazy" decoding="async"></a>
 
 | 阶段 | 时间 | 核心问题 | 主要短板 |
 | --- | --- | --- | --- |
@@ -40,13 +40,13 @@ date: 2026-12-02
 | Workflow + Multi-Agent | 2024—2025 | 复杂任务怎么拆、怎么分 | 流程复杂、权限不清、成本高、结果难验 |
 | Harness Agent | 2026— | 能不能长期、可靠、安全地干活 | 工程复杂度高，得有一整套基础设施 |
 
-![演进时间线](/harness-img/evolution-timeline.png)
+<a class="img-zoom" href="/harness-img/evolution-timeline-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/evolution-timeline-800.webp" alt="演进时间线" loading="lazy" decoding="async"></a>
 
 **第一个阶段**没什么好说的，就是 ChatGPT 那种形态：用户问，模型答。它解决的是「语言模型能不能用」，答案早就有。
 
 **第二个阶段**是 ReAct 火起来的时候。Reasoning + Acting，推理一句、调个工具、看一眼结果，再推理。这个循环今天还在用，所有 Coding Agent 的骨架都是它。
 
-![ReAct 循环](/harness-img/react-loop.png)
+<a class="img-zoom" href="/harness-img/react-loop-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/react-loop-800.webp" alt="ReAct 循环" loading="lazy" decoding="async"></a>
 
 同期还有几个变种：Plan-and-Execute 先做全局规划再执行（BabyAGI 那一路），Reflexion 在循环里加一步自我反思，AutoGPT 那类给个目标就自己拆。各有各的想法，但底子都是「一个 Agent 自己搞定一切」。
 
@@ -56,11 +56,11 @@ date: 2026-12-02
 
 Workflow Agent 用状态图、节点、条件分支把执行路径钉死，能持久化、能重试、能中断恢复——LangGraph 就是干这个的。
 
-![Workflow Agent](/harness-img/workflow-agent.png)
+<a class="img-zoom" href="/harness-img/workflow-agent-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/workflow-agent-800.webp" alt="Workflow Agent" loading="lazy" decoding="async"></a>
 
 Multi-Agent 是把活分给几个角色，各带各的上下文，并行跑、互相审。
 
-![Multi-Agent](/harness-img/multi-agent.png)
+<a class="img-zoom" href="/harness-img/multi-agent-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/multi-agent-800.webp" alt="Multi-Agent" loading="lazy" decoding="async"></a>
 
 问题也跟着来了：流程越堆越复杂，权限边界说不清，token 成本翻倍，多个 Agent 的结论还可能打架。最要命的是最后一句——你没法证明结果是对的。
 
@@ -81,9 +81,9 @@ Harness Agent
 └─ 日志与轨迹做审计
 ```
 
-![Harness Agent](/harness-img/harness-agent.png)
+<a class="img-zoom" href="/harness-img/harness-agent-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/harness-agent-800.webp" alt="Harness Agent" loading="lazy" decoding="async"></a>
 
-![演进关系](/harness-img/evolution-relation.png)
+<a class="img-zoom" href="/harness-img/evolution-relation-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/evolution-relation-800.webp" alt="演进关系" loading="lazy" decoding="async"></a>
 
 四句话概括这次搬家：从单点到系统，从灵活到可控，从单次到长期，从人工到自动。
 
@@ -91,13 +91,13 @@ Harness Agent
 
 Harness 的原意是马具、缰绳——不是给马加速的，是让马的方向和力气被用在该用的地方。
 
-![harness 的本意](/harness-img/harness-word.png)
+<a class="img-zoom" href="/harness-img/harness-word-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/harness-word-800.webp" alt="harness 的本意" loading="lazy" decoding="async"></a>
 
 业界有个很干脆的等式：
 
 > **Agent = Model + Harness**
 
-![Agent = 模型 + Harness](/harness-img/agent-model-harness.png)
+<a class="img-zoom" href="/harness-img/agent-model-harness-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/agent-model-harness-800.webp" alt="Agent = 模型 + Harness" loading="lazy" decoding="async"></a>
 
 除了模型本身，凡是决定它能不能稳定交付的工程件，全算 Harness：上下文管理、工具系统、运行时、权限、验证反馈、持久化状态。
 
@@ -115,7 +115,7 @@ Harness 的原意是马具、缰绳——不是给马加速的，是让马的方
 | Context Engineering | 2025 年 2 月后 | 模型该看什么 | 料该怎么喂 |
 | Harness Engineering | 当前 | 长链路怎么稳定做完 | 活该怎么干完 |
 
-![三层包含关系](/harness-img/prompt-context-harness.png)
+<a class="img-zoom" href="/harness-img/prompt-context-harness-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/prompt-context-harness-800.webp" alt="三层包含关系" loading="lazy" decoding="async"></a>
 
 它们不是替代关系，是一层套一层：Prompt ⊂ Context ⊂ Harness。
 
@@ -125,7 +125,7 @@ Harness 的原意是马具、缰绳——不是给马加速的，是让马的方
 
 把 OpenAI、Anthropic、LangChain、DSH 这些团队的东西拆开看，会发现结构惊人地像。不是巧合——「让 Agent 在真实世界稳定工作」这个命题，本来就只有那么几个维度。
 
-![六层总览](/harness-img/six-layers.png)
+<a class="img-zoom" href="/harness-img/six-layers-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/six-layers-800.webp" alt="六层总览" loading="lazy" decoding="async"></a>
 
 | 层 | 名字 | 它回答什么 |
 | --- | --- | --- |
@@ -148,7 +148,7 @@ Harness 的原意是马具、缰绳——不是给马加速的，是让马的方
 
 模型能看到的上下文分成几块，来源不同、寿命也不同：
 
-![上下文分层](/harness-img/context-layers.png)
+<a class="img-zoom" href="/harness-img/context-layers-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/context-layers-800.webp" alt="上下文分层" loading="lazy" decoding="async"></a>
 
 - **系统提示**：身份、规矩、工具说明。长期不变。
 - **仓库记忆**：这个仓库是什么技术栈、入口在哪、测试怎么跑、哪些目录不能动。按仓库存，跨会话复用。
@@ -156,7 +156,7 @@ Harness 的原意是马具、缰绳——不是给马加速的，是让马的方
 - **当前输入**：这一轮要干什么。
 - **工具输出**：读到的文件、跑出来的日志。最容易把窗口撑爆的一块。
 
-![上下文主流程](/harness-img/context-flow.png)
+<a class="img-zoom" href="/harness-img/context-flow-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/context-flow-800.webp" alt="上下文主流程" loading="lazy" decoding="async"></a>
 
 ### 2）压缩：自动加主动
 
@@ -183,7 +183,7 @@ repo_url → 解析 owner/repo
         → 从 LangGraph Store 读 /memories/{owner}/{repo}.md
 ```
 
-![仓库记忆时序](/harness-img/repo-memory-seq.png)
+<a class="img-zoom" href="/harness-img/repo-memory-seq-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/repo-memory-seq-800.webp" alt="仓库记忆时序" loading="lazy" decoding="async"></a>
 
 想法很朴素：仓库是唯一的，记忆就该按仓库一把钥匙开一把锁。向量检索在这种场景反而容易出错——两个仓库的技术栈描述很像，一检索就串了。
 
@@ -239,7 +239,7 @@ Agent 调完工具，消息里经常夹着垃圾：不成对的 `ToolMessage`、
 
 这里有工程价值的不是「有工具」，而是「每次调用都被治理」：
 
-![中间件矩阵](/harness-img/middleware-matrix.png)
+<a class="img-zoom" href="/harness-img/middleware-matrix-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/middleware-matrix-800.webp" alt="中间件矩阵" loading="lazy" decoding="async"></a>
 
 参数清洗、权限判断、错误兜底、运行上限、结果脱敏，一层一层过。少了任何一层，问题就会跑到更深的地方爆——那时候报错信息里只有一个看不懂的堆栈。
 
@@ -267,7 +267,7 @@ ERP 那个项目里，沙箱池做了预热、自愈、熔断——冷启动三�
 
 这里做的是四层意图识别：
 
-![意图路由](/harness-img/intent-routing.png)
+<a class="img-zoom" href="/harness-img/intent-routing-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/intent-routing-800.webp" alt="意图路由" loading="lazy" decoding="async"></a>
 
 规则先过一遍（否定句、混合意图、短回复），拿不准的交给小模型，再叠一层守卫纠正。这四层不是为了显摆，是因为单靠小模型分不准——我在三个方案上做过对比，30 条真实说法，纯关键词 30%，纯小模型 70%，完整链路 66.7%。
 
@@ -295,7 +295,7 @@ Agent 可以每轮重建
 
 一句话：**短期靠 checkpoint，长期靠仓库记忆，业务靠数据库。**
 
-![记忆与状态](/harness-img/memory-state.png)
+<a class="img-zoom" href="/harness-img/memory-state-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/memory-state-800.webp" alt="记忆与状态" loading="lazy" decoding="async"></a>
 
 三类状态不能混着用，这是踩过才知道的。
 
@@ -392,7 +392,7 @@ Agent 卡住的时候表现特别像人：反复读同一个文件、反复跑 p
     → 代码审查 → 出审查报告 → 生成整改方案 → 再改 → 再验
 ```
 
-![开发闭环](/harness-img/dev-loop.png)
+<a class="img-zoom" href="/harness-img/dev-loop-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/dev-loop-800.webp" alt="开发闭环" loading="lazy" decoding="async"></a>
 
 这条链路里每个箭头都能被观测到：谁提的方案、用户改了什么、审查发现几条、整改了几条。出了问题能定位到具体一步，而不是「反正最后没跑通」。
 
@@ -403,7 +403,7 @@ Agent 卡住的时候表现特别像人：反复读同一个文件、反复跑 p
               → 评估结果反哺 prompt、工具、编排 → 下一轮运行
 ```
 
-![评估闭环](/harness-img/eval-loop.png)
+<a class="img-zoom" href="/harness-img/eval-loop-1600.webp" target="_blank" rel="noopener"><img src="/harness-img/eval-loop-800.webp" alt="评估闭环" loading="lazy" decoding="async"></a>
 
 工具用的是 Langfuse：trace 记整棵树，score 打分，dataset + experiment 跑同一批题比版本。
 

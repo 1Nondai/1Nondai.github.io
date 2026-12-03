@@ -51,7 +51,7 @@ GraphRAG针对这三类问题提供了结构化的解决路径，它的价值不
 
 下图左侧是传统向量 RAG 的单路结构，右侧是 Graph RAG 的双路结构。差别集中在中间的步骤：向量 RAG 只能拿到孤立文本块，Graph RAG 还能利用实体和关系把关联事实一起取出来。
 
-![image.png](/graph-img/16195849de.jpg)
+<a class="img-zoom" href="/graph-img/16195849de-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/16195849de-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 举一个具体的例子说明差异。用户问“客服中心负责人向谁汇报”：
 
@@ -133,7 +133,7 @@ Fast GraphRAG用 PageRank 评估节点重要性，从问题相关节点出发做
 
 Graph RAG构建中，数据流分为离线和在线两段：离线阶段从一份文档分叉出图谱构建和向量写入两条链路；在线阶段从用户问题分叉出图谱检索和向量检索两条链路，最后在融合节点汇合。
 
-![image.png](/graph-img/77c48629a9.jpg)
+<a class="img-zoom" href="/graph-img/77c48629a9-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/77c48629a9-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **离线阶段的两个关键点：**
 

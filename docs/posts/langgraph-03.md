@@ -141,7 +141,7 @@ print(snapshot)
 
 以上代码运行后输出如下：
 
-![image.png](/lg-img/b626f4718a.jpg)
+<a class="img-zoom" href="/lg-img/b626f4718a-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/b626f4718a-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 StateSnapshot对象内容如下：
 
@@ -315,7 +315,7 @@ print("=" * 60)
 
 运行结果如下，bar 在第二次调用后变成了 ['a', 'b', 'a', 'b']——因为每次 invoke 都是一次完整的图执行（START → A → B → END），两次执行的输出被 add 归并器叠加在了一起。
 
-![image.png](/lg-img/f5fbf80dde.jpg)
+<a class="img-zoom" href="/lg-img/f5fbf80dde-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/f5fbf80dde-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ## 3.3. **状态的读取与修改**
 
@@ -400,7 +400,7 @@ print(f"  parent_config:      {snapshot.parent_config}")
 
 运行结果如下：
 
-![image.png](/lg-img/2f772ced6d.jpg)
+<a class="img-zoom" href="/lg-img/2f772ced6d-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/2f772ced6d-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### **3.3.2. 获取状态历史**
 
@@ -473,7 +473,7 @@ if root:
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/a58e062aa8.jpg)
+<a class="img-zoom" href="/lg-img/a58e062aa8-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/a58e062aa8-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -559,7 +559,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/b5e47583f1.jpg)
+<a class="img-zoom" href="/lg-img/b5e47583f1-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/b5e47583f1-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 可以看到基于step1进行checkpoint重放，node_a节点没有执行，只有node_b节点执行。
 
@@ -660,7 +660,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/e729cfaed7.jpg)
+<a class="img-zoom" href="/lg-img/e729cfaed7-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/e729cfaed7-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -755,7 +755,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/86b12e31e9.jpg)
+<a class="img-zoom" href="/lg-img/86b12e31e9-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/86b12e31e9-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -776,7 +776,7 @@ if __name__ == "__main__":
 
 特别注意：持久化存储支持的数据库可以通过“https://pypi.org/search/[”查看，搜索“langgraph-checkpoint-\*”查看对应需要安装的依赖和使用方式。](https://pypi.org/search/?o=&q=langgraph-checkpoint&page=2”查看，搜索“langgraph-checkpoint-*”查看对应需要安装的依赖和使用方式。)
 
-![image.png](/lg-img/69697e536b.jpg)
+<a class="img-zoom" href="/lg-img/69697e536b-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/69697e536b-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### **3.5.1. PostgreSQL搭建与操作**
 
@@ -903,13 +903,13 @@ psql连接数据库验证参数解释如下：
 
 按照如下操作通过Navicate连接PostgreSQL。
 
-![image.png](/lg-img/1350b09a97.jpg)
+<a class="img-zoom" href="/lg-img/1350b09a97-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/1350b09a97-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/lg-img/09769ab273.jpg)
+<a class="img-zoom" href="/lg-img/09769ab273-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/09769ab273-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/lg-img/d369df3e7f.jpg)
+<a class="img-zoom" href="/lg-img/d369df3e7f-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/d369df3e7f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/lg-img/fa36e0e504.jpg)
+<a class="img-zoom" href="/lg-img/fa36e0e504-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/fa36e0e504-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 新建查询，测试如下语句：
 
@@ -1040,7 +1040,7 @@ print(f"result:{result}")
 
 以上代码当运行第一次时，在当前代码目录下会生成“checkpoints.db”文件，当第二次运行后会从该文件中获取到上次运行的状态，基于上次状态进行更新状态。
 
-![image.png](/lg-img/95458e7f9b.jpg)
+<a class="img-zoom" href="/lg-img/95458e7f9b-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/95458e7f9b-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码需要注意“sqlite3.connect("checkpoints.db", check_same_thread=False)”中的check_same_thread参数设置为False表示允许多个线程安全地共享同一个连接对象。
 
@@ -1182,7 +1182,7 @@ with PostgresSaver.from_conn_string(DB_URI) as checkpointer:
 
 整个流程是确定的，LLM 只在特定节点被调用（识别意图、生成回复），而不是自主决定整个流程，所以我们这里使用LangGraph来实现这个业务需求。
 
-![image.png](/lg-img/53606d662f.jpg)
+<a class="img-zoom" href="/lg-img/53606d662f-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/53606d662f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 运行代码前，首先需要运行起来docker中的PostgreSQL:
 
@@ -1437,7 +1437,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/88a6f22d8f.jpg)
+<a class="img-zoom" href="/lg-img/88a6f22d8f-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/88a6f22d8f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 当多次重复运行代码后，可以看到最终每个thread_id输出的result['messages']会有之前的状态。
 
@@ -1804,7 +1804,7 @@ docker start postgres16
 
 在项目中断启动LangGraph dev:
 
-![image.png](/lg-img/c2ef02090d.jpg)
+<a class="img-zoom" href="/lg-img/c2ef02090d-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/c2ef02090d-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **3.** [**启动client.py**](http://启动client.py)**，输入如下对话**
 

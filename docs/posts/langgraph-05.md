@@ -23,7 +23,7 @@ LangGraph 为节点级容错提供了三种可组合的机制：重试（Retry�
 
 它们按固定顺序协作：节点执行时可能被超时中断(抛 NodeTimeoutError)；节点抛异常后,重试策略决定是否重试；重试耗尽后,错误处理器接管,执行对应路由。
 
-![image.png](/lg-img/e435b27b9a.jpg)
+<a class="img-zoom" href="/lg-img/e435b27b9a-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/e435b27b9a-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ## 5.2. **重试策略（RetryPolicy）**
 
@@ -92,7 +92,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/daec48e9d8.jpg)
+<a class="img-zoom" href="/lg-img/daec48e9d8-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/daec48e9d8-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意点如下：
 
@@ -196,7 +196,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/499e30a848.jpg)
+<a class="img-zoom" href="/lg-img/499e30a848-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/499e30a848-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -259,7 +259,7 @@ asyncio.run(main())
 
 以上代码运行后结果如下：
 
-![image.png](/lg-img/c1d6f3ebb5.jpg)
+<a class="img-zoom" href="/lg-img/c1d6f3ebb5-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/c1d6f3ebb5-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -323,7 +323,7 @@ asyncio.run(main())
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/3436b29a82.jpg)
+<a class="img-zoom" href="/lg-img/3436b29a82-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/3436b29a82-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码运行注意如下几点：
 
@@ -491,7 +491,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/3ad6035252.jpg)
+<a class="img-zoom" href="/lg-img/3ad6035252-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/3ad6035252-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -613,7 +613,7 @@ asyncio.run(main())
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/18fa855002.jpg)
+<a class="img-zoom" href="/lg-img/18fa855002-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/18fa855002-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码需要注意如下几点：
 

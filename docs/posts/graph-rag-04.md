@@ -13,7 +13,7 @@ date: 2026-12-02
 
 “直接问知识图谱”这件事，业界有三种成熟做法。它们的差别集中在从哪里进入图谱，理解这个差别才能选对方案。
 
-![image.png](/graph-img/d99564c36c.jpg)
+<a class="img-zoom" href="/graph-img/d99564c36c-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/d99564c36c-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **方式一：chunk 锚点。**
 
@@ -51,7 +51,7 @@ Graph RAG构建中，以上三种方式不是必须使用其中一种，可以�
 
 前面讲完离线阶段（把文档变成知识图谱 + 向量库），这一节讲在线阶段：用户提出一个问题，系统怎么走完图谱路和向量路两套检索、把结果融合、再交给大模型生成答案。
 
-![image.png](/graph-img/c11bb758c8.jpg)
+<a class="img-zoom" href="/graph-img/c11bb758c8-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/c11bb758c8-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### **3.7.1. 图谱路检索**
 
@@ -81,7 +81,7 @@ c. 编辑距离相似度：用 APOC 的apoc.text.levenshteinSimilarity兜底，�
 
 拿到图谱实体后，沿FROM_CHUNK关系反向找到所有提到它们的文本块，并按“命中几个锚点实体”排序，同时提到多个锚点的块更可能是答案所在。
 
-![image.png](/graph-img/62c4a9b09e.jpg)
+<a class="img-zoom" href="/graph-img/62c4a9b09e-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/62c4a9b09e-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 图中三步各自职责单一：第一步是语义理解，第二步是名称对齐，第三步是图遍历。把“名称对齐”单独拎出来做成一层，是这个方案稳定性的关键，用户怎么叫和文档怎么写天然会有差异，这层就是用来吸收这个差异的。
 
@@ -305,7 +305,7 @@ if __name__ == "__main__":
 
 以上代码运行后结果如下：
 
-![image.png](/graph-img/f609e94517.jpg)
+<a class="img-zoom" href="/graph-img/f609e94517-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/f609e94517-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意点如下：
 
@@ -364,7 +364,7 @@ RETURN c.text AS text, c.index AS chunk_index, source, hit_count
 
 向量路在 Milvus 里做混合检索：BM25 关键词检索和向量语义检索各召回一批，用 RRF 融合成一路。这是在线双路检索中的第一层 RRF，融合的是向量路内部的两种检索方式。后续针对图谱路检索结果和向量路检索结果还要做一次RRF，形成如下两层RRF的整体架构。
 
-![image.png](/graph-img/12f8ea7feb.jpg)
+<a class="img-zoom" href="/graph-img/12f8ea7feb-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/12f8ea7feb-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 图中第一层 RRF 发生在向量路内部，第二层发生在两路之间。两层用的是同一套 RRF 算法，只是融合的对象不同：第一次融合“关键词排名”和“语义排名”，第二次融合“向量路排名”和“图谱路排名”。
 
@@ -531,7 +531,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下:
 
-![image.png](/graph-img/750cb94819.jpg)
+<a class="img-zoom" href="/graph-img/750cb94819-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/750cb94819-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -544,7 +544,7 @@ if __name__ == "__main__":
 
 经过图谱路检索和向量路检索后，我们可以对两路结果经过RRF融合成一个有序列表，这就是第二层RRF融合，然后经过精排，再交给模型得到最终结果。
 
-![image.png](/graph-img/764f82d3ae.jpg)
+<a class="img-zoom" href="/graph-img/764f82d3ae-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/764f82d3ae-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 RRF（Reciprocal Rank Fusion，倒数排名融合）的思路是只看排名不看分数，对于向量路和图谱路按照如下公式计算得分然后相加就可以得到RRF分数，每路的候选得分计算方式如下：
 
@@ -554,7 +554,7 @@ RRF（Reciprocal Rank Fusion，倒数排名融合）的思路是只看排名不�
 
 其中k是平滑常数，通常取 60。k的作用是压低头部排名的权重差距，没有k时第1名和第2名的得分差是 1/1 - 1/2 = 0.5；有k=60时差距缩小到 1/61 - 1/62 ≈ 0.00026，这样让多路命中的中等排名候选有机会超过单路命中的头部候选。下面用一张图说明这个打分的计算过程：
 
-![image.png](/graph-img/131049cd69.jpg)
+<a class="img-zoom" href="/graph-img/131049cd69-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/131049cd69-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 图中块B在两路里都只是第2名，但两路得分累加后反而超过了在各自路里排第1的块A和块C，最终排在融合结果的第一位。这正是RRF“看排名、看多路共识”的特性：被多路同时命中的候选，权重高于只在单路排第一的候选。
 
@@ -772,7 +772,7 @@ if __name__ == "__main__":
 
 以上代码运行后结果如下：
 
-![image.png](/graph-img/8981403ecf.jpg)
+<a class="img-zoom" href="/graph-img/8981403ecf-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/8981403ecf-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意点如下：
 

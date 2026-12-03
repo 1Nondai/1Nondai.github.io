@@ -103,7 +103,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/cf57188393.jpg)
+<a class="img-zoom" href="/lg-img/cf57188393-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/cf57188393-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 代码中注意如下几点：
 
@@ -190,7 +190,7 @@ if __name__ == "__main__":
 
 以上代码执行结果如下：
 
-![image.png](/lg-img/30d39e9382.jpg)
+<a class="img-zoom" href="/lg-img/30d39e9382-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/30d39e9382-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码中，update_state(before_article.config, values={"title": "LangGraph 深度实战"}) 创建新检查点，指定了此刻的状态值（values）,然后 invoke(None, fork_config) 用新的状态来继续执行后续节点。
 
@@ -300,7 +300,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/40d2013a35.jpg)
+<a class="img-zoom" href="/lg-img/40d2013a35-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/40d2013a35-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码中注意如下几点：
 
@@ -388,7 +388,7 @@ if __name__ == "__main__":
 
 以上代码执行结果如下：
 
-![image.png](/lg-img/24de067711.jpg)
+<a class="img-zoom" href="/lg-img/24de067711-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/24de067711-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ## 9.4. **中断中进行Fork**
 
@@ -536,8 +536,8 @@ if __name__ == "__main__":
 
 代码运行后结果如下：
 
-![image.png](/lg-img/d10c2aea21.jpg)
+<a class="img-zoom" href="/lg-img/d10c2aea21-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/d10c2aea21-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/lg-img/4faf19c59f.jpg)
+<a class="img-zoom" href="/lg-img/4faf19c59f-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/4faf19c59f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/lg-img/6cf65dd08b.jpg)
+<a class="img-zoom" href="/lg-img/6cf65dd08b-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/6cf65dd08b-800.webp" alt="image.png" loading="lazy" decoding="async"></a>

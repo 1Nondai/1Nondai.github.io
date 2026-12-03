@@ -97,7 +97,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/40abd3569e.jpg)
+<a class="img-zoom" href="/lg-img/40abd3569e-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/40abd3569e-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -179,7 +179,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/9bae8fd040.jpg)
+<a class="img-zoom" href="/lg-img/9bae8fd040-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/9bae8fd040-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -197,7 +197,7 @@ if __name__ == "__main__":
 
 余弦相似度的数学本质是向量空间模型中夹角的余弦值，计算公式为两个向量的点积除以它们的模长乘积。对于n维向量A和B，公式可表示为：
 
-![image.png](/lg-img/a7b2c11ff8.jpg)
+<a class="img-zoom" href="/lg-img/a7b2c11ff8-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/a7b2c11ff8-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 其值范围在-1到1之间，1表示完全相同，-1表示完全相反，0表示无关。
 
@@ -286,7 +286,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/0a1f110b35.jpg)
+<a class="img-zoom" href="/lg-img/0a1f110b35-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/0a1f110b35-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -442,9 +442,9 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/90ff4103d0.jpg)
+<a class="img-zoom" href="/lg-img/90ff4103d0-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/90ff4103d0-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/lg-img/d11f788515.jpg)
+<a class="img-zoom" href="/lg-img/d11f788515-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/d11f788515-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码中注意如下几点：
 
@@ -609,7 +609,7 @@ docker start postgres16
 
 业务背景：一个电商平台的智能购物助手。用户在多轮对话中会透露自己的偏好（"我一般穿M码"、"预算2000以内"、"不喜欢红色"），助手需要将这些信息持久化为用户画像。下次用户换一个新会话再来，助手仍然能读取到之前的画像，给出个性化推荐，而不需要用户重复介绍自己。
 
-![image.png](/lg-img/2cf9a295d9.jpg)
+<a class="img-zoom" href="/lg-img/2cf9a295d9-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/2cf9a295d9-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### **4.6.1. python脚本直接运行**
 
@@ -825,7 +825,7 @@ if __name__ == "__main__":
 
 运行代码前，如果PostgreSQL中有表和数据，需要删除对应表，以免影响后续存储。代码运行结果如下：
 
-![image.png](/lg-img/a3d64abce1.jpg)
+<a class="img-zoom" href="/lg-img/a3d64abce1-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/a3d64abce1-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### **4.6.2. langgraph dev部署运行**
 
@@ -1198,7 +1198,7 @@ docker start postgres16
 
 在项目中断启动LangGraph dev:
 
-![image.png](/lg-img/032f59cd11.jpg)
+<a class="img-zoom" href="/lg-img/032f59cd11-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/032f59cd11-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **3.** [**启动client.py**](http://启动client.py)**，输入如下对话**
 
@@ -1214,4 +1214,4 @@ docker start postgres16
 
 可以看到对话内容中有存入对应的长期记忆，输出内容如下：
 
-![image.png](/lg-img/1aba7cb1ef.jpg)
+<a class="img-zoom" href="/lg-img/1aba7cb1ef-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/1aba7cb1ef-800.webp" alt="image.png" loading="lazy" decoding="async"></a>

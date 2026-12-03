@@ -33,7 +33,7 @@ date: 2026-12-01
 
 拿到一个需求后，第一件事不是写代码，而是画出业务流程图，每个离散的步骤对应一个节点（一个单一职责的函数）。根据以上需求，可以画出如下流程图：
 
-![image.png](/lg-img/5cc46a4f44.jpg)
+<a class="img-zoom" href="/lg-img/5cc46a4f44-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/5cc46a4f44-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上流程图构建注意：划分节点的时候，尽量划分细一些，这样方便后续编写业务逻辑，最好每个节点都是单一功能的函数。
 
@@ -337,11 +337,11 @@ if __name__ == "__main__":
 
 代码运行结果如下：
 
-![image.png](/lg-img/13ea1ba354.jpg)
+<a class="img-zoom" href="/lg-img/13ea1ba354-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/13ea1ba354-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/lg-img/5d743a02ea.jpg)
+<a class="img-zoom" href="/lg-img/5d743a02ea-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/5d743a02ea-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/lg-img/4d3819aef3.jpg)
+<a class="img-zoom" href="/lg-img/4d3819aef3-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/4d3819aef3-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -360,7 +360,7 @@ LangGraph 官方文档归纳了五种最常用的"图结构模板"，称为工�
 * 工作流（Workflow）：执行路径是预定的。步骤按设计好的顺序走，可能在条件分支中有变化，但整体骨架固定。特点是确定性——你知道它每一步会做什么。适合"我知道怎么做，只需要自动化"的场景。
 * Agent：执行路径是动态的。LLM 自主决定调用哪些工具、调用多少次、什么时候结束。特点是自主性——它自己选择达成目标的路径。适合"我不确定具体怎么做，让 AI 自己探索"的场景。
 
-![image.png](/lg-img/6634b4968f.jpg)
+<a class="img-zoom" href="/lg-img/6634b4968f-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/6634b4968f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 如上图中，最左边是完全确定性的工作流（比如流水线式的文档处理），最右边是高度自主的 Agent（比如开放式对话助手），大多数实际系统介于两者之间——关键步骤走预定流程，细节处理交给 LLM 自主决策。
 
@@ -370,11 +370,11 @@ LangGraph 官方文档归纳了五种最常用的"图结构模板"，称为工�
 
 适用场景：任务可以分解为多个有序的子步骤，且每步的输出是下一步的输入。例如：文档翻译（翻译→校对→润色）、内容生成（大纲→正文→标题）、代码生成（需求分析→方案设计→代码编写→代码审查）。
 
-![image.png](/lg-img/254bf7d40c.jpg)
+<a class="img-zoom" href="/lg-img/254bf7d40c-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/254bf7d40c-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **案例：产品文案流水线（生成→字数判断→扩写→润色）**
 
-![image.png](/lg-img/727b3ad90f.jpg)
+<a class="img-zoom" href="/lg-img/727b3ad90f-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/727b3ad90f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 该案例中首先通过大模型节点来生成指定产品文案，然后判断该文案字数是否满足40字符，如果不满足则进行扩写文案，然后进行润色。
 
@@ -460,7 +460,7 @@ if __name__ == "__main__":
 
 以上代码运行后结果：
 
-![image.png](/lg-img/72b7157292.jpg)
+<a class="img-zoom" href="/lg-img/72b7157292-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/72b7157292-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码中add_conditional_edges 的第三个参数有两种写法：列表格式和字典格式。列表格式中路由函数直接返回节点名，如下：
 
@@ -504,11 +504,11 @@ builder.add_conditional_edges(
 
 在 Graph API 中，并行化的实现方式是：从同一个源节点出发，向多个不同节点添加边——这些节点会在同一步并行执行。所有并行节点完成后，在汇聚节点（aggregator）合并结果。
 
-![image.png](/lg-img/6351ffa5fc.jpg)
+<a class="img-zoom" href="/lg-img/6351ffa5fc-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/6351ffa5fc-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **案例：商品评论多维分析（情感分析、关键词提取、垃圾检测）三路并行，最后汇总**
 
-![image.png](/lg-img/424ba802d4.png)
+<a class="img-zoom" href="/lg-img/424ba802d4-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/424ba802d4-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ```python
 """
@@ -599,7 +599,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/531e09e5c7.jpg)
+<a class="img-zoom" href="/lg-img/531e09e5c7-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/531e09e5c7-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -612,11 +612,11 @@ if __name__ == "__main__":
 
 适用场景：输入的类型多样化，每种类型需要不同的处理逻辑。例如：客服工单分发（退款/技术/咨询走不同流程）、代码审查（按语言类型分配给不同的审查子流程）。
 
-![image.png](/lg-img/2617df163e.jpg)
+<a class="img-zoom" href="/lg-img/2617df163e-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/2617df163e-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **案例：客服工单自动分发系统，根据用户不同问题进行分类（退款、技术、一般咨询），然后通过不同的节点进行处理不同类别的问题。**
 
-![image.png](/lg-img/89bf7201f2.png)
+<a class="img-zoom" href="/lg-img/89bf7201f2-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/89bf7201f2-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ```python
 """
@@ -730,7 +730,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/5d82189691.jpg)
+<a class="img-zoom" href="/lg-img/5d82189691-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/5d82189691-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### **2.2.4. 工作流模式四：编排者-工作者（Orchestrator-Worker）**
 
@@ -740,13 +740,13 @@ if __name__ == "__main__":
 
 该模式与并行化的区别：并行化的子任务是预定义的（图中固定有 N 个节点），而编排器-工作者的子任务是动态生成的（根据输入内容运行时决定创建多少个 Worker）。
 
-![image.png](/lg-img/d19eac3d18.jpg)
+<a class="img-zoom" href="/lg-img/d19eac3d18-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/d19eac3d18-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 LangGraph 的 Send API 专为这个模式设计——编排器的条件边函数返回一个 Send 对象列表，框架自动为每个 Send 创建一个 Worker 实例并行执行，每个 Worker 拿到自己专属的输入。
 
 **案例：产品发布公告生成。该案例中首先由大模型生成指定产品的发布公告组成模块，然后针对每个模块动态派发Worker撰写，最后将多个Worker输出结果进行合并输出。**
 
-![image.png](/lg-img/1148c8fb90.jpg)
+<a class="img-zoom" href="/lg-img/1148c8fb90-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/1148c8fb90-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ```python
 """
@@ -872,7 +872,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/198441fbbd.jpg)
+<a class="img-zoom" href="/lg-img/198441fbbd-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/198441fbbd-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -887,11 +887,11 @@ if __name__ == "__main__":
 
 适用场景：输出质量有明确标准但需要迭代才能满足。例如：文案撰写（生成→打分→修改重来）、代码优化（生成→审查→重构）、翻译质量（翻译→校对→修正）。
 
-![image.png](/lg-img/3904655a41.jpg)
+<a class="img-zoom" href="/lg-img/3904655a41-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/3904655a41-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **案例：AI 文案审核系统。首先生成文案，再进行评估，如果超过3次则接受文案**
 
-![image.png](/lg-img/6c580a9c54.jpg)
+<a class="img-zoom" href="/lg-img/6c580a9c54-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/6c580a9c54-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ```python
 """
@@ -992,7 +992,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/lg-img/e2a546a516.jpg)
+<a class="img-zoom" href="/lg-img/e2a546a516-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/e2a546a516-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ## 2.3. **ToolRuntime&ToolNode**
 
@@ -1250,9 +1250,9 @@ LangGraph 提供了 本地开发服务器（langgraph dev）和配套的 Studi
 
 本地LangGraph服务器需要一个 LangSmith API Key（免费注册）,可以访问 [https://smith.langchain.com/settings](https://smith.langchain.com/settings) 创建 API Key，稍后写入项目的 .env 文件。
 
-![image.png](/lg-img/9750bb9330.jpg)
+<a class="img-zoom" href="/lg-img/9750bb9330-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/9750bb9330-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/lg-img/4fb8beafba.jpg)
+<a class="img-zoom" href="/lg-img/4fb8beafba-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/4fb8beafba-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 创建好API Key后记得复制，稍后创建LangGraph项目需要使用。
 
@@ -1260,7 +1260,7 @@ LangGraph 提供了 本地开发服务器（langgraph dev）和配套的 Studi
 
 在Window中配置系统环境变量“PYTHONUTF8”,设置值为1。运行LangGraph时“langgraph-api”包某些文件需要使用UTF-8编码，否则运行中出现错误。
 
-![image.png](/lg-img/80696b3479.jpg)
+<a class="img-zoom" href="/lg-img/80696b3479-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/80696b3479-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **3) 安装LangGraph CLI依赖**
 
@@ -1274,7 +1274,7 @@ pip install -U "langgraph-cli[inmem]"
 
 注意：LangGraph需要python>=3.11,[inmeminmem] 表示附带内存存储模式的依赖，适合开发和测试。这里我们使用的python环境是Conda管理的“langgraph_course” 
 
-![image.png](/lg-img/6c900198ea.jpg)
+<a class="img-zoom" href="/lg-img/6c900198ea-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/6c900198ea-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **4) 创建LangGraph应用**
 
@@ -1296,7 +1296,7 @@ langgraph new path/to/your/app --template new-langgraph-project-python
 langgraph new D:\PyCharmSpace\LangGraphApp --template new-langgraph-project-python
 ```
 
-![image.png](/lg-img/2d79bcb66c.jpg)
+<a class="img-zoom" href="/lg-img/2d79bcb66c-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/2d79bcb66c-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 注意：如果速度很慢，可以尝试开启VPN切换不同节点基于模版进行创建。
 
@@ -1304,7 +1304,7 @@ langgraph new D:\PyCharmSpace\LangGraphApp --template new-langgraph-project-pyth
 
 使用PyCharm打开创建好的项目，然后配置Python解析器:
 
-![image.png](/lg-img/80245cdc83.jpg)
+<a class="img-zoom" href="/lg-img/80245cdc83-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/80245cdc83-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 然后切换到对应python环境中并进入到该项目目录中，执行如下命令安装LangGraph依赖：
 
@@ -1312,7 +1312,7 @@ langgraph new D:\PyCharmSpace\LangGraphApp --template new-langgraph-project-pyth
 pip install -e .
 ```
 
-![image.png](/lg-img/5a4a9f6be2.jpg)
+<a class="img-zoom" href="/lg-img/5a4a9f6be2-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/5a4a9f6be2-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 注意：这里也可以通过CMD窗口进入到项目目录且切换到对应python环境中执行“pip install -e .”命令进行依赖安装。
 
@@ -1434,11 +1434,11 @@ DEEPSEEK_BASE_URL=https://api.deepseek.com
 langgraph dev
 ```
 
-![image.png](/lg-img/00f803f293.jpg)
+<a class="img-zoom" href="/lg-img/00f803f293-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/00f803f293-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 启动LangGraph服务器之后，可以看到自动打开“Studio UI”,在浏览器中可以看到对应的页面（如果报错多等待一会进行刷新即可）：
 
-![image.png](/lg-img/49d80dd3f6.jpg)
+<a class="img-zoom" href="/lg-img/49d80dd3f6-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/49d80dd3f6-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **最后特别注意：langgraph dev 启动的是内存模式服务器，仅适合开发和测试；生产环境需要持久化存储后端，部署到服务器的图编译时不要自带 checkpointer，平台会自动注入持久化后端。**
 
@@ -1472,7 +1472,7 @@ langgraph dev
 
 **1) 首先将“env_**[**utils.py**](http://utils.py)**”和“init_**[**llm.py**](http://llm.py)**”两个文件复制到新建的LangGraph项目中**
 
-![image.png](/lg-img/c2b8a5d504.jpg)
+<a class="img-zoom" href="/lg-img/c2b8a5d504-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/c2b8a5d504-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **2) 然后将如下计算器Agent代码复制到项目的“**[**graph.py**](http://graph.py)**”文件中**
 
@@ -1572,11 +1572,11 @@ langgraph dev 启动后，你可以用 "agent" 这个别名调用它，例如
 
 打开终端，输入“langgraph dev”启动LangGraph服务器，启动后会自动打开浏览器，如果没有跳转到浏览器可以手动访问（Stduio UI）:
 
-![image.png](/lg-img/08339e7385.jpg)
+<a class="img-zoom" href="/lg-img/08339e7385-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/08339e7385-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 在Stdio UI中进行对话：
 
-![image.png](/lg-img/4adb493abd.jpg)
+<a class="img-zoom" href="/lg-img/4adb493abd-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/4adb493abd-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### **2.4.3. 基于现有项目构建LangGraph项目**
 
@@ -1757,11 +1757,11 @@ pip install -e .
 
 在终端执行“langgraph dev”启动Langgraph本地服务。
 
-![image.png](/lg-img/e426744993.jpg)
+<a class="img-zoom" href="/lg-img/e426744993-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/e426744993-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 对话测试：
 
-![image.png](/lg-img/304ee299de.jpg)
+<a class="img-zoom" href="/lg-img/304ee299de-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/304ee299de-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 **8) 配置第二个Agent（LangChain Agent）**
 
@@ -1803,11 +1803,11 @@ agent = create_agent(
 
 然后重启LangGraph服务器，可以在WebUI中看到对应的Agent:
 
-![image.png](/lg-img/c8e4779fb3.jpg)
+<a class="img-zoom" href="/lg-img/c8e4779fb3-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/c8e4779fb3-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 勾选“weather_agent”可以进行如下对话：
 
-![image.png](/lg-img/1ecc18f3c7.jpg)
+<a class="img-zoom" href="/lg-img/1ecc18f3c7-1600.webp" target="_blank" rel="noopener"><img src="/lg-img/1ecc18f3c7-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 特别注意：LangChain Agent中不必指定checkpoint，因为 langgraph dev 会自动注入持久化后端。
 

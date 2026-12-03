@@ -166,7 +166,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/49cba2db62.jpg)
+<a class="img-zoom" href="/rag-images/49cba2db62-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/49cba2db62-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 注意：查询改写不是万能的。如果现有的检索系统在真实问题上已经表现良好，或者问题本身非常结构化、术语明确，那么引入查询改写可能带来的延迟和成本开销就值得权衡。
 
@@ -212,7 +212,7 @@ Embedding 模型擅长处理语义相似，但对关键词的精确匹配并不�
 
 因此，Hybrid Search 混合检索的核心是并行执行两路检索，然后融合结果，其并不是为了替代向量检索，而是用关键词检索补充向量检索在精确实体上的不足，同时从知识库中找到包含精确实体和自然语言相关更完整、更准确的候选文档”。
 
-![image.png](/rag-images/52d3977260.jpg)
+<a class="img-zoom" href="/rag-images/52d3977260-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/52d3977260-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 #### 3.2.2. Hybrid Search 工作原理
 
@@ -447,7 +447,7 @@ if __name__ == "__main__":
 
 以上代码运行后结果如下：
 
-![image.png](/rag-images/39f61afe19.jpg)
+<a class="img-zoom" href="/rag-images/39f61afe19-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/39f61afe19-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意点如下：
 
@@ -567,7 +567,7 @@ results = client.hybrid_search(
 
 4) **Hybrid Search进行融合**
 
-调用 client.hybrid_search（...）对稀疏向量和稠密向量进行融合，根据RRF分支返回最终匹配的N个排序的结果。![image.png](/rag-images/a482b47ba1.jpg)
+调用 client.hybrid_search（...）对稀疏向量和稠密向量进行融合，根据RRF分支返回最终匹配的N个排序的结果。<a class="img-zoom" href="/rag-images/a482b47ba1-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/a482b47ba1-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ```
 from langchain_community.embeddings import DashScopeEmbeddings
@@ -806,7 +806,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/f167970c63.jpg)
+<a class="img-zoom" href="/rag-images/f167970c63-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/f167970c63-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -860,7 +860,7 @@ Hybrid Search 和 Hybrid RAG 不是同一个概念。
 
 案例还包含产品和租户过滤。AB-121 属于其他产品，内部批发价格属于其他租户，两份文档都不能进入最终候选。整体流程如下：
 
-![image.png](/rag-images/842e8f1b94.jpg)
+<a class="img-zoom" href="/rag-images/842e8f1b94-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/842e8f1b94-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ```
 from langchain_community.embeddings import DashScopeEmbeddings
@@ -1160,7 +1160,7 @@ if __name__ == "__main__":
 
 运行结果如下：
 
-![image.png](/rag-images/da3904b847.jpg)
+<a class="img-zoom" href="/rag-images/da3904b847-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/da3904b847-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### 3.3. Rerank精排
 
@@ -1195,7 +1195,7 @@ Hybrid Search 的候选文档可能已经包含正确答案，但排序不够准
 
 完整流程如下：
 
-![image.png](/rag-images/80c73beaf5.jpg)
+<a class="img-zoom" href="/rag-images/80c73beaf5-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/80c73beaf5-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 Reranker 通常使用 Cross-Encoder （交叉编码器）结构。Cross-Encoder 把查询和文档拼接在一起，同时送入模型，让模型在内部完成查询和文档的交互，这样得到的相关性判断更精细，但计算成本更高，所以只对少量候选使用。
 
@@ -1335,7 +1335,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/364471f39c.jpg)
+<a class="img-zoom" href="/rag-images/364471f39c-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/364471f39c-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ##### 3.3.2.2. Hybrid Search + Reranker综合案例
 
@@ -1529,7 +1529,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/f65f528fe8.jpg)
+<a class="img-zoom" href="/rag-images/f65f528fe8-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/f65f528fe8-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### 3.4. 检索前查询转换与检索后处理技术
 
@@ -1802,7 +1802,7 @@ compressed_context = deepseek_llm_flash.invoke(
 
 这些技术在实际业务中也可以组合使用，并不是全部需要用上，也不是用的越多越好。一个完整的检索流程可以是：
 
-![image.png](/rag-images/aaa8eb5c44.jpg)
+<a class="img-zoom" href="/rag-images/aaa8eb5c44-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/aaa8eb5c44-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 #### 3.4.8. 各类型实操示例
 
@@ -2006,7 +2006,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/dca9445f8f.jpg)
+<a class="img-zoom" href="/rag-images/dca9445f8f-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/dca9445f8f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 ### 3.5. create_agent构建RAG Agent
 
@@ -2120,7 +2120,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/59d5a97c8a.jpg)
+<a class="img-zoom" href="/rag-images/59d5a97c8a-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/59d5a97c8a-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -2287,7 +2287,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/62fd9f6ac6.jpg)
+<a class="img-zoom" href="/rag-images/62fd9f6ac6-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/62fd9f6ac6-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -2494,7 +2494,7 @@ def route_after_grade(state: RAGState) -> str:
 
 下面的案例采用“模型决定检索 + ToolNode 执行 + 评估 + 改写重试 + fallback”的完整控制流，检索后端使用 Milvus。该案例LangGraph RAG 拓扑图如下：
 
-![image.png](/rag-images/5ed7c0cc94.jpg)
+<a class="img-zoom" href="/rag-images/5ed7c0cc94-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/5ed7c0cc94-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 代码实现如下：
 
@@ -2645,7 +2645,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/51c50ad2dd.jpg)
+<a class="img-zoom" href="/rag-images/51c50ad2dd-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/51c50ad2dd-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码需要注意：如果检索由 ToolNode 执行，评估节点应从最新 ToolMessage.content 读取资料
 
@@ -2653,7 +2653,7 @@ if __name__ == "__main__":
 
 下面把检索前改写、固定检索、相关性评估、改写重试和失败兜底组合成一条完整流程。检索后端使用 Milvus，所有模型调用、检索和失败处理都在图内执行。案例的拓扑图如下：
 
-![image.png](/rag-images/7d83ba9774.jpg)
+<a class="img-zoom" href="/rag-images/7d83ba9774-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/7d83ba9774-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 代码实现：
 
@@ -2811,7 +2811,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/35d15f29ea.jpg)
+<a class="img-zoom" href="/rag-images/35d15f29ea-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/35d15f29ea-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 代码注意点：
 
@@ -2845,7 +2845,7 @@ if __name__ == "__main__":
 
 总体拓扑图如下：
 
-![image.png](/rag-images/9f9a11dd79.jpg)
+<a class="img-zoom" href="/rag-images/9f9a11dd79-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/9f9a11dd79-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 代码实现：
 
@@ -3186,7 +3186,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/81cae29b2c.jpg)
+<a class="img-zoom" href="/rag-images/81cae29b2c-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/81cae29b2c-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 代码注意问题如下：
 

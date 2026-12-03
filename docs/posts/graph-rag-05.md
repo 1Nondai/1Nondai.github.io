@@ -15,7 +15,7 @@ date: 2026-12-02
 
 用 LangGraph 把四个环节重新编排成一张有向图。节点之间的边决定了执行顺序和并行关系，改造后的Graph流程如下：
 
-![image.png](/graph-img/0955fef765.jpg)
+<a class="img-zoom" href="/graph-img/0955fef765-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/0955fef765-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 图中 START 有两条出边，分别指向两个检索节点，这就是并行分支；rrf_fuse 有两条入边，LangGraph 会等两条边都到达才执行它，这就是汇合等待。这两点完全由边的连接方式决定，不需要并发控制代码。
 

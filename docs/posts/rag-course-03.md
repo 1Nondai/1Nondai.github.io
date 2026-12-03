@@ -256,9 +256,9 @@ Hit@K回答的问题是：“前 K 条结果里，有没有至少一条是相关
 
 当且仅当前 K 条中存在至少一个相关结果，记为Hit@K = 1；当前 K 条中一个相关结果都没有，记为Hit@K = 0。用集合表示如下：
 
-![](file:///C:\Temp\ksohtml45380\wps1.jpg)![image.png](/rag-images/ca04260871.png)
+<a class="img-zoom" href="/rag-images/ca04260871-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/ca04260871-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![](file:///C:\Temp\ksohtml45380\wps2.jpg)以上公式解释如下：
+以上公式解释如下：
 
 | **符号**       | **含义**                         |
 | -------------------- | -------------------------------------- |
@@ -385,7 +385,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/e8cd8e8882.jpg)
+<a class="img-zoom" href="/rag-images/e8cd8e8882-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/e8cd8e8882-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 代码注意问题如下:
 
@@ -399,7 +399,7 @@ Precision@K回答的问题是：“前 K 条结果里，有多少条是相关结
 
 Precision@K = 前K条中的相关结果数量/K。用集合表示如下：
 
-![image.png](/rag-images/58833bf9e7.png)
+<a class="img-zoom" href="/rag-images/58833bf9e7-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/58833bf9e7-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上公式解释如下：
 
@@ -528,7 +528,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/bf60923158.jpg)
+<a class="img-zoom" href="/rag-images/bf60923158-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/bf60923158-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 #### 5.2.3. Recall@K-召回率
 
@@ -536,7 +536,7 @@ Recall@K 回答的问题是“所有相关结果里，前 K 条找回了多少�
 
 Recall@K = 前 K 条中命中的相关结果数量 / 全部相关结果数量。用集合表示如下：
 
-![image.png](/rag-images/aaee553a82.png)
+<a class="img-zoom" href="/rag-images/aaee553a82-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/aaee553a82-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上公式解释如下：
 
@@ -674,7 +674,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/36aecd7ae3.jpg)
+<a class="img-zoom" href="/rag-images/36aecd7ae3-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/36aecd7ae3-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 #### 5.2.4. MRR-排序是否靠前
 
@@ -825,7 +825,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/5ff53481ec.jpg)
+<a class="img-zoom" href="/rag-images/5ff53481ec-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/5ff53481ec-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 #### 5.2.5. NDCG@K-排序质量
 
@@ -861,7 +861,7 @@ NDCG@K 是检索评估里最“绕”的一个指标，因为它同时考虑两�
 
 2) **第二步：计算DCG（折损累计增益）**
 
-![image.png](/rag-images/a8e59208f5.png)
+<a class="img-zoom" href="/rag-images/a8e59208f5-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/a8e59208f5-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上公式中，rel_i表示第 i 条结果的相关性等级。log2(i + 1)表示位置折损，排名越靠后，分母越大，贡献越小。那么根据前面举例，针对返回的四条检索内容可以得到如下表格：
 
@@ -1073,7 +1073,7 @@ if __name__ == "__main__":
 
 以上运行结果如下：
 
-![image.png](/rag-images/2ca3f2b9d2.jpg)
+<a class="img-zoom" href="/rag-images/2ca3f2b9d2-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/2ca3f2b9d2-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上案例中计算NDCG@K时，rel_i只有0或者1取值，这里采取的是二值NDCG，没有特别对每个相关文档进行相关性等级标注。
 
@@ -1101,7 +1101,7 @@ Precision@4 仍然是 3 / 4 = 0.75，因为相关总数没变。Context Precisio
 
 Context Precision的核心思想是：对每个相关结果，计算它出现时“当前前缀的精度”，然后取平均。其公式如下：
 
-![image.png](/rag-images/f412b73022.png)
+<a class="img-zoom" href="/rag-images/f412b73022-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/f412b73022-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上公式解释如下：
 
@@ -1320,7 +1320,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/450c2a3046.jpg)
+<a class="img-zoom" href="/rag-images/450c2a3046-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/450c2a3046-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 #### 5.2.7. Context Recall-上下文召回
 
@@ -1529,7 +1529,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/023acb969a.jpg)
+<a class="img-zoom" href="/rag-images/023acb969a-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/023acb969a-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -1696,7 +1696,7 @@ LLM-as-judge 不是绝对真值，它可能受到以下影响：
 
 答案层指标看起来很多，但主要就是三类，可以使用如下图来表示：
 
-![image.png](/rag-images/6b5c8dbf11.jpg)
+<a class="img-zoom" href="/rag-images/6b5c8dbf11-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/6b5c8dbf11-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 各个指标含义和示例如下表所示：
 
@@ -1818,7 +1818,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/b803a6e2dc.jpg)
+<a class="img-zoom" href="/rag-images/b803a6e2dc-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/b803a6e2dc-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 特别注意：如果对于多条样本进行评估，可以取各个指标的平均值作为最终的答案层评估结果。
 
@@ -1976,7 +1976,7 @@ if __name__ == "__main__":
 
 以上代码运行结果如下：
 
-![image.png](/rag-images/9491f52d17.jpg)
+<a class="img-zoom" href="/rag-images/9491f52d17-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/9491f52d17-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 #### 5.4.2. Agent Goal Accuracy-目标完成率
 
@@ -2032,7 +2032,7 @@ RAG 的质量达标后，还要判断它是否满足服务级目标。常用指�
 
 #### 5.5.2. 离线评估流程图
 
-![image.png](/rag-images/f0faeba4e6.jpg)
+<a class="img-zoom" href="/rag-images/f0faeba4e6-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/f0faeba4e6-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 #### 5.5.3. 离线评估工具选型
 
@@ -2127,7 +2127,7 @@ user_feedback                     # 用户反馈，如点赞、点踩、追问�
 
 #### 5.6.3. 在线评估流程图
 
-![image.png](/rag-images/56c2a5223f.jpg)
+<a class="img-zoom" href="/rag-images/56c2a5223f-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/56c2a5223f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 详细流程图参考: https://www.processon.com/view/link/6b0996d013da497a8ce990e4
 
@@ -2159,7 +2159,7 @@ user_feedback                     # 用户反馈，如点赞、点踩、追问�
 
 在线评估发现的问题可以回流到离线数据集进行补充离线评估集，从而进行离线评估验证修复，完整闭环如下：
 
-![image.png](/rag-images/ec6a5620ac.jpg)
+<a class="img-zoom" href="/rag-images/ec6a5620ac-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/ec6a5620ac-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 在线样本回流后，不能全部直接加入固定回归集。应先去重、合并同类问题、确认标签和权限，再按来源和风险分层：
 
@@ -2347,7 +2347,7 @@ if __name__ == "__main__":
 
 代码运行后结果如下：
 
-![image.png](/rag-images/c69e47b576.jpg)
+<a class="img-zoom" href="/rag-images/c69e47b576-1600.webp" target="_blank" rel="noopener"><img src="/rag-images/c69e47b576-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 

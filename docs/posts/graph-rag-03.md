@@ -80,9 +80,9 @@ SimpleKGPipeline 会在Neo4j中创建两类节点：词汇图节点和实体节�
 
 把两层结构放在一起看：Document → Chunk是文档的物理切分结构，Chunk → 实体是从文本到结构化知识的桥，实体之间的业务关系构成可遍历的网络：
 
-![image.png](/graph-img/4e557d23f0.jpg)
+<a class="img-zoom" href="/graph-img/4e557d23f0-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/4e557d23f0-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/graph-img/aa26503642.jpg)
+<a class="img-zoom" href="/graph-img/aa26503642-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/aa26503642-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 图中有词汇图（Document、Chunk），也有实体层（Product、Manufacturer、Department、Person），中间由FROM_CHUNK关系连接。可见FROM_CHUNK的关系是Graph RAG构建的关键，它把“结构化的实体”和“非结构化的原文”连起来了：当用户提出问题后，可以基于问题抽取出实体，然后匹配到图谱节点，沿着“FROM_CHUNK”的关系反查就能拿到提到该实体的原始文档块，然后把结构化的事实和完整的原文细节一起交给模型进行推理处理。
 
@@ -109,7 +109,7 @@ pip install neo4j==6.3.1 neo4j-graphrag==1.19.0
 
 这八个组件按固定的顺序连接：加载器→切分器→向量化组件→抽取器→图修剪→图写入器→实体消歧器。Schema 组件比较特殊，它的产物（Schema）作为输入同时喂给抽取器和图修剪，本身不在主链路上。整体流程如下图所示：
 
-![image.png](/graph-img/100041e108.jpg)
+<a class="img-zoom" href="/graph-img/100041e108-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/100041e108-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 图中实线是主链路，虚线是 Schema 的两条供给路径，可以看到Schema参数同时影响抽取和图修剪两个环节。
 
@@ -309,9 +309,9 @@ if __name__ == "__main__":
 
 以上代码运行后，可以在Neo4j中看到如下知识图谱：
 
-![image.png](/graph-img/c8b9c96045.jpg)
+<a class="img-zoom" href="/graph-img/c8b9c96045-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/c8b9c96045-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/graph-img/6d483fb406.jpg)
+<a class="img-zoom" href="/graph-img/6d483fb406-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/6d483fb406-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意点：
 
@@ -441,9 +441,9 @@ if __name__ == "__main__":
 
 以上代码运行后结果如下：
 
-![image.png](/graph-img/b944cf7520.jpg)
+<a class="img-zoom" href="/graph-img/b944cf7520-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/b944cf7520-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/graph-img/f346cbfc7f.jpg)
+<a class="img-zoom" href="/graph-img/f346cbfc7f-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/f346cbfc7f-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码特别注意:
 
@@ -606,15 +606,15 @@ if __name__ == "__main__":
 
 * **识别到的Schema：**
 
-![image.png](/graph-img/3464ce6f17.jpg)
+<a class="img-zoom" href="/graph-img/3464ce6f17-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/3464ce6f17-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **抽取的实体关系如下：**
 
-![image.png](/graph-img/783453e102.jpg)
+<a class="img-zoom" href="/graph-img/783453e102-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/783453e102-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 * **最终存入的知识图谱如下：**
 
-![image.png](/graph-img/a5fea49e7a.jpg)
+<a class="img-zoom" href="/graph-img/a5fea49e7a-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/a5fea49e7a-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 
@@ -635,7 +635,7 @@ if __name__ == "__main__":
 
 前面小节已经介绍Graph RAG构建整体流程，本小节将构建案例模拟电商售后场景中，上传一份售后知识库文档，自动识别Schema，自动抽取实体关系，写入Neo4j ，并在文本块上创建向量索引。本案例中演示的是Graph RAG中离线阶段部分。
 
-![image.png](/graph-img/daf2d72f5c.jpg)
+<a class="img-zoom" href="/graph-img/daf2d72f5c-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/daf2d72f5c-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 该案例离线阶段全流程如下：文档→自动识别Schema→抽取实体→写入Neo4j+写入Milvus。案例中完整演示两条链路：
 
@@ -1152,9 +1152,9 @@ if __name__ == "__main__":
 
 以上代码运行后可以看到Neo4j和Milvus中写入的数据如下：
 
-![image.png](/graph-img/9ba5820463.jpg)
+<a class="img-zoom" href="/graph-img/9ba5820463-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/9ba5820463-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
-![image.png](/graph-img/51ffd8cf5b.jpg)
+<a class="img-zoom" href="/graph-img/51ffd8cf5b-1600.webp" target="_blank" rel="noopener"><img src="/graph-img/51ffd8cf5b-800.webp" alt="image.png" loading="lazy" decoding="async"></a>
 
 以上代码注意如下几点：
 

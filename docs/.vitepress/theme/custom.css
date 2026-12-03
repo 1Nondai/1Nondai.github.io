@@ -107,3 +107,15 @@ details.code-fold pre {
   color: var(--vp-c-text-3);
   line-height: 1.7;
 }
+
+
+/* 正文图片：默认显示 800px 版本，点开看 1600px 原图 */
+.vp-doc a.img-zoom {
+  display: inline-block;
+  cursor: zoom-in;
+}
+.vp-doc a.img-zoom img {
+  border-radius: 6px;
+  border: 1px solid var(--vp-c-divider);
+  margin: 8px 0;
+}
