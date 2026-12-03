@@ -36,6 +36,7 @@ export default defineConfig({
     nav: [
       { text: '首页', link: '/' },
       { text: 'Python 全栈', link: '/posts/fastapi-01' },
+      { text: 'Graph RAG', link: '/posts/graph-rag-01' },
       { text: 'RAG 笔记', link: '/posts/rag-course-01' },
       { text: 'Learn-langgraph', link: '/posts/langgraph-01' },
       { text: 'Learn-langchain', link: '/posts/lc-01' },
@@ -67,6 +68,17 @@ export default defineConfig({
           { text: '十四：测试进阶', link: '/posts/fastapi-14' },
           { text: '十五：部署上线', link: '/posts/fastapi-15' },
           { text: '十六：安全与性能', link: '/posts/fastapi-16' }
+        ]
+      },
+      {
+        text: 'Graph RAG',
+        collapsed: false,
+        items: [
+          { text: '一：Graph RAG 介绍', link: '/posts/graph-rag-01' },
+          { text: '二：Neo4j 介绍及使用', link: '/posts/graph-rag-02' },
+          { text: '三：图谱构建与离线管道', link: '/posts/graph-rag-03' },
+          { text: '四：在线双路检索', link: '/posts/graph-rag-04' },
+          { text: '五：LangGraph 编排', link: '/posts/graph-rag-05' }
         ]
       },
       {

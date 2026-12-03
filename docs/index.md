@@ -41,6 +41,7 @@ features:
 
 ## 最近更新
 
+- [Graph RAG 系列（五篇）](/posts/graph-rag-01) —— 为什么向量检索看不到关系、Neo4j 与 Cypher、图谱构建、双路检索与 RRF 融合、LangGraph 编排
 - [从 Harness Engineering 到项目落地](/posts/harness-engineering) —— Agent 四代演进、六层拆解，落到编码 Agent 与 ERP 助手的真实实现
 - [Python 全栈系列（十六篇）](/posts/fastapi-01) —— 从 FastAPI 与 SQLAlchemy 基础，到依赖注入、鉴权、分层、缓存限流、SSE、测试、部署与安全
 - [ragkit 踩过的坑](/posts/pitfalls-ragkit) · [ERP 采购助手踩过的坑](/posts/pitfalls-erp) · [agent-workspace 踩过的坑](/posts/pitfalls-agent-workspace) —— 三个项目分别汇总，含实测数字
