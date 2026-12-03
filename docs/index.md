@@ -41,6 +41,7 @@ features:
 
 ## 最近更新
 
+- [从 Harness Engineering 到项目落地](/posts/harness-engineering) —— Agent 四代演进、六层拆解，落到编码 Agent 与 ERP 助手的真实实现
 - [Python 全栈系列（十六篇）](/posts/fastapi-01) —— 从 FastAPI 与 SQLAlchemy 基础，到依赖注入、鉴权、分层、缓存限流、SSE、测试、部署与安全
 - [ragkit 踩过的坑](/posts/pitfalls-ragkit) · [ERP 采购助手踩过的坑](/posts/pitfalls-erp) · [agent-workspace 踩过的坑](/posts/pitfalls-agent-workspace) —— 三个项目分别汇总，含实测数字
 - [项目评测集怎么搭、怎么跑、怎么卡门禁](/posts/eval-methodology) —— 从造题到 CI 门禁的完整流程

@@ -40,6 +40,7 @@ export default defineConfig({
       { text: 'Learn-langgraph', link: '/posts/langgraph-01' },
       { text: 'Learn-langchain', link: '/posts/lc-01' },
       { text: 'Learn-Langfuse', link: '/posts/learn-langfuse' },
+      { text: 'Harness Agent', link: '/posts/harness-engineering' },
       { text: '项目复盘', link: '/posts/pitfalls-ragkit' },
       { text: '命令知识', link: '/posts/conda-commands' },
       { text: 'LLM', link: '/posts/pi-agent' },
@@ -112,6 +113,13 @@ export default defineConfig({
         collapsed: false,
         items: [
           { text: '从 0 到 1 接观测（含踩坑与评测闭环）', link: '/posts/learn-langfuse' }
+        ]
+      },
+      {
+        text: 'Harness Agent',
+        collapsed: false,
+        items: [
+          { text: '从 Harness Engineering 到项目落地', link: '/posts/harness-engineering' }
         ]
       },
       {
