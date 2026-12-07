@@ -3,6 +3,10 @@ title: ragkit 踩过的坑
 date: 2026-12-01
 ---
 
+# ragkit 踩过的坑
+
+<div class="post-meta"><span>2026-12-01</span><span>约 8 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 ragkit 是我从课程版改造成企业版的 RAG 服务：混合检索（稠密 + BM25 + RRF）、Corrective 编排、多模态入库、可量化评测。代码量不算大，坑一个不少。

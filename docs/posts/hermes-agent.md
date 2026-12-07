@@ -3,6 +3,10 @@ title: Hermes Agent 使用笔记
 date: 2026-12-01
 ---
 
+# Hermes Agent 使用笔记
+
+<div class="post-meta"><span>2026-12-01</span><span>约 95 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 Hermes Agent 是 Nous Research 做的终端 Agent，装上就能在命令行里让它读文件、跑命令、开浏览器、记事情——像把 Claude Code 那类东西装进了自己的机器，还带着跨会话的记忆和一套技能机制。

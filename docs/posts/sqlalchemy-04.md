@@ -3,6 +3,10 @@ title: Session 的相关操作
 date: 2026-12-02
 ---
 
+# Session 的相关操作
+
+<div class="post-meta"><span>2026-12-02</span><span>约 19 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 Engine 只管「怎么连」，Session 管「这次操作里的对象」。搞不清这两者的分工，会写出一堆「明明改了却没生效」的代码。

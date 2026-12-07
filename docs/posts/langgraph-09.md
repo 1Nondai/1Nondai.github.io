@@ -3,6 +3,10 @@ title: LangGraph 时间旅行
 date: 2026-12-01
 ---
 
+# LangGraph 时间旅行
+
+<div class="post-meta"><span>2026-12-01</span><span>约 34 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 Checkpointer 把每一步都存了下来，于是有了一个不常用、关键时刻很救命的能力：回到过去某个检查点，重新跑一遍。

@@ -3,6 +3,10 @@ title: Neo4j 介绍及使用
 date: 2026-12-02
 ---
 
+# Neo4j 介绍及使用
+
+<div class="post-meta"><span>2026-12-02</span><span>约 52 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 图谱得有地方放。Neo4j 是这块最成熟的选择，装起来不难，难的是 Cypher 跟 SQL 完全不是一个脑子。

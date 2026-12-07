@@ -3,6 +3,10 @@ title: Graph RAG 构建：离线管道
 date: 2026-12-02
 ---
 
+# Graph RAG 构建：离线管道
+
+<div class="post-meta"><span>2026-12-02</span><span>约 90 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 离线这一段最费功夫：文档要切、实体和关系要抽、图库和向量库都要写。

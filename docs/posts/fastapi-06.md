@@ -3,6 +3,10 @@ title: FastAPI 和 SQLAlchemy 的整合
 date: 2026-12-02
 ---
 
+# FastAPI 和 SQLAlchemy 的整合
+
+<div class="post-meta"><span>2026-12-02</span><span>约 24 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 前面五篇都是零件：框架、路由、模型、Session、关联。这一篇把它们拼起来，做一个真正能跑的 CRUD。

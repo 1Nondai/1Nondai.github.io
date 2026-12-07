@@ -3,6 +3,10 @@ title: 从 Harness Engineering 到 Agent 高并发项目落地
 date: 2026-12-02
 ---
 
+# 从 Harness Engineering 到 Agent 高并发项目落地
+
+<div class="post-meta"><span>2026-12-02</span><span>约 26 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 今年面试问得最多的一句话不是「你用过什么框架」，而是「你的 Agent 为什么不会跑飞」。

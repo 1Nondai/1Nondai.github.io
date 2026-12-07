@@ -3,6 +3,10 @@ title: Graph RAG 介绍
 date: 2026-12-02
 ---
 
+# Graph RAG 介绍
+
+<div class="post-meta"><span>2026-12-02</span><span>约 13 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 向量检索的毛病是「只看得到块，看不到块和块之间的路」。问「退款要经过谁」这种跨三段的链条，它只能碰运气。

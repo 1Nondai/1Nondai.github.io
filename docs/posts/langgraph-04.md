@@ -3,6 +3,10 @@ title: Store：长期记忆
 date: 2026-12-01
 ---
 
+# Store：长期记忆
+
+<div class="post-meta"><span>2026-12-01</span><span>约 77 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 Checkpointer 记的是「这一次聊天」，换个会话就忘了。可用户上次说过「我穿 42 码」，三个月后再来，总不能让他再说一遍。这就是 Store 要解决的问题：跨线程、跨会话的长期记忆。

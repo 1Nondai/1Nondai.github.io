@@ -3,6 +3,10 @@ title: ERP 采购助手踩过的坑
 date: 2026-12-01
 ---
 
+# ERP 采购助手踩过的坑
+
+<div class="post-meta"><span>2026-12-01</span><span>约 8 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 ERP 采购助手是我做得最"重"的一个项目：DeepAgents 多 Agent + MCP 工具 + PostgreSQL 业务库 + per-user 沙箱池 + HITL 订单审批。组件一多，坑就从"某个函数写错了"变成"两个组件各自都对，凑一起就是不对"。

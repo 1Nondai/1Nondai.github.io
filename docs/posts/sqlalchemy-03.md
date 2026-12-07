@@ -3,6 +3,10 @@ title: SQLAlchemy 2.0 中模型定义
 date: 2026-12-02
 ---
 
+# SQLAlchemy 2.0 中模型定义
+
+<div class="post-meta"><span>2026-12-02</span><span>约 16 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 写 SQL 写烦的时候，最烦的不是写 select，是改表结构——加一个字段要改三处，还得手写一串 ALTER。

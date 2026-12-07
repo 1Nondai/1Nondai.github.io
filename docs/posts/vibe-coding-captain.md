@@ -3,6 +3,10 @@ title: vibe coding 是桨，你是舵
 date: 2026-12-01
 ---
 
+# vibe coding 是桨，你是舵
+
+<div class="post-meta"><span>2026-12-01</span><span>约 12 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 这篇只想说一件事：vibe coding 里，工具是桨，你是舵。桨再顺手，方向错了也只是更快地撞上去。

@@ -3,6 +3,10 @@ title: FastAPI 的路由和请求参数
 date: 2026-12-02
 ---
 
+# FastAPI 的路由和请求参数
+
+<div class="post-meta"><span>2026-12-02</span><span>约 18 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 路由这个词听着抽象，其实就是一句话：URL 打到哪个函数。FastAPI 把这件事做成装饰器，但参数从哪来、怎么校验，里面有不少门道。

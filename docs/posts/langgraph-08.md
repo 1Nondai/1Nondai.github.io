@@ -3,6 +3,10 @@ title: LangGraph 子图
 date: 2026-12-01
 ---
 
+# LangGraph 子图
+
+<div class="post-meta"><span>2026-12-01</span><span>约 71 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 图写大了会乱。把一段固定流程封成子图，再当节点塞回去，主图就清爽了——这也是搭多 Agent 系统最朴素的办法：每个专家一个子图，主图只管调度。

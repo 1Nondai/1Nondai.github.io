@@ -3,6 +3,10 @@ title: Pi Agent：极简内核的 AI 编程智能体
 date: 2026-12-01
 ---
 
+# Pi Agent：极简内核的 AI 编程智能体
+
+<div class="post-meta"><span>2026-12-01</span><span>约 10 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 Claude Code 和 Codex 已经够好用了，我本来没觉得再装一个编程 Agent 有什么必要。试了 Pi 才发现它想解决的问题不是「功能更多」，而是「内核更小，剩下的自己长出来」。这话听着像营销，但它的设计确实一路贯彻到了底。

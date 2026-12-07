@@ -3,6 +3,10 @@ title: Learn-Langfuse
 date: 2026-12-01
 ---
 
+# Learn-Langfuse
+
+<div class="post-meta"><span>2026-12-01</span><span>约 15 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 面试官问「你怎么知道它答错了」，我一开始只能回答「用户骂了」。这句话很难看，但它就是大多数 RAG 项目的真实状态：有日志，没有链路；有报错，没有上下文。

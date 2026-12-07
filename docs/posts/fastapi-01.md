@@ -3,6 +3,10 @@ title: FastAPI 框架入门
 date: 2026-12-02
 ---
 
+# FastAPI 框架入门
+
+<div class="post-meta"><span>2026-12-02</span><span>约 14 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 刚学后端那会儿，Flask、Django 都试过一遍，最后停在 FastAPI。原因不复杂：我不想再手写一遍参数校验，也不想再维护一份和代码对不上的接口文档。

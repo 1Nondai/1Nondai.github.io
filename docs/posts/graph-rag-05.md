@@ -3,6 +3,10 @@ title: LangGraph 编排 Graph RAG
 date: 2026-12-02
 ---
 
+# LangGraph 编排 Graph RAG
+
+<div class="post-meta"><span>2026-12-02</span><span>约 9 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 两路检索、RRF 融合、rerank、生成，散着写就是一坨脚本，改一处要重跑全部。

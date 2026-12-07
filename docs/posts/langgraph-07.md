@@ -3,6 +3,10 @@ title: LangGraph 人工介入
 date: 2026-12-01
 ---
 
+# LangGraph 人工介入
+
+<div class="post-meta"><span>2026-12-01</span><span>约 52 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 全自动的 Agent 听着很酷，可真让它自己做主退一笔款、发一封邮件，谁都不敢。interrupt 就是让人在关键处插一句嘴：图停下来，把要审批的事抛给你，你回一句它再继续。

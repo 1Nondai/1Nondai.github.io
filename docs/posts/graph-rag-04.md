@@ -3,6 +3,10 @@ title: Graph RAG 在线双路检索
 date: 2026-12-02
 ---
 
+# Graph RAG 在线双路检索
+
+<div class="post-meta"><span>2026-12-02</span><span>约 53 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 图谱那条路靠实体名匹配，向量那条路靠语义相似，两边都只召回一半答案。

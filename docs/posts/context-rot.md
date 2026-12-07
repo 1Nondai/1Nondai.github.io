@@ -3,6 +3,10 @@ title: 上下文腐烂（Context Rot）
 date: 2026-12-01
 ---
 
+# 上下文腐烂（Context Rot）
+
+<div class="post-meta"><span>2026-12-01</span><span>约 12 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 这篇讲 Context Rot（上下文腐烂）。我一开始不太信这个说法：资料明明都塞进上下文了，就在那儿摆着，为什么模型会答不对？后来才想明白，在上下文窗口里和在模型脑子里，是两回事。

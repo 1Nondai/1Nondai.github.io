@@ -3,6 +3,10 @@ title: SSE 与 WebSocket：把结果推给前端
 date: 2026-12-02
 ---
 
+# SSE 与 WebSocket：把结果推给前端
+
+<div class="post-meta"><span>2026-12-02</span><span>约 7 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 模型答一句话要十几秒。没流式的时候，用户盯着转圈，中途想停都停不了。

@@ -18,6 +18,16 @@ function guessLang(code) {
 export default defineConfig({
   title: '1Nondai 的技术博客',
   description: 'RAG / Agent 交付笔记：召回率、成本、延迟',
+  lang: 'zh-CN',
+  cleanUrls: false,
+  sitemap: { hostname: 'https://1nondai.github.io' },
+  head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+    ['meta', { name: 'theme-color', content: '#0e7c5a' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: '1Nondai 的技术博客' }],
+    ['meta', { name: 'author', content: '1Nondai' }]
+  ],
   markdown: {
     config(md) {
       const fence = md.renderer.rules.fence
@@ -27,30 +37,54 @@ export default defineConfig({
         const info = (token.info || '').trim().split(/\s+/)[0]
         const lang = info && info !== 'text' ? info : guessLang(token.content)
         const firstLine = (token.content || '').split('\n').find(l => l.trim()) || ''
-        const label = `${lang} · ${firstLine.trim().slice(0, 60)}`
-        return `<details class="code-fold"><summary>${escapeHtml(label)}</summary>\n${html}</details>\n`
+        const prev = firstLine.trim().slice(0, 58)
+        return `<details class="code-fold"><summary><span class="cf-lang">${escapeHtml(lang)}</span><span class="cf-prev">${escapeHtml(prev)}</span><span class="cf-more">展开</span></summary>\n${html}</details>\n`
       }
     }
   },
   themeConfig: {
+    logo: '/favicon.svg',
+    siteTitle: '1Nondai',
+    outline: { level: [2, 3], label: '本页目录' },
+    lastUpdated: { text: '最后更新', formatOptions: { dateStyle: 'medium' } },
+    docFooter: { prev: '上一篇', next: '下一篇' },
+    darkModeSwitchLabel: '深色',
+    lightModeSwitchTitle: '切到浅色',
+    darkModeSwitchTitle: '切到深色',
+    sidebarMenuLabel: '目录',
+    returnToTopLabel: '回到顶部',
+    langMenuLabel: '语言',
+    externalLinkIcon: true,
+    search: { provider: 'local', options: { translations: {
+      button: { buttonText: '搜索文章', buttonAriaLabel: '搜索文章' },
+      modal: { noResultsText: '没有找到结果', resetButtonTitle: '清空', footer: {
+        selectText: '选择', navigateText: '切换', closeText: '关闭' } }
+    } } },
+    socialLinks: [{ icon: 'github', link: 'https://github.com/1Nondai' }],
     nav: [
       { text: '首页', link: '/' },
-      { text: 'Python 全栈', link: '/posts/fastapi-01' },
-      { text: 'Graph RAG', link: '/posts/graph-rag-01' },
-      { text: 'RAG 笔记', link: '/posts/rag-course-01' },
-      { text: 'Learn-langgraph', link: '/posts/langgraph-01' },
-      { text: 'Learn-langchain', link: '/posts/lc-01' },
-      { text: 'Learn-Langfuse', link: '/posts/learn-langfuse' },
-      { text: 'Harness Agent', link: '/posts/harness-engineering' },
-      { text: '项目复盘', link: '/posts/pitfalls-ragkit' },
-      { text: '命令知识', link: '/posts/conda-commands' },
-      { text: 'LLM', link: '/posts/pi-agent' },
-      { text: 'LLM Wiki', link: '/posts/llm-wiki' }
+      {
+        text: '系列',
+        items: [
+          { text: '项目复盘', link: '/posts/pitfalls-ragkit' },
+          { text: 'Harness Agent', link: '/posts/harness-engineering' },
+          { text: 'Graph RAG', link: '/posts/graph-rag-01' },
+          { text: 'Python 全栈', link: '/posts/fastapi-01' },
+          { text: 'Learn-langgraph', link: '/posts/langgraph-01' },
+          { text: 'Learn-langchain', link: '/posts/lc-01' },
+          { text: 'Learn-Langfuse', link: '/posts/learn-langfuse' },
+          { text: 'RAG 笔记', link: '/posts/rag-course-01' },
+          { text: 'LLM 工具', link: '/posts/pi-agent' },
+          { text: '命令知识', link: '/posts/conda-commands' }
+        ]
+      },
+      { text: '全部文章', link: '/posts/' },
+      { text: '关于', link: '/about' }
     ],
     sidebar: [
       {
         text: 'Python 全栈',
-        collapsed: false,
+        collapsed: true,
         items: [
           { text: '一：FastAPI 框架入门', link: '/posts/fastapi-01' },
           { text: '二：路由和请求参数', link: '/posts/fastapi-02' },
@@ -72,7 +106,7 @@ export default defineConfig({
       },
       {
         text: 'Graph RAG',
-        collapsed: false,
+        collapsed: true,
         items: [
           { text: '一：Graph RAG 介绍', link: '/posts/graph-rag-01' },
           { text: '二：Neo4j 介绍及使用', link: '/posts/graph-rag-02' },
@@ -83,7 +117,7 @@ export default defineConfig({
       },
       {
         text: 'RAG 笔记',
-        collapsed: false,
+        collapsed: true,
         items: [
           { text: '一：RAG 是什么、三种架构、LangChain 搭知识库', link: '/posts/rag-course-01' },
           { text: '二：查询改写、混合检索、Rerank、LangGraph 自纠错', link: '/posts/rag-course-02' },
@@ -92,7 +126,7 @@ export default defineConfig({
       },
       {
         text: 'Learn-langgraph',
-        collapsed: false,
+        collapsed: true,
         items: [
           { text: '一：快速入门', link: '/posts/langgraph-01' },
           { text: '二：工作模式与运行', link: '/posts/langgraph-02' },
@@ -107,7 +141,7 @@ export default defineConfig({
       },
       {
         text: 'Learn-langchain',
-        collapsed: false,
+        collapsed: true,
         items: [
           { text: '一：LangChain 介绍', link: '/posts/lc-01' },
           { text: '二：Models 模型', link: '/posts/lc-02' },
@@ -122,21 +156,21 @@ export default defineConfig({
       },
       {
         text: 'Learn-Langfuse',
-        collapsed: false,
+        collapsed: true,
         items: [
           { text: '从 0 到 1 接观测（含踩坑与评测闭环）', link: '/posts/learn-langfuse' }
         ]
       },
       {
         text: 'Harness Agent',
-        collapsed: false,
+        collapsed: true,
         items: [
           { text: '从 Harness Engineering 到项目落地', link: '/posts/harness-engineering' }
         ]
       },
       {
         text: '项目复盘',
-        collapsed: false,
+        collapsed: true,
         items: [
           { text: 'ragkit 踩过的坑', link: '/posts/pitfalls-ragkit' },
           { text: 'ERP 采购助手踩过的坑', link: '/posts/pitfalls-erp' },
@@ -146,7 +180,7 @@ export default defineConfig({
       },
       {
         text: '命令知识',
-        collapsed: false,
+        collapsed: true,
         items: [
           { text: 'Conda 常用命令总结', link: '/posts/conda-commands' },
           { text: 'Linux 常用命令手册（大模型部署向）', link: '/posts/linux-commands' }
@@ -154,7 +188,7 @@ export default defineConfig({
       },
       {
         text: 'LLM',
-        collapsed: false,
+        collapsed: true,
         items: [
           { text: 'Hermes Agent 使用笔记', link: '/posts/hermes-agent' },
           { text: 'vibe coding 是桨，你是舵', link: '/posts/vibe-coding-captain' },

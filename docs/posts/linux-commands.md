@@ -3,6 +3,10 @@ title: Linux 常用命令手册 —— 大模型学习与部署向
 date: 2026-12-01
 ---
 
+# Linux 常用命令手册 —— 大模型学习与部署向
+
+<div class="post-meta"><span>2026-12-01</span><span>约 38 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 在别人的服务器上部署模型，最难受的不是报错，是安静。`curl` 转了半天不出结果，`systemctl status` 一行绿，你开始怀疑是不是自己哪里不对。这种时候能把人捞出来的，往往就是 `ss -lntp`、`journalctl`、`nvidia-smi` 这么几条命令。

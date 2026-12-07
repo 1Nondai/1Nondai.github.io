@@ -3,6 +3,10 @@ title: LangGraph 流式输出
 date: 2026-12-01
 ---
 
+# LangGraph 流式输出
+
+<div class="post-meta"><span>2026-12-01</span><span>约 49 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 图跑起来之后，用户盯着的是一块空屏。流式输出解决的就是这几十秒的尴尬：让 token 一个个往外蹦，让人知道它还在动。

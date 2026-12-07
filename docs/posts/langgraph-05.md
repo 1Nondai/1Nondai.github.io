@@ -3,6 +3,10 @@ title: LangGraph 容错（Fault Tolerance）
 date: 2026-12-01
 ---
 
+# LangGraph 容错（Fault Tolerance）
+
+<div class="post-meta"><span>2026-12-01</span><span>约 38 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 线上跑 Agent，崩溃不是「会不会」，是「什么时候」。第三方接口超时、网络抖一下、支付网关不理你——这些事本地跑的时候遇不到，上线第一天能遇全。

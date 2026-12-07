@@ -3,6 +3,10 @@ title: agent-workspace 踩过的坑
 date: 2026-12-01
 ---
 
+# agent-workspace 踩过的坑
+
+<div class="post-meta"><span>2026-12-01</span><span>约 9 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 agent-workspace 是个「仓库级编码任务的 Agent 工作台」：五层意图路由、SSE 实时事件、多租户隔离、token 与成本观测。和前两个项目不同，它的坑几乎都不在算法上，而在**"单机能跑"到"多用户能用"之间的那段路**。

@@ -3,6 +3,10 @@ title: Checkpointer：短期记忆
 date: 2026-12-01
 ---
 
+# Checkpointer：短期记忆
+
+<div class="post-meta"><span>2026-12-01</span><span>约 106 分钟</span></div>
+
 欢迎观看火龙果的笔记。
 
 不带 Checkpointer 的图，每次 invoke 都像失忆：上文说过的话、算过的结果，调用一结束就没了。加上它之后，图才从「一次性脚本」变成「能记住、能恢复、能回到过去」的服务。
