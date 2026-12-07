@@ -13,6 +13,15 @@ hero:
       link: /posts/
 ---
 
+<section class="home-section home-section--stats">
+<div class="hero-stats">
+  <div><b>55</b><span>篇笔记</span></div>
+  <div><b>10</b><span>个系列</span></div>
+  <div><b>3</b><span>个开源项目</span></div>
+  <div><b>2023 — 2026</b><span>写到现在</span></div>
+</div>
+</section>
+
 <section class="home-section home-section--projects">
 <div class="sec-head"><h2>项目</h2><a class="sec-more" href="https://github.com/1Nondai" target="_blank" rel="noopener">GitHub →</a></div>
 <div class="series-grid series-grid--projects">
@@ -121,3 +130,14 @@ hero:
     <a href="/posts/">全部文章</a>
   </div>
 </section>
+
+<footer class="site-footer">
+  <div class="inner">
+    <div class="brand"><img src="/favicon.svg" alt="">1Nondai 的技术博客</div>
+    <div class="f-links">
+      <a href="/posts/">全部文章</a>
+      <a href="/about">关于</a>
+      <a href="https://github.com/1Nondai" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</footer>
