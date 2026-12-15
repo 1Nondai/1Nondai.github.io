@@ -15,7 +15,7 @@ hero:
 
 <section class="home-section home-section--stats">
 <div class="hero-stats">
-  <div><b>57</b><span>篇笔记</span></div>
+  <div><b>46</b><span>篇笔记</span></div>
   <div><b>9</b><span>个系列</span></div>
   <div><b>3</b><span>个开源项目</span></div>
 </div>
@@ -32,7 +32,7 @@ hero:
 
 
 <section class="home-section">
-<div class="sec-head"><h2>系列</h2><a class="sec-more" href="/posts/">全部 57 篇 →</a></div>
+<div class="sec-head"><h2>系列</h2><a class="sec-more" href="/posts/">全部 46 篇 →</a></div>
 <div class="index-list">
 
 <a class="index-row" href="/posts/pitfalls-ragkit">
@@ -55,8 +55,8 @@ hero:
 
 <a class="index-row" href="/posts/fastapi-01">
   <span class="ir-num">04</span>
-  <span class="ir-body"><b>Python 全栈</b><em>FastAPI 入门、依赖注入、SQLAlchemy 同步与异步、Alembic、JWT、测试与两个实战项目。</em></span>
-  <span class="ir-count">18 篇</span><span class="ir-arrow">→</span>
+  <span class="ir-body"><b>Python 全栈</b><em>FastAPI 从入门到实战：CRUD、校验、依赖注入、认证、SQLAlchemy 异步、Alembic、测试，每章带综合案例。</em></span>
+  <span class="ir-count">7 篇</span><span class="ir-arrow">→</span>
 </a>
 
 <a class="index-row" href="/posts/langgraph-01">
@@ -122,8 +122,8 @@ hero:
 <div class="post-list">
   <a href="/posts/graph-rag-01"><span class="pl-date">12-02</span><span class="pl-title">Graph RAG（五篇）：为什么向量检索看不到关系</span><span class="pl-tag">Graph RAG</span></a>
   <a href="/posts/learn-langfuse"><span class="pl-date">12-02</span><span class="pl-title">Learn-Langfuse：从 0 到 1 给项目装观测</span><span class="pl-tag">观测</span></a>
-  <a href="/posts/fastapi-18"><span class="pl-date">12-15</span><span class="pl-title">投票系统：错误码、通用响应与投票事务</span><span class="pl-tag">Python 全栈</span></a>
-  <a href="/posts/fastapi-01"><span class="pl-date">12-15</span><span class="pl-title">FastAPI 入门与请求参数</span><span class="pl-tag">Python 全栈</span></a>
+  <a href="/posts/fastapi-07"><span class="pl-date">12-15</span><span class="pl-title">项目实战：仓库管理与投票系统</span><span class="pl-tag">Python 全栈</span></a>
+  <a href="/posts/fastapi-01"><span class="pl-date">12-15</span><span class="pl-title">FastAPI 基础与商品管理</span><span class="pl-tag">Python 全栈</span></a>
   <a href="/posts/pitfalls-agent-workspace"><span class="pl-date">12-02</span><span class="pl-title">agent-workspace 踩过的坑</span><span class="pl-tag">复盘</span></a>
   <a href="/posts/eval-methodology"><span class="pl-date">12-02</span><span class="pl-title">项目评测集怎么搭、怎么跑、怎么卡门禁</span><span class="pl-tag">评测</span></a>
 </div>

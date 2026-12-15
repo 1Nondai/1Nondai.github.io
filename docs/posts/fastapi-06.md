@@ -1,229 +1,689 @@
 ---
-title: Token 登录与任务管理
+title: 配置、文件上传与单元测试
 date: 2026-12-15
 ---
 
-# Token 登录与任务管理
+# 配置、文件上传与单元测试
 
-<div class="post-meta"><span>2026-12-15</span><span>约 9 分钟</span></div>
+<div class="post-meta"><span>2026-12-15</span><span>约 30 分钟</span></div>
 
 欢迎观看火龙果的笔记。
 
-接口谁都能调的时候，任务列表里的数据谁都能删。加登录最省事的写法不是存 session，而是发一张「令牌」，以后每次请求带着它。
+密钥写死在代码里、所有代码堆在一个文件、上传同名文件互相覆盖、改完不敢点提交——这些不是功能问题，是工程问题。这篇把配置收进环境变量、目录按职责拆开，补上文件上传和后台任务，最后用 pytest 兜底。
 
-这篇先把 token 登录走通，再把任务的五个接口挂到登录保护后面。
+## 一、配置集中到一处
 
-## 一、支付宝沙箱，先看一眼
-
-第三方开放平台一般都给一个沙箱环境：假账号、假钱、假的商户号，接口和正式的一样，随便调不会真扣款。支付宝沙箱登录后能拿到 `APPID`、网关地址、应用私钥和支付宝公钥，回调地址也可以填本机。
-
-接入流程无非三步：拿自己的私钥签名请求，对方用公钥验签，异步回调再验一次。这里不展开支付，只记住一个思路——**敏感操作要有凭证，凭证要有签名或者 token**，后面写登录用的是同一套脑子。
-
-## 二、没有 token 的时候是什么样
-
-如果每个接口都自己判断：
-
-```python
-@app.delete("/tasks/{task_id}")
-def delete_task(task_id: int, username: str | None = None):
-    if username != "admin":
-        raise HTTPException(status_code=401, detail="请先登录")
-    ...
-```
-
-问题明显：每个接口都要写一遍，而且客户端直接传 `?username=admin` 就绕过去了。登录态必须由服务端签发、服务端校验。
-
-token 的流程：
-
-1. 客户端提交账号密码；
-2. 服务端校验通过，生成一串随机字符串当 token，**存在服务端**，并记下它属于谁；
-3. 把 token 返回给客户端；
-4. 客户端之后的请求在请求头里带上 `Authorization: Bearer <token>`；
-5. 服务端在依赖里取 token，查表找到用户，找不到就 401。
-
-## 三、登录接口和 token 的生成
-
-用户数据先用前面的内存 `users`，密码先明文比对，下一章认证会换成哈希。
-
-```python
-import secrets
-
-tokens: dict[str, dict] = {}
-
-class LoginIn(BaseModel):
-    username: str
-    password: str
-
-@router.post("/login")
-def login(data: LoginIn):
-    user = next((u for u in users if u["username"] == data.username), None)
-    if user is None or user["password"] != data.password:
-        raise HTTPException(status_code=401, detail="用户名或密码错误")
-    token = secrets.token_urlsafe(32)
-    tokens[token] = {"id": user["id"], "username": user["username"], "role": user["role"]}
-    return {"token": token, "token_type": "bearer"}
-```
-
-`secrets.token_urlsafe(32)` 生成 32 字节的随机串，转成 URL 安全字符；别用 `random`，它不是密码学安全的。token 字典存的是用户信息，真项目里存 Redis 并加过期时间。
-
-## 四、写一个校验 token 的依赖
-
-```python
-from fastapi import Depends, Header, HTTPException
-
-def get_current_user(authorization: str | None = Header(default=None)):
-    if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="缺少 token")
-    token = authorization.removeprefix("Bearer ").strip()
-    user = tokens.get(token)
-    if user is None:
-        raise HTTPException(status_code=401, detail="token 无效或已过期")
-    return user
-```
-
-`Header(default=None)` 告诉 FastAPI 从请求头里取 `authorization`，大小写不敏感。`removeprefix` 比 `split(" ")[1]` 稳，token 里真出现空格也不会切错。
-
-挂到单个接口上：
-
-```python
-@router.get("/me")
-def me(user: dict = Depends(get_current_user)):
-    return user
-```
-
-挂到整个路由上更省事：
-
-```python
-router = APIRouter(
-    prefix="/tasks",
-    tags=["任务管理"],
-    dependencies=[Depends(get_current_user)],
-)
-```
-
-这样 `/tasks` 下面的所有接口都要登录，函数签名里不用再写参数。如果接口里还要用当前用户，单独在参数里再声明 `Depends(get_current_user)`，FastAPI 会在同一次请求里复用同一个结果。
-
-## 五、测试 token 的获取
-
-用 curl 或 Postman 先登录，再拿返回的 token 调接口：
+Python 刚好有一个约定：`.env` 文件写 `KEY=VALUE`，环境变量优先于它。FastAPI 项目里一般用 `pydantic-settings`：
 
 ```bash
-curl -X POST http://127.0.0.1:8000/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"123456"}'
+uv pip install pydantic-settings
 ```
 
-返回：
+```python
+# core/config.py
+from functools import lru_cache
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-```json
-{"token": "Rk3...", "token_type": "bearer"}
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    APP_NAME: str = "商品管理系统"
+    DEBUG: bool = False
+    DATABASE_URL: str = "mysql+pymysql://shop:shop123@127.0.0.1:3306/shop?charset=utf8mb4"
+    SECRET_KEY: str = "dev-secret-change-me"
+    ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
+
+settings = get_settings()
 ```
 
-再带着 token 调：
+`.env`：
+
+```
+DEBUG=true
+SECRET_KEY=9f1c...（用 secrets.token_urlsafe(32) 生成）
+ACCESS_TOKEN_EXPIRE_MINUTES=120
+```
+
+`.env` 不提交，提交一份 `.env.example` 只留 key 不留值：
+
+```
+DEBUG=false
+SECRET_KEY=please-change-me
+DATABASE_URL=mysql+pymysql://user:pass@127.0.0.1:3306/dbname?charset=utf8mb4
+```
+
+换环境时不用改代码，改 `.env` 或者直接设环境变量（环境变量优先级更高，容器部署时最常用）。`@lru_cache` 让配置只读一次，测试里要换配置就 `get_settings.cache_clear()`。
+
+## 二、database 和 security 跟着改
+
+`database.py` 不再硬编码连接串：
+
+```python
+from core.config import settings
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker, DeclarativeBase
+
+engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)
+SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+class Base(DeclarativeBase):
+    pass
+```
+
+`core/security.py` 同理，密钥和过期时间从配置来：
+
+```python
+from core.config import settings
+
+def create_access_token(user_id: int) -> str:
+    expire = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+    return jwt.encode({"sub": str(user_id), "exp": expire},
+                      settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+```
+
+生产环境把 `DEBUG` 设为 `false`，`SECRET_KEY` 用随机值。密钥泄露等于谁都能签 token，换密钥会导致所有已登录用户掉线，这两点心里要有数。
+
+## 三、按职责拆目录
+
+基础层先独立出来：
+
+```
+app/
+├── main.py
+├── core/
+│   ├── config.py        # 配置
+│   ├── security.py      # 密码哈希、JWT
+│   └── exceptions.py    # BusinessException
+├── db/
+│   ├── base.py          # Base
+│   └── session.py       # engine、SessionLocal、get_db
+└── dependencies.py      # get_db、get_current_user
+```
+
+业务层按资源分模块：
+
+```
+app/
+├── models/              # SQLAlchemy 实体类
+│   ├── user.py
+│   ├── product.py
+│   └── order.py
+├── schemas/             # Pydantic 模型
+│   ├── user.py
+│   ├── product.py
+│   └── order.py
+├── routers/             # 路由，只做参数解析和调用 service
+│   ├── auth.py
+│   ├── users.py
+│   └── products.py
+├── services/            # 业务逻辑、事务
+│   ├── user_service.py
+│   └── product_service.py
+└── middleware.py        # 日志中间件
+```
+
+每层只干自己的事：
+
+- **routers**：接参数、调 service、返回；不写 SQL，不写复杂判断；
+- **services**：业务规则、事务边界，一个函数一个业务动作；
+- **models**：只管表结构；
+- **schemas**：只管进出参的校验；
+- **dependencies**：公共依赖；
+- **core**：和业务无关的基础设施。
+
+拆完之后 `main.py` 很长一段时间不用再改，加一个功能就是加一个 model + schema + service + router，在 `main.py` 里多一行 `include_router`。
+
+## 四、拆的时候两个坑
+
+**循环导入。** `models/user.py` 导入 `db/base.py` 的 `Base`，`db/base.py` 又 import 了 `models` 里的所有类，就转圈了。解决办法是把 `Base` 单独放 `db/base.py`，不 import 任何模型；需要导入所有模型的地方（`main.py`、`env.py`）集中 import 一次。
+
+**`include_router` 的顺序。** 带路径参数的路由和固定路径的路由如果在同一个前缀下，先注册的先生效。拆成多个 router 之后顺序不太容易察觉，固定路径（`/products/batch`、`/users/me`）最好和参数路由分开放，或者声明时排在前面。
+
+## 五、版本控制和协作
+
+一个能用的 `.gitignore`：
+
+```
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.db
+.pytest_cache/
+.ruff_cache/
+```
+
+**分支约定**：`main` 保持可运行，功能开分支 `feat/order-export`，修 bug 开 `fix/token-expire`，合并前提 PR。
+
+**PR 里看什么**：接口有没有改、有没有带迁移文件、`schemas` 改动会不会影响前端、有没有提交 `.env`。这些比代码风格重要得多。
+
+**格式化和检查**交给工具：
 
 ```bash
-curl http://127.0.0.1:8000/tasks \
-  -H "Authorization: Bearer Rk3..."
+uv pip install ruff
+ruff format .
+ruff check . --fix
 ```
 
-不带 token 时返回 401，body 是 `{"detail":"缺少 token"}`。Postman 里可以在 Authorization 标签选 Bearer Token，填进去，它会自动加请求头。
+团队里把命令写进 `pyproject.toml` 的脚本或者 pre-commit，别在 PR 里争论缩进和引号。
 
-## 六、认证信息的底层
+**接口文档**也随代码走。`/openapi.json` 可以提交一份快照，或者前端从 CI 拉最新的 schema 生成类型，比发 Word 文档靠谱。
 
-`Authorization` 是 HTTP 标准请求头，常见格式：
+## 六、看看别人的项目怎么摆
 
-- `Bearer <token>`：OAuth2、JWT 的标准写法
-- `Basic base64(user:pass)`：把账号密码 base64 后发，几乎没人用了
+GitHub / Gitee 上搜 FastAPI 的项目（官方的 `full-stack-fastapi-template` 是最值得看的一个），重点看三样：
 
-FastAPI 把常用的解析做成了类：
+- 目录怎么分层，`api/`、`core/`、`models/`、`schemas/`、`services/` 各放什么；
+- 配置怎么读，有没有 `.env.example`、有没有把默认值写在代码里；
+- 路由怎么组织，有没有 `api/v1/` 这种版本前缀。
 
-```python
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+结构可以抄，代码别整段搬。每个项目的业务不一样，抄回来的代码只会成为新的维护负担。
 
-bearer = HTTPBearer(auto_error=False)
+## 七、MVC 是怎么回事
 
-def get_current_user(cred: HTTPAuthorizationCredentials | None = Depends(bearer)):
-    if cred is None:
-        raise HTTPException(status_code=401, detail="缺少 token")
-    user = tokens.get(cred.credentials)
-    if user is None:
-        raise HTTPException(status_code=401, detail="token 无效")
-    return user
-```
+老书里讲 Web 开发总提 MVC：
 
-`HTTPBearer` 帮你解析 `Bearer` 前缀并取到 `credentials`，文档页右上角也会多一把锁，能点进去填 token。
+- **Model**：数据和业务；
+- **View**：展示；
+- **Controller**：接收请求、协调。
 
-401 和 403 的区别也顺带分清：401 是「你是谁不知道，去登录」；403 是「知道你是谁，但你没权限」。比如普通用户删管理员的任务，应该 403。
+前后端分离之后，后端里的「View」其实就是返回的 JSON 结构，所以 FastAPI 项目更常用的是**分层**的说法：router（接请求）→ service（业务）→ model（数据）。对应到 MVC，router 是 Controller，service 和 model 合起来是 Model，schema 承担了 View 中「定义输出长什么样」的部分。
 
-## 七、任务管理的五个接口
+面试被问到「你的项目是什么架构」，说清分层和每层的职责，比背 MVC 三个字母有用。
 
-任务数据在上一章已经初始化过，模型是 `TaskCreate / TaskUpdate / TaskOut`，现在把路由补齐。
+目录和配置顺了，下面补上传和后台任务。
 
-**分页查询任务：**
+## 八、接收上传文件
 
 ```python
-@router.get("", response_model=dict)
-def list_tasks(p: PageParams = Depends()):
-    start = p.offset
+from fastapi import File, UploadFile
+
+@router.post("/upload")
+async def upload(file: UploadFile = File(...)):
     return {
-        "total": len(tasks),
-        "page": p.page,
-        "page_size": p.page_size,
-        "items": tasks[start:start + p.page_size],
+        "filename": file.filename,
+        "content_type": file.content_type,
+        "size": len(await file.read()),
     }
 ```
 
-**根据 id 查：**
+`UploadFile` 不是把整个文件读进内存的对象，它包着 `SpooledTemporaryFile`，小文件放内存，超过阈值落临时盘。所以拿文件大小可以先读完再 `seek(0)`，或者边读边算。
 
 ```python
-@router.get("/{task_id}", response_model=TaskOut)
-def get_task(task_id: int):
-    for t in tasks:
-        if t["id"] == task_id:
-            return t
-    raise HTTPException(status_code=404, detail="任务不存在")
+await file.seek(0)   # 读完要再读一次，记得把指针拨回去
 ```
 
-**新增：** `owner` 从当前用户取，别信客户端传的：
+`File(...)` 里的三个点是 `Ellipsis`，意思是**必填**。写成 `File()` 或者不写默认值，在 FastAPI 里也是必填；写成 `File(default=None)` 才是可选，这时候类型要写 `UploadFile | None`。
+
+`None` 和 `...` 的区别不止上传：查询参数 `q: str = ...` 是必填，`q: str | None = None` 是可选。看到哪里写了三个点，就是「这个参数必须有」。
+
+## 九、保存到磁盘
 
 ```python
-@router.post("", response_model=TaskOut)
-def create_task(data: TaskCreate, user: dict = Depends(get_current_user)):
-    task = {
-        "id": max((t["id"] for t in tasks), default=0) + 1,
-        **data.model_dump(exclude={"owner"}),
-        "owner": user["username"],
-    }
-    tasks.append(task)
-    return task
+import uuid
+from pathlib import Path
+
+UPLOAD_DIR = Path("uploads")
+UPLOAD_DIR.mkdir(exist_ok=True)
+
+@router.post("/upload")
+async def upload(file: UploadFile = File(...)):
+    ext = Path(file.filename or "").suffix.lower()
+    name = f"{uuid.uuid4().hex}{ext}"
+    path = UPLOAD_DIR / name
+    with path.open("wb") as out:
+        while chunk := await file.read(1024 * 1024):
+            out.write(chunk)
+    return {"url": f"/uploads/{name}"}
 ```
 
-**修改：** 只更新传了的字段：
+几个点：
+
+- **分块读**，`while chunk := await file.read(1024 * 1024)` 每次 1 MB，大文件不会一下撑爆内存；
+- **文件名用 uuid**，不用客户端的原名。客户端的名字可能带路径（`../../etc/passwd`）、可能重名、可能带奇怪字符，一律换掉；
+- 原始文件名想留的话存数据库里，和 uuid 映射起来；
+- 扩展名从原名 `.suffix` 取，注意没有后缀时 `suffix` 是空字符串。
+
+## 十、限定类型和大小
+
+只检查 `content_type` 不够，它由客户端提供，可以伪造。至少要三层：
+
+**1）扩展名白名单：**
 
 ```python
-@router.put("/{task_id}", response_model=TaskOut)
-def update_task(task_id: int, data: TaskUpdate):
-    for t in tasks:
-        if t["id"] == task_id:
-            t.update(data.model_dump(exclude_unset=True))
-            return t
-    raise HTTPException(status_code=404, detail="任务不存在")
+ALLOWED_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
+if ext not in ALLOWED_EXT:
+    raise HTTPException(status_code=400, detail="只支持图片")
 ```
 
-**删除：**
+**2）大小限制**，一边读一边计数，超了立刻停：
 
 ```python
-@router.delete("/{task_id}", status_code=204)
-def delete_task(task_id: int):
-    for i, t in enumerate(tasks):
-        if t["id"] == task_id:
-            tasks.pop(i)
-            return
-    raise HTTPException(status_code=404, detail="任务不存在")
+MAX_SIZE = 5 * 1024 * 1024
+size = 0
+while chunk := await file.read(1024 * 1024):
+    size += len(chunk)
+    if size > MAX_SIZE:
+        raise HTTPException(status_code=413, detail="文件不能超过 5MB")
 ```
 
-五个接口写完，任务这块就跟商品一样能用了，区别只是多了登录。
+**3）文件头（魔数）校验**，读前 12 个字节看真实类型：
 
-## 八、这套 token 的问题
+```python
+header = await file.read(12)
+await file.seek(0)
+if not (header.startswith(b"\xff\xd8\xff")            # JPEG
+        or header.startswith(b"\x89PNG\r\n\x1a\n")     # PNG
+        or header[:6] in (b"GIF87a", b"GIF89a")):      # GIF
+    raise HTTPException(status_code=400, detail="不是有效图片")
+```
 
-现在 token 存在进程内存里，有两个问题：服务重启就全掉线；开多个 worker 时，A 进程签发的 token 到 B 进程查不到。后面的 JWT 就是来解决这个的——服务端不存 token，靠签名自己验证。再往后接数据库，用户和任务也搬进去。
+PNG 的 8 字节签名里 `\x89PNG\r\n\x1a\n` 一个都不能少，写成 `b"\x89PNG"` 也行，后面多校验几个字节更稳。要支持更多格式可以装 `filetype` 库，或者用 Pillow `Image.open` 试着打开一次。
+
+## 十一、用 Postman 传文件
+
+- 方法选 `POST`，Body 选 `form-data`；
+- key 写接口里参数名 `file`，类型从 Text 改成 File，右边选文件；
+- **不要手动加 `Content-Type: multipart/form-data` 请求头**，Postman 会自动生成带 boundary 的那个，手动写反而会缺 boundary 导致后端解析失败；
+- 要带普通字段就再加一行 key，类型留 Text。
+
+前端 `fetch` 同理：
+
+```javascript
+const fd = new FormData();
+fd.append("file", input.files[0]);
+await fetch("/upload", { method: "POST", body: fd });
+```
+
+## 十二、让上传的文件能被访问
+
+保存到 `uploads/` 只是落盘，浏览器还访问不到。挂一个静态目录：
+
+```python
+from fastapi.staticfiles import StaticFiles
+
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+```
+
+`app.mount` 会把 `/uploads/xxx.png` 映射到磁盘上的 `uploads/xxx.png`。前面返回的 `url` 就能直接塞进 `<img src="/uploads/xxx.png">`。
+
+注意 mount 的位置：`app.mount` 本质上是一个通配路由，路径前缀别把 API 盖住。`/uploads` 和 `/api` 各走各的，一般没问题。
+
+## 十三、后台任务
+
+写完文件要记日志、生成缩略图、发通知，这些不用让用户等。`BackgroundTasks` 可以在响应返回之后接着做：
+
+```python
+from fastapi import BackgroundTasks
+
+def write_log(name: str, size: int):
+    with open("uploads/upload.log", "a", encoding="utf-8") as f:
+        f.write(f"{name}\t{size}\n")
+
+@router.post("/upload2")
+async def upload_with_log(bg: BackgroundTasks, file: UploadFile = File(...)):
+    ...
+    bg.add_task(write_log, name, size)
+    return {"url": f"/uploads/{name}"}
+```
+
+`add_task` 接收函数和参数，函数可以是普通函数也可以是 `async def`。它在响应发出去之后执行，用户不会多等那几百毫秒。
+
+但它有几个边界：
+
+- 跑在同一个进程里，服务重启任务就丢；重活、必须成功的任务用 Celery / RQ / ARQ 这种队列；
+- 异常不会影响已经返回的响应，但会打到日志里，记得在里面写好错误处理；
+- 任务函数里别用请求对象，请求已经结束了。
+
+## 十四、日志记录
+
+后台任务里写日志，老老实实用 logging，别一直 `print`：
+
+```python
+import logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
+    handlers=[
+        logging.FileHandler("app.log", encoding="utf-8"),
+        logging.StreamHandler(),
+    ],
+)
+logger = logging.getLogger("upload")
+logger.info("upload saved: %s size=%d", name, size)
+```
+
+文件 handler 默认编码在 Windows 上可能是 `gbk`，写中文一定加 `encoding="utf-8"`。多进程部署时多个进程写同一个文件会乱序，生产环境用 stdout 让容器收集，或者交给日志系统。
+
+## 十五、文件重名的几种处理
+
+- **uuid 重命名**：最简单也最稳，缺点是从磁盘上直接看不出这是谁的文件；
+- **日期目录**：`uploads/2026-12-15/xxx.png`，单目录文件太多的时候用，不然 `ls` 都慢；
+- **内容哈希**：`sha256` 前 16 位当文件名，同样的内容只存一份，适合头像、封面这种重复率高的；
+- **同名加序号**：`avatar(1).png`，只在给用户下载时用，存储别用这个。
+
+不管哪种，**不要直接拿客户端的文件名拼路径**。`Path("uploads") / filename` 遇到 `filename = "../../app/main.py"` 是能跳出目录的，Python 的 `Path` 不会拦你。
+
+上传写完，最后用测试兜底。
+
+## 十六、装 pytest，写第一个测试
+
+```bash
+uv pip install pytest httpx
+```
+
+`TestClient` 来自 FastAPI，底层是 httpx，不用真的起 uvicorn：
+
+```python
+# tests/test_notes.py
+from fastapi.testclient import TestClient
+from main import app
+
+client = TestClient(app)
+
+def test_create_note():
+    r = client.post("/notes", json={"title": "第一篇", "content": "hello"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["title"] == "第一篇"
+    assert body["id"] > 0
+```
+
+跑：
+
+```bash
+pytest -q
+```
+
+一个测试至少三条断言：状态码对、结构对、关键字段对。只写 `assert r.status_code == 200` 是不够的，接口返回空对象它也能过。
+
+## 十七、note 的实体类和 DTO
+
+先把要测的模块写出来：
+
+```python
+class Note(Base):
+    __tablename__ = "notes"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    title: Mapped[str] = mapped_column(String(100), nullable=False)
+    content: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+```
+
+```python
+class NoteCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=100)
+    content: str = ""
+
+class NoteOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    title: str
+    content: str
+    created_at: datetime
+```
+
+路由还是老样子：`POST /notes` 新增，`GET /notes/{note_id}` 查询，`GET /notes` 带分页。
+
+## 十八、测试库用 SQLite 内存版
+
+测试不能连开发库，数据会互相污染。SQLite 内存库最省事：
+
+```python
+# tests/conftest.py
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+from fastapi.testclient import TestClient
+
+from main import app
+from db.base import Base
+from db.session import get_db
+
+engine = create_engine(
+    "sqlite://",
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
+TestingSession = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+```
+
+fixture 负责建表、换依赖、跑完清理：
+
+```python
+@pytest.fixture()
+def client():
+    Base.metadata.create_all(bind=engine)
+    def override_get_db():
+        db = TestingSession()
+        try:
+            yield db
+        finally:
+            db.close()
+    app.dependency_overrides[get_db] = override_get_db
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+    Base.metadata.drop_all(bind=engine)
+```
+
+两个参数别漏：
+
+- `check_same_thread=False`：SQLite 默认不能跨线程用同一个连接，TestClient 和 pytest 可能不在一个线程；
+- `poolclass=StaticPool`：内存库每个连接都是独立的一份，StaticPool 让所有请求共用同一个连接，不然建了表下一个连接看不见。
+
+`app.dependency_overrides[get_db] = override_get_db` 是依赖注入最值钱的地方：不改一行业务代码，把真库换成测试库。
+
+## 十九、查和增的测试
+
+```python
+def test_create_and_get(client):
+    r = client.post("/notes", json={"title": "测试标题", "content": "正文"})
+    assert r.status_code == 200
+    note_id = r.json()["id"]
+
+    r = client.get(f"/notes/{note_id}")
+    assert r.status_code == 200
+    assert r.json()["title"] == "测试标题"
+
+def test_get_missing(client):
+    r = client.get("/notes/99999")
+    assert r.status_code == 404
+
+def test_create_invalid(client):
+    r = client.post("/notes", json={"title": ""})
+    assert r.status_code == 422
+```
+
+第三个用例测的是校验：空标题会被 Pydantic 拦下，注意**这个 422 是我们的统一校验处理器返回的**，`msg` 里应该能看到 `title`。
+
+## 二十、测试的几种方式
+
+- **函数级单测**：直接 import 函数调用，不经过 HTTP，适合测纯逻辑（密码哈希、金额计算）；
+- **接口测试**：上面的 `TestClient`，覆盖路由、依赖、序列化；
+- **参数化**：同一逻辑多组输入，用 `@pytest.mark.parametrize`；
+- **mock**：外部短信、支付接口不真调，用 `monkeypatch` 或 `unittest.mock.patch` 换掉。
+
+```python
+import pytest
+
+@pytest.mark.parametrize("title,expected", [("", 422), ("a", 200), ("x" * 101, 422)])
+def test_title_length(client, title, expected):
+    r = client.post("/notes", json={"title": title})
+    assert r.status_code == expected
+```
+
+异步路由也能用 `TestClient` 测，它内部会处理事件循环。要测 `AsyncClient` 就用 `httpx.AsyncClient(transport=ASGITransport(app=app))` 配 `pytest-asyncio`。
+
+## 二十一、写前端之前，先算算 token
+
+用 AI 生成 Vue 页面的时候，很多人把需求写一大段，让它猜字段。更省的做法是把 `http://127.0.0.1:8000/openapi.json` 直接贴给它——字段名、类型、必填项都在里面，它照着写，来回改的次数少很多。
+
+上下文越长，每一轮越贵。一次对话里把整个项目的代码都贴进去，后面每句话都带着前文，token 消耗是滚雪球。只贴当前页面用到的 schema 和接口，生成完重开一个对话写下一页。
+
+## 二十二、用 AI 生成一个 Vue 前端
+
+步骤大概是这样：
+
+1. 让 AI 生成一个 Vite + Vue 3 项目骨架：`npm create vite@latest web -- --template vue`；
+2. 装 `axios`，在 `src/api.js` 里配 `baseURL: "http://127.0.0.1:8000"`；
+3. 把 `openapi.json` 或几个接口示例贴给 AI，让它写三个页面：列表、新增、详情；
+4. 本地 `npm run dev`，默认 5173 端口。
+
+`src/api.js` 大致是：
+
+```javascript
+import axios from "axios";
+
+const api = axios.create({ baseURL: "http://127.0.0.1:8000" });
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+export default api;
+```
+
+拦截器统一带 token，比每个请求手写舒服。后端记得把 `http://localhost:5173` 放进 CORS 白名单，不然第一个请求就被浏览器拦了。
+
+## 二十三、把整个项目跑起来
+
+现在的项目雏形有几个部分：
+
+- FastAPI：用户、商品、任务、订单、笔记五套接口；
+- 认证：JWT，注册、登录、当前用户；
+- 数据库：MySQL + SQLAlchemy，迁移用 Alembic；
+- 前端：Vue 3 + axios，能登录、能增删改查。
+
+联调顺序：先启动 MySQL，`alembic upgrade head`，再 `fastapi dev main.py`，最后 `npm run dev`。每一步都用浏览器或 curl 验一下，别等三个一起跑起来才查错。
+
+
+## 二十四、综合案例：配置、图片上传、后台日志与测试
+
+三个文件的小项目：配置从环境变量读，上传只收图片并按 uuid 重命名，响应返回后用 `BackgroundTasks` 写日志，最后用 pytest 覆盖三种情况。
+
+```
+case06/
+├── config.py
+├── main.py
+└── test_main.py
+```
+
+`config.py`：
+
+```python
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    APP_NAME: str = "文件服务"
+    UPLOAD_DIR: str = "uploads"
+    MAX_UPLOAD_MB: int = 2
+    ALLOWED_EXT: tuple[str, ...] = (".jpg", ".jpeg", ".png", ".gif")
+
+settings = Settings()
+```
+
+`main.py`：
+
+```python
+import logging
+import uuid
+from pathlib import Path
+
+from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
+from fastapi.staticfiles import StaticFiles
+
+from config import settings
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+logger = logging.getLogger("upload")
+
+UPLOAD_DIR = Path(settings.UPLOAD_DIR)
+UPLOAD_DIR.mkdir(exist_ok=True)
+
+app = FastAPI(title=settings.APP_NAME)
+app.mount("/uploads", StaticFiles(directory=settings.UPLOAD_DIR), name="uploads")
+
+def write_log(name: str, size: int) -> None:
+    with (UPLOAD_DIR / "upload.log").open("a", encoding="utf-8") as f:
+        f.write(f"{name}\t{size}\n")
+    logger.info("upload saved: %s size=%d", name, size)
+
+def is_image_head(ext: str, head: bytes) -> bool:
+    if ext in (".jpg", ".jpeg"):
+        return head.startswith(b"\xff\xd8\xff")
+    if ext == ".png":
+        return head.startswith(b"\x89PNG\r\n\x1a\n")
+    if ext == ".gif":
+        return head[:6] in (b"GIF87a", b"GIF89a")
+    return False
+
+@app.post("/upload")
+async def upload(bg: BackgroundTasks, file: UploadFile = File(...)):
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in settings.ALLOWED_EXT:
+        raise HTTPException(status_code=400, detail="只支持 " + ", ".join(settings.ALLOWED_EXT))
+    head = await file.read(12)
+    await file.seek(0)
+    if not is_image_head(ext, head):
+        raise HTTPException(status_code=400, detail="文件内容不是有效图片")
+    name = f"{uuid.uuid4().hex}{ext}"
+    path = UPLOAD_DIR / name
+    size = 0
+    limit = settings.MAX_UPLOAD_MB * 1024 * 1024
+    try:
+        with path.open("wb") as out:
+            while chunk := await file.read(1024 * 1024):
+                size += len(chunk)
+                if size > limit:
+                    raise HTTPException(status_code=413, detail="文件过大")
+                out.write(chunk)
+    except HTTPException:
+        path.unlink(missing_ok=True)
+        raise
+    bg.add_task(write_log, name, size)
+    return {"name": name, "size": size, "url": f"/uploads/{name}"}
+```
+
+`test_main.py`：
+
+```python
+from fastapi.testclient import TestClient
+from main import app
+
+client = TestClient(app)
+PNG_HEAD = b"\x89PNG\r\n\x1a\n"
+
+def test_upload_png():
+    r = client.post("/upload", files={"file": ("a.png", PNG_HEAD + b"0" * 64, "image/png")})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["size"] == 72
+    assert body["url"].startswith("/uploads/")
+
+def test_reject_exe():
+    r = client.post("/upload", files={"file": ("a.exe", b"MZ" + b"0" * 16, "application/octet-stream")})
+    assert r.status_code == 400
+
+def test_reject_fake_png():
+    r = client.post("/upload", files={"file": ("a.png", b"not a png" * 4, "image/png")})
+    assert r.status_code == 400
+```
+
+```bash
+cd case06
+uv pip install "fastapi[standard]" pydantic-settings pytest httpx
+pytest -q
+uvicorn main:app --reload
+```
+
+三个用例分别覆盖正常上传、扩展名不允许、扩展名对但文件头不对。启动后用 `curl -F "file=@test.png" http://127.0.0.1:8000/upload` 传一张真图，返回的 `url` 能直接在浏览器打开，`uploads/upload.log` 里会多一行记录。

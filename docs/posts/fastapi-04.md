@@ -1,247 +1,572 @@
 ---
-title: Pydantic 数据校验与文章管理
+title: 异步数据库与 Alembic 迁移
 date: 2026-12-15
 ---
 
-# Pydantic 数据校验与文章管理
+# 异步数据库与 Alembic 迁移
 
-<div class="post-meta"><span>2026-12-15</span><span>约 9 分钟</span></div>
+<div class="post-meta"><span>2026-12-15</span><span>约 26 分钟</span></div>
 
 欢迎观看火龙果的笔记。
 
-刚开始我没把 422 当回事，觉得是框架在找茬。直到一条 `price: "abc"` 进了数据库、一篇标题为空文章出现在首页，才发现请求体只要没校验，什么脏数据都进得来。
+上一章的 SQLAlchemy 是同步的，放进 async 接口里会把事件循环卡住；表结构靠 create_all 建，改字段它不管。这篇把引擎换成异步的，再用 Alembic 把每次表变更记成文件。
 
-Pydantic 就是 FastAPI 背后做校验的那个库。
+## 一、异步数据库解决什么
 
-## 一、为什么需要数据校验
+同步查库的过程：发 SQL → 线程阻塞等 MySQL → 拿到结果。一个请求卡住，后面排着。
 
-没有校验的接口长这样：
+异步驱动（`aiomysql`、`asyncpg`）把等待也做成协程：发完 SQL 就 `await`，事件循环去处理别的请求，MySQL 返回了再切回来。
 
-```python
-@app.post("/articles")
-def create_article(data: dict):
-    articles.append(data)
-    return data
+前提是整条链路都异步：**异步路由 + 异步 Session + 异步驱动**，中间夹一个同步调用就前功尽弃。
+
+```bash
+uv pip install aiomysql
 ```
 
-客户端传 `{}`、传 `{"title": 123}`、传一万字的标题，都照单全收。校验要做的事有两件：**类型对不对**，**值合不合规**。
+连接串把驱动名换掉：
 
-Pydantic 的写法是声明式的——把规则写在模型字段上：
-
-```python
-from pydantic import BaseModel, Field
-
-class ArticleCreate(BaseModel):
-    title: str = Field(min_length=1, max_length=100)
-    content: str = Field(min_length=1)
-    category: str = Field(default="未分类")
-    views: int = Field(default=0, ge=0)
+```
+mysql+aiomysql://shop:shop123@127.0.0.1:3306/shop?charset=utf8mb4
 ```
 
-字段类型、长度、范围，全在注解里。请求进来先过模型，不合格直接 422，根本走不到函数体。
-
-## 二、常用约束写一遍
-
-`Field` 管数值和字符串的边界：
+## 二、异步的 database.py
 
 ```python
-from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import (
+    AsyncSession, async_sessionmaker, create_async_engine, AsyncEngine
+)
 
-class Demo(BaseModel):
-    name: str = Field(min_length=2, max_length=20, pattern=r"^[\u4e00-\u9fa5A-Za-z]+$")
-    age: int = Field(ge=0, le=150)
-    score: float = Field(default=0, gt=0, le=100)
-    tags: list[str] = Field(default_factory=list, max_length=5)
+DATABASE_URL = "mysql+aiomysql://shop:shop123@127.0.0.1:3306/shop?charset=utf8mb4"
+
+engine: AsyncEngine = create_async_engine(DATABASE_URL, pool_pre_ping=True, echo=False)
+
+AsyncSessionLocal = async_sessionmaker(
+    bind=engine,
+    class_=AsyncSession,
+    expire_on_commit=False,
+    autoflush=False,
+)
 ```
 
-`default_factory=list` 比 `default=[]` 安全，每个实例拿到的是新列表，不会互相串。
+`Base` 和实体类不用动，`DeclarativeBase` 同步异步通用。
 
-**嵌套模型**用来接结构化的数据：
+## 三、实体类和 DTO
+
+库存表就几个字段：
 
 ```python
-class Author(BaseModel):
+class Inventory(Base):
+    __tablename__ = "inventory"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    sku: Mapped[str] = mapped_column(String(50), unique=True, index=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(100), nullable=False)
+    quantity: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), onupdate=func.now()
+    )
+```
+
+注意 `unique=True` 是真的在库里建唯一索引，后面防并发重复插入靠它。
+
+DTO 和实体分开写：
+
+```python
+class InventoryCreate(BaseModel):
+    sku: str = Field(min_length=1, max_length=50)
     name: str
-    email: str
+    quantity: int = Field(default=0, ge=0)
 
-class ArticleIn(BaseModel):
-    title: str
-    author: Author
-    tags: list[str] = []
-```
+class InventoryUpdate(BaseModel):
+    name: str | None = None
+    quantity: int | None = Field(default=None, ge=0)
 
-**自定义校验**用 `field_validator`：
-
-```python
-from pydantic import field_validator
-
-class ArticleIn(BaseModel):
-    title: str
-
-    @field_validator("title")
-    @classmethod
-    def clean_title(cls, v: str) -> str:
-        v = v.strip()
-        if not v:
-            raise ValueError("标题不能为空白")
-        return v
-```
-
-**跨字段校验**用 `model_validator`，比如开始时间不能晚于结束时间：
-
-```python
-from pydantic import model_validator
-
-class Range(BaseModel):
-    start: int
-    end: int
-
-    @model_validator(mode="after")
-    def check(self):
-        if self.start > self.end:
-            raise ValueError("start 不能大于 end")
-        return self
-```
-
-**模型级配置**用 `ConfigDict`，比如去掉字符串首尾空格、禁止多余字段：
-
-```python
-from pydantic import ConfigDict
-
-class ArticleIn(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
-    title: str
-```
-
-`extra="forbid"` 会让客户端多传的字段直接 422。默认是 `ignore`，多传的字段悄悄扔掉，有时候反而是坑。
-
-## 三、文章管理的数据模型
-
-文章比商品多几个字段：作者、分类、内容、浏览量、创建时间。
-
-```python
-# schemas/article.py
-from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field
-
-class ArticleCreate(BaseModel):
-    title: str = Field(min_length=1, max_length=100)
-    content: str = Field(min_length=1)
-    author: str = Field(min_length=1, max_length=20)
-    category: str = "未分类"
-
-class ArticleUpdate(BaseModel):
-    title: str | None = Field(default=None, min_length=1, max_length=100)
-    content: str | None = None
-    category: str | None = None
-```
-
-输出模型多两个服务端字段：
-
-```python
-class ArticleOut(BaseModel):
+class InventoryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-
     id: int
-    title: str
-    content: str
-    author: str
-    category: str
-    views: int = 0
-    created_at: datetime
+    sku: str
+    name: str
+    quantity: int
 ```
 
-`from_attributes=True` 是为后面准备的：现在数据是字典，之后换成 ORM 对象时，这个开关让 Pydantic 直接读对象属性，不用手动转字典。
+实体类是给 SQLAlchemy 的，DTO 是给接口的。别直接把实体类当接口参数，客户端能把 `id`、`updated_at` 一起传进来，后面改表结构也会牵连接口。
 
-## 四、文章的增查改
-
-数据还是放内存：
+## 四、异步依赖注入
 
 ```python
+from database import AsyncSessionLocal
+
+async def get_db():
+    async with AsyncSessionLocal() as db:
+        yield db
+```
+
+这里我一开始在依赖里写了 `async with db.begin():`，想让它自动提交。后来去掉了。原因有两个：
+
+- 读接口也开事务，白白多一次 BEGIN/COMMIT；
+- 异常时自动回滚看起来方便，但业务里一段代码要分几次提交时，被包在外层事务里反而控制不了。
+
+现在的分工是：依赖只管开和关，**事务由路由或者 service 里显式 `await db.commit()`**，出错就 `await db.rollback()`。
+
+## 五、main.py 里建表
+
+异步引擎不能直接 `create_all`，要借 `run_sync`：
+
+```python
+from contextlib import asynccontextmanager
+from database import engine, Base
+import models.inventory  # 确保实体类被导入，Base.metadata 里才有表
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    yield
+    await engine.dispose()
+```
+
+`run_sync` 把一个同步函数放进异步连接里跑，建表本身是 DDL，用不着异步。
+
+## 六、异步新增库存
+
+逻辑：sku 已存在就累加数量，不存在就新建。
+
+```python
+from sqlalchemy import select
+
+@router.post("", response_model=InventoryOut)
+async def add_inventory(data: InventoryCreate, db: AsyncSession = Depends(get_db)):
+    item = await db.scalar(select(Inventory).where(Inventory.sku == data.sku))
+    if item:
+        item.quantity += data.quantity
+    else:
+        item = Inventory(**data.model_dump())
+        db.add(item)
+    await db.commit()
+    await db.refresh(item)
+    return item
+```
+
+异步里所有 DB 调用都多一个 `await`：`await db.scalar`、`await db.commit`、`await db.refresh`。`db.add` 不是 IO，不用 await。
+
+这个「先查再插」有并发问题：两个请求同时查不到同一个 sku，一起去插，第二个会撞唯一索引。要彻底防住，可以捕获 `IntegrityError` 后重试，或者直接用 MySQL 的 `INSERT ... ON DUPLICATE KEY UPDATE`：
+
+```python
+from sqlalchemy.dialects.mysql import insert
+
+stmt = insert(Inventory).values(sku=data.sku, name=data.name, quantity=data.quantity)
+stmt = stmt.on_duplicate_key_update(quantity=Inventory.quantity + stmt.inserted.quantity)
+await db.execute(stmt)
+await db.commit()
+```
+
+## 七、异步分页查询
+
+```python
+@router.get("")
+async def list_inventory(page: int = 1, page_size: int = 10, db: AsyncSession = Depends(get_db)):
+    total = await db.scalar(select(func.count()).select_from(Inventory))
+    result = await db.scalars(
+        select(Inventory).order_by(Inventory.id.desc())
+        .offset((page - 1) * page_size).limit(page_size)
+    )
+    return {
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "items": [InventoryOut.model_validate(x) for x in result.all()],
+    }
+```
+
+`await db.scalars(...)` 返回的是 `ScalarResult`，`.all()` 是普通方法，不用 await。这个细节忘了加 await 会拿到奇怪的东西，或者忘了 `.all()` 直接把 Result 对象丢给序列化器，报错也看不懂。
+
+## 八、按 sku 查、删除、部分更新
+
+**按 sku 查单个：**
+
+```python
+@router.get("/{sku}", response_model=InventoryOut)
+async def get_inventory(sku: str, db: AsyncSession = Depends(get_db)):
+    item = await db.scalar(select(Inventory).where(Inventory.sku == sku))
+    if item is None:
+        raise HTTPException(status_code=404, detail="库存项不存在")
+    return item
+```
+
+**删除：**
+
+```python
+@router.delete("/{sku}", status_code=204)
+async def delete_inventory(sku: str, db: AsyncSession = Depends(get_db)):
+    item = await db.scalar(select(Inventory).where(Inventory.sku == sku))
+    if item is None:
+        raise HTTPException(status_code=404, detail="库存项不存在")
+    await db.delete(item)
+    await db.commit()
+```
+
+**部分更新：**
+
+```python
+@router.patch("/{sku}", response_model=InventoryOut)
+async def update_inventory(sku: str, data: InventoryUpdate, db: AsyncSession = Depends(get_db)):
+    item = await db.scalar(select(Inventory).where(Inventory.sku == sku))
+    if item is None:
+        raise HTTPException(status_code=404, detail="库存项不存在")
+    for k, v in data.model_dump(exclude_unset=True).items():
+        setattr(item, k, v)
+    await db.commit()
+    await db.refresh(item)
+    return item
+```
+
+## 九、库存扣减的并发坑
+
+「查库存 10，卖出一件，改成 9」在并发下会丢更新：两个请求都读到 10，都写 9，实际卖了两件库存却只少一件。两种改法：
+
+```python
+# 原子更新：把加减交给数据库
+stmt = update(Inventory).where(Inventory.sku == sku, Inventory.quantity >= qty).values(
+    quantity=Inventory.quantity - qty
+)
+result = await db.execute(stmt)
+if result.rowcount == 0:
+    raise HTTPException(status_code=400, detail="库存不足")
+```
+
+或者先锁行：
+
+```python
+item = await db.scalar(
+    select(Inventory).where(Inventory.sku == sku).with_for_update()
+)
+```
+
+`with_for_update()` 拼的是 `SELECT ... FOR UPDATE`，事务提交前别人查同一行会等着。并发少的时候原子更新更简单，逻辑复杂、要读多个字段再用行锁。
+
+异步的增删改查跑通之后，表结构变化交给 Alembic。
+
+## 十、装好、初始化
+
+```bash
+uv pip install alembic
+alembic init alembic
+```
+
+生成的东西：
+
+```
+项目根目录/
+├── alembic.ini
+├── alembic/
+│   ├── env.py
+│   ├── script.py.mako
+│   └── versions/
+└── main.py
+```
+
+`alembic.ini` 里有一行 `sqlalchemy.url = driver://user:pass@localhost/dbname`，平时别把真实密码写在这里提交到仓库。在 `env.py` 里从项目配置读进来更稳：
+
+```python
+from database import DATABASE_URL
+config.set_main_option("sqlalchemy.url", DATABASE_URL)
+```
+
+## 十一、把元数据交给 Alembic
+
+`env.py` 里找到 `target_metadata = None`，改成项目的 `Base.metadata`：
+
+```python
+from database import Base
+import models.product  # noqa: F401  导入实体类，表才会注册到 metadata
+import models.inventory  # noqa: F401
+
+target_metadata = Base.metadata
+```
+
+导入实体类这一步容易漏。`Base.metadata` 是空的，Alembic 就以为你没有任何表，生成的迁移文件里 `upgrade()` 空空如也。
+
+项目是异步引擎的话，`alembic init -t async alembic` 会生成异步版 `env.py`，里面用 `async_engine_from_config` 和 `run_sync`，其余步骤一样。
+
+## 十二、生成第一个迁移文件
+
+```bash
+alembic revision --autogenerate -m "init product and inventory"
+```
+
+`versions/` 下多出一个文件，名字是随机 id 加说明，内容大概：
+
+```python
+revision = "a1b2c3d4e5f6"
+down_revision = None
+
+def upgrade() -> None:
+    op.create_table(
+        "product",
+        sa.Column("id", sa.Integer(), autoincrement=True, nullable=False),
+        sa.Column("name", sa.String(length=100), nullable=False),
+        sa.Column("price", sa.Float(), nullable=False),
+        sa.Column("stock", sa.Integer(), nullable=True),
+        sa.Column("created_at", sa.DateTime(), server_default=sa.func.now(), nullable=True),
+        sa.PrimaryKeyConstraint("id"),
+    )
+    op.create_index("ix_product_name", "product", ["name"])
+
+def downgrade() -> None:
+    op.drop_index("ix_product_name", table_name="product")
+    op.drop_table("product")
+```
+
+`upgrade()` 是往前走，`downgrade()` 是往回退，两个都要写，不然以后回滚会卡在「没有 downgrade 实现」。
+
+自动生成的文件一定要打开看一眼。常见漏掉或有问题的：
+
+- 字段重命名会被识别成「删一列 + 加一列」，数据就丢了，要手动改成 `op.alter_column`；
+- `server_default`、注释、检查约束不一定生成；
+- 索引名、外键名在不同数据库上规则不一样。
+
+## 十三、执行升级
+
+```bash
+alembic upgrade head
+```
+
+`head` 是最新版本。执行完库里多了两张表，还多一张 `alembic_version`。看当前版本：
+
+```bash
+alembic current
+```
+
+输出里能看到当前 revision id。
+
+## 十四、改了模型再升一次
+
+给 `Product` 加个 `description` 字段：
+
+```python
+description: Mapped[str | None] = mapped_column(String(500), nullable=True)
+```
+
+再生成一次：
+
+```bash
+alembic revision --autogenerate -m "add product description"
+alembic upgrade head
+```
+
+新文件里的 `down_revision` 指向上一个文件，Alembic 靠这条链把版本串起来。上一条在库里的 `alembic_version` 记着 `a1b2c3d4e5f6`，新的升级只会执行这一条。
+
+## 十五、回退和再升级
+
+```bash
+alembic downgrade -1     # 退回上一版
+alembic history          # 看所有版本
+alembic upgrade head     # 再升回来
+```
+
+`-1` 是相对当前版本退一步，也可以写具体 revision id，或者 `base` 退到空库。
+
+回退这事儿要在开发阶段就试一次。很多人 `downgrade()` 写错了自己不知道，等生产出问题想回滚，一执行就报错。常见错法是加了列但 downgrade 没删，或者删了索引但名字写错。
+
+## 十六、它怎么知道数据库和模型差在哪
+
+`--autogenerate` 背后做的是对比：
+
+1. 用 SQLAlchemy 的反射（reflection）读数据库里真实的表、列、索引；
+2. 拿 `Base.metadata` 里的模型定义；
+3. 两个一对比，生成差异操作。
+
+`alembic_version` 表里只有一行，存当前 revision。每次 `upgrade`，它找出当前版本到目标版本之间的所有迁移文件，按 `down_revision` 串成顺序执行，执行完更新这一行。所以**不要手改已经执行过的迁移文件**，也不要在多个分支上各自生成迁移然后合并，容易出现两个文件指向同一个 `down_revision`。
+
+## 十七、几个真踩过的
+
+**测试库用 SQLite 时 ALTER 不支持。** SQLite 改列要重建表，Alembic 提供 `render_as_batch=True`：
+
+```python
+context.configure(
+    connection=connection,
+    target_metadata=target_metadata,
+    render_as_batch=True,
+)
+```
+
+**加非空列要有默认值。** 表里已有数据时，`add_column(... nullable=False)` 会失败：
+
+```python
+op.add_column("product", sa.Column("status", sa.String(20), nullable=False, server_default="on"))
+```
+
+**数据迁移别硬塞进模型变更。** 比如新增 `full_name` 要把老的 `name` 拷过去，在迁移文件里写 `op.execute("UPDATE ...")`，别在 `env.py` 里做。
+
+**线上别用 `--autogenerate`。** 自动生成是开发时的辅助，线上执行前必须 review 生成的 SQL：`alembic upgrade head --sql` 只打印不执行，先看一眼。
+
+
+## 十八、综合案例：异步库存接口 + Alembic 迁移
+
+单文件异步库存服务，SQLite 驱动用 `aiosqlite`，换 MySQL 只要改连接串。先装依赖：
+
+```bash
+uv pip install "sqlalchemy>=2.0" aiosqlite alembic
+```
+
+`case04_inventory.py`：
+
+```python
+from contextlib import asynccontextmanager
 from datetime import datetime
 
-articles: list[dict] = []
+from fastapi import Depends, FastAPI, HTTPException, Query
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import DateTime, Integer, String, func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+DATABASE_URL = "sqlite+aiosqlite:///case04.db"   # MySQL 换成 mysql+aiomysql://user:pass@host/db
+
+engine = create_async_engine(DATABASE_URL)
+SessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+
+class Base(DeclarativeBase):
+    pass
+
+class Inventory(Base):
+    __tablename__ = "inventory"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    sku: Mapped[str] = mapped_column(String(50), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(100))
+    quantity: Mapped[int] = mapped_column(Integer, default=0)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, onupdate=datetime.now)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    yield
+    await engine.dispose()
+
+app = FastAPI(title="异步库存管理（综合案例）", lifespan=lifespan)
+
+async def get_db():
+    async with SessionLocal() as db:
+        yield db
 ```
 
-**根据编号查询：**
+DTO：
 
 ```python
-@router.get("/{article_id}", response_model=ArticleOut)
-def get_article(article_id: int):
-    for a in articles:
-        if a["id"] == article_id:
-            return a
-    raise HTTPException(status_code=404, detail="文章不存在")
+class InventoryCreate(BaseModel):
+    sku: str = Field(min_length=1, max_length=50)
+    name: str = Field(min_length=1, max_length=100)
+    quantity: int = Field(default=0, ge=0)
+
+class InventoryUpdate(BaseModel):
+    name: str | None = None
+    quantity: int | None = Field(default=None, ge=0)
+
+class InventoryOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    sku: str
+    name: str
+    quantity: int
 ```
 
-**新增文章：** 服务端补上 `id`、`views`、`created_at`：
+入库、列表、按 sku 查询：
 
 ```python
-@router.post("", response_model=ArticleOut)
-def create_article(data: ArticleCreate):
-    article = {
-        "id": max((a["id"] for a in articles), default=0) + 1,
-        **data.model_dump(),
-        "views": 0,
-        "created_at": datetime.now(),
-    }
-    articles.append(article)
-    return article
+@app.post("/inventory", response_model=InventoryOut)
+async def add_inventory(data: InventoryCreate, db: AsyncSession = Depends(get_db)):
+    item = await db.scalar(select(Inventory).where(Inventory.sku == data.sku))
+    if item:
+        item.quantity += data.quantity
+    else:
+        item = Inventory(**data.model_dump())
+        db.add(item)
+    await db.commit()
+    await db.refresh(item)
+    return item
+
+@app.get("/inventory")
+async def list_inventory(page: int = 1, page_size: int = 10, db: AsyncSession = Depends(get_db)):
+    total = await db.scalar(select(func.count()).select_from(Inventory))
+    result = await db.scalars(
+        select(Inventory).order_by(Inventory.id.desc()).offset((page - 1) * page_size).limit(page_size)
+    )
+    return {"total": total, "items": [InventoryOut.model_validate(x) for x in result.all()]}
+
+@app.get("/inventory/{sku}", response_model=InventoryOut)
+async def get_inventory(sku: str, db: AsyncSession = Depends(get_db)):
+    item = await db.scalar(select(Inventory).where(Inventory.sku == sku))
+    if item is None:
+        raise HTTPException(status_code=404, detail="库存项不存在")
+    return item
 ```
 
-`created_at` 是 `datetime` 对象，`response_model=ArticleOut` 会把它序列化成 ISO 格式的字符串（`2026-12-15T10:30:00`）。
-
-**查询所有文章：** 顺手支持按分类筛选：
+部分更新、原子扣减、删除：
 
 ```python
-@router.get("", response_model=list[ArticleOut])
-def list_articles(category: str | None = None):
-    if category:
-        return [a for a in articles if a["category"] == category]
-    return articles
+@app.patch("/inventory/{sku}", response_model=InventoryOut)
+async def update_inventory(sku: str, data: InventoryUpdate, db: AsyncSession = Depends(get_db)):
+    item = await db.scalar(select(Inventory).where(Inventory.sku == sku))
+    if item is None:
+        raise HTTPException(status_code=404, detail="库存项不存在")
+    for k, v in data.model_dump(exclude_unset=True).items():
+        setattr(item, k, v)
+    await db.commit()
+    await db.refresh(item)
+    return item
+
+@app.post("/inventory/{sku}/deduct", response_model=InventoryOut)
+async def deduct_inventory(sku: str, qty: int = Query(gt=0), db: AsyncSession = Depends(get_db)):
+    stmt = (
+        update(Inventory)
+        .where(Inventory.sku == sku, Inventory.quantity >= qty)
+        .values(quantity=Inventory.quantity - qty)
+    )
+    result = await db.execute(stmt)
+    await db.commit()
+    if result.rowcount == 0:
+        raise HTTPException(status_code=400, detail="库存不足或商品不存在")
+    item = await db.scalar(select(Inventory).where(Inventory.sku == sku))
+    return item
+
+@app.delete("/inventory/{sku}", status_code=204)
+async def delete_inventory(sku: str, db: AsyncSession = Depends(get_db)):
+    item = await db.scalar(select(Inventory).where(Inventory.sku == sku))
+    if item is None:
+        raise HTTPException(status_code=404, detail="库存项不存在")
+    await db.delete(item)
+    await db.commit()
 ```
 
-**部分修改：** 用 PATCH，`exclude_unset` 只取客户端改了的字段：
+Alembic 接上同一个项目：
+
+```bash
+alembic init -t async alembic
+```
+
+改 `alembic/env.py`：从 `case04_inventory` 导入 `Base` 和 `DATABASE_URL`，把 `target_metadata` 指向 `Base.metadata`，再用 `config.set_main_option("sqlalchemy.url", DATABASE_URL)` 覆盖 `alembic.ini` 里的连接串。
 
 ```python
-@router.patch("/{article_id}", response_model=ArticleOut)
-def patch_article(article_id: int, data: ArticleUpdate):
-    for a in articles:
-        if a["id"] == article_id:
-            a.update(data.model_dump(exclude_unset=True))
-            return a
-    raise HTTPException(status_code=404, detail="文章不存在")
+from case04_inventory import Base, DATABASE_URL
+
+config.set_main_option("sqlalchemy.url", DATABASE_URL)
+target_metadata = Base.metadata
 ```
 
-这种写法只支持顶层字段。真项目里嵌套结构要递归合并，一般交给 ORM 或者自己写个工具函数，别在路由里写一堆 `if`。
+生成并执行迁移，以后改字段重复这两步：
 
-## 五、前端对接时遇到的 JSON 问题
-
-前端 `fetch` 拿到文章列表，最常出的三个问题：
-
-**时间格式。** Pydantic 输出的是 ISO 字符串，带时区就是 `2026-12-15T10:30:00+08:00`，前端要自己格式化：
-
-```javascript
-new Date(item.created_at).toLocaleString("zh-CN")
+```bash
+alembic revision --autogenerate -m "init inventory"
+alembic upgrade head
+alembic current
+alembic downgrade -1
 ```
 
-不加时区的 `datetime.now()` 在服务器和用户时区不同的时候会差几个小时，存库最好统一用 UTC，展示时再转。
+启动服务，验一遍：
 
-**中文被转义。** 自己用 `json.dumps` 拼响应的时候，中文会变成 `\uXXXX`，加 `ensure_ascii=False`。FastAPI 的 `JSONResponse` 默认不转义，一般不用管。
-
-**`NaN` 不是合法 JSON。** 如果算出来的价格是 `float("nan")`，`JSONResponse` 会直接抛错，因为标准 JSON 里没有 `NaN`。要么在入库前拦住，要么在响应模型里限制成有限数。
-
-```python
-import math
-from pydantic import field_validator
-
-@field_validator("price")
-@classmethod
-def check_finite(cls, v: float) -> float:
-    if not math.isfinite(v):
-        raise ValueError("价格必须是有限数字")
-    return v
+```bash
+uvicorn case04_inventory:app --reload
 ```
 
-前端页面也简单：列表用表格展示，新增用表单 POST JSON，编辑弹窗 PATCH，分类用下拉框筛。AI 生成一版再用真接口调，两三个小时能上手的。
-
-校验写完，参数这一块基本齐了。下一篇是依赖注入，把重复的分页参数和登录校验从每个接口里抽出去。
+先 `POST /inventory` 加两条，`GET /inventory` 看分页；再用 `POST /inventory/A001/deduct?qty=5` 扣库存，数量不够时会返回 400。

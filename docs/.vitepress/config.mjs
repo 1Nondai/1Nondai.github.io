@@ -86,24 +86,13 @@ export default defineConfig({
         text: 'Python 全栈',
         collapsed: true,
         items: [
-          { text: '一：FastAPI 入门与请求参数', link: '/posts/fastapi-01' },
-          { text: '二：商品管理：内存 CRUD 与分页', link: '/posts/fastapi-02' },
-          { text: '三：路由拆分、Schema 与用户管理', link: '/posts/fastapi-03' },
-          { text: '四：Pydantic 校验与文章管理', link: '/posts/fastapi-04' },
-          { text: '五：依赖注入、通用分页与任务模型', link: '/posts/fastapi-05' },
-          { text: '六：Token 登录与任务管理', link: '/posts/fastapi-06' },
-          { text: '七：异步 IO 与订单批量处理', link: '/posts/fastapi-07' },
-          { text: '八：SQLAlchemy 入门与商品 CRUD', link: '/posts/fastapi-08' },
-          { text: '九：高级查询：多条件分页、聚合与关联', link: '/posts/fastapi-09' },
-          { text: '十：异步数据库与库存模块', link: '/posts/fastapi-10' },
-          { text: '十一：Alembic 数据库迁移', link: '/posts/fastapi-11' },
-          { text: '十二：JWT 认证：注册、登录与当前用户', link: '/posts/fastapi-12' },
-          { text: '十三：统一异常处理、CORS 与日志中间件', link: '/posts/fastapi-13' },
-          { text: '十四：配置管理、项目拆分与协作', link: '/posts/fastapi-14' },
-          { text: '十五：文件上传、静态资源与后台任务', link: '/posts/fastapi-15' },
-          { text: '十六：单元测试与前后端联调', link: '/posts/fastapi-16' },
-          { text: '十七：仓库管理系统：从需求到完整 CRUD', link: '/posts/fastapi-17' },
-          { text: '十八：投票系统：错误码、通用响应与投票事务', link: '/posts/fastapi-18' }
+          { text: '一：FastAPI 基础与商品管理', link: '/posts/fastapi-01' },
+          { text: '二：数据校验、依赖注入与 Token 登录', link: '/posts/fastapi-02' },
+          { text: '三：异步 IO 与 SQLAlchemy ORM', link: '/posts/fastapi-03' },
+          { text: '四：异步数据库与 Alembic 迁移', link: '/posts/fastapi-04' },
+          { text: '五：JWT 认证与统一异常处理', link: '/posts/fastapi-05' },
+          { text: '六：配置、文件上传与单元测试', link: '/posts/fastapi-06' },
+          { text: '七：项目实战：仓库管理与投票系统', link: '/posts/fastapi-07' }
         ]
       },
       {
