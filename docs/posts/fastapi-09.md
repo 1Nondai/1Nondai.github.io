@@ -108,7 +108,18 @@ rows = db.execute(
 
 `where(*conditions)` 里空列表也没问题，它会自动忽略。总数用子查询包一层，条件跟列表完全一致，不会出现「总数 100 条，列表只有 3 条」这种对不上的情况。
 
-## 四、精确查询和模糊查询
+## 四、用 Postman 把接口过一遍
+
+写查询的时候我习惯用 Postman 先试，比反复改前端快：
+
+- 方法选 `GET`，URL 写 `http://127.0.0.1:8000/orders?status=paid&min_amount=50&page=1&page_size=10`；
+- 查询参数填在 **Params** 标签里，Postman 会自己拼到 URL 上，不用手写 `?` 和 `&`；
+- 新增、修改用 `POST` / `PUT`，**Body** 选 `raw` + `JSON`，请求头会自动带 `Content-Type: application/json`；
+- 要登录的接口在 **Authorization** 标签选 Bearer Token，运行前先去 `/auth/token` 拿一个填进去。
+
+试的时候把 `page_size` 调成 1、`status` 换成不存在的值、`min_amount` 传负数，看返回是不是符合预期。这些边界比正常路径更容易暴露条件写错。
+
+## 五、精确查询和模糊查询
 
 - 精确：`Order.status == "paid"`，拼出来是 `status = 'paid'`；
 - 模糊：`User.username.like("%tom%")`，拼出来是 `username LIKE '%tom%'`；
@@ -124,7 +135,7 @@ db.execute(text(f"select * from orders where status = '{status}'"))
 
 用户传 `' or 1=1 --` 就能拖库。ORM 的 `==`、`like`、`in_` 走的是参数化查询，值不会进 SQL 语法。
 
-## 五、func.count 和 func.sum
+## 六、func.count 和 func.sum
 
 `func` 是 SQLAlchemy 的函数入口，`func.count()`、`func.sum()` 会翻译成 SQL 的 `COUNT()`、`SUM()`。
 
@@ -166,7 +177,7 @@ return {
 }
 ```
 
-## 六、连表查询
+## 七、连表查询
 
 **手写 join，拿指定列：**
 
@@ -207,7 +218,7 @@ rows = db.execute(
 ).all()
 ```
 
-## 七、关联关系与 N+1
+## 八、关联关系与 N+1
 
 在模型上加 `relationship` 之后，查用户的订单不用手写 join：
 
@@ -241,7 +252,7 @@ user = db.scalar(select(User).options(joinedload(User.orders)).where(User.id == 
 
 列表用 `selectinload`（发一条 `IN` 查询），单个对象用 `joinedload`（JOIN 一次拿回）。别默认就 `joinedload` 所有关系，集合一多结果会膨胀。
 
-## 八、model_config 和返回类型
+## 九、model_config 和返回类型
 
 `ConfigDict(from_attributes=True)` 打开后，`model_validate` 可以从 ORM 对象取值：
 
