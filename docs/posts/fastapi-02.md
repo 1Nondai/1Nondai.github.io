@@ -159,14 +159,14 @@ SELECT * FROM goods WHERE id IN (1, 2, 3);
 在接口里对应两种传参：
 
 ```python
-# 单个 id
-@app.get("/goods/{goods_id}")
-def get_goods(goods_id: int): ...
-
 # 多个 id，查询参数可以重复传：?ids=1&ids=2
 @app.get("/goods/batch")
 def get_goods_batch(ids: list[int]):
     return [g for g in goods if g["id"] in ids]
+
+# 单个 id
+@app.get("/goods/{goods_id}")
+def get_goods(goods_id: int): ...
 ```
 
 注意路由顺序：`/goods/batch` 要写在 `/goods/{goods_id}` 前面，不然 `batch` 会被当成 id。等号只匹配一个值，`in` 匹配一组，别把整个列表塞给等号去比。

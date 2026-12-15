@@ -186,7 +186,7 @@ async def log_requests(request: Request, call_next):
 
 - **中间件里不要读 `request.body()` 又不管**：请求体是流，读一次就没了，路由再读会卡住。真要看 body 得读出来再往 `request._body` 塞回去，或者改用 ASGI 中间件。
 - **异常处理器的位置**：业务异常和校验异常在用户中间件的内层被处理成响应，所以 `call_next` 拿到的是 4xx 响应，不会抛异常；但没被任何处理器接住的 500，会被更外层的 `ServerErrorMiddleware` 处理，日志中间件里直接 `await call_next(request)` 会看到异常，要用 `try/except` 兜一下再抛。
-- **注册顺序**：后加中间件先执行。CORS 建议最后加，保证它在最外层，连错误响应也带上跨域头。
+- **注册顺序**：后加中间件先执行。想让 CORS 在最外层、连错误响应也带上跨域头，就把 `add_middleware(CORSMiddleware, ...)` 挪到所有中间件注册的最后面。
 
 日志配置放在 `main.py` 开头：
 
