@@ -4,7 +4,7 @@ title: 全部文章
 
 欢迎观看火龙果的笔记。
 
-一共 55 篇，按系列排。
+一共 57 篇，按系列排。
 
 ## 项目复盘
 
@@ -20,7 +20,7 @@ title: 全部文章
 
 ## Python 全栈
 
-<div class="post-list"><a href="/posts/fastapi-01"><span class="pl-title">FastAPI 框架入门</span></a><a href="/posts/fastapi-02"><span class="pl-title">FastAPI 的路由和请求参数</span></a><a href="/posts/sqlalchemy-03"><span class="pl-title">SQLAlchemy 2.0 中模型定义</span></a><a href="/posts/sqlalchemy-04"><span class="pl-title">Session 的相关操作</span></a><a href="/posts/sqlalchemy-05"><span class="pl-title">模型类之间的关联关系</span></a><a href="/posts/fastapi-06"><span class="pl-title">FastAPI 和 SQLAlchemy 的整合</span></a><a href="/posts/fastapi-07"><span class="pl-title">依赖注入与中间件</span></a><a href="/posts/fastapi-08"><span class="pl-title">用户认证与权限控制</span></a><a href="/posts/fastapi-09"><span class="pl-title">项目分层与代码结构</span></a><a href="/posts/fastapi-10"><span class="pl-title">配置管理与多环境</span></a><a href="/posts/fastapi-11"><span class="pl-title">Redis 缓存与限流</span></a><a href="/posts/fastapi-12"><span class="pl-title">后台任务与定时任务</span></a><a href="/posts/fastapi-13"><span class="pl-title">SSE 与 WebSocket：把结果推给前端</span></a><a href="/posts/fastapi-14"><span class="pl-title">测试进阶：让测试真的跑得下去</span></a><a href="/posts/fastapi-15"><span class="pl-title">部署：让它在别人机器上也能跑</span></a><a href="/posts/fastapi-16"><span class="pl-title">安全与性能：上线前的两关</span></a></div>
+<div class="post-list"><a href="/posts/fastapi-01"><span class="pl-title">FastAPI 入门与请求参数</span></a><a href="/posts/fastapi-02"><span class="pl-title">商品管理：内存 CRUD 与分页</span></a><a href="/posts/fastapi-03"><span class="pl-title">路由拆分、Schema 与用户管理</span></a><a href="/posts/fastapi-04"><span class="pl-title">Pydantic 校验与文章管理</span></a><a href="/posts/fastapi-05"><span class="pl-title">依赖注入、通用分页与任务模型</span></a><a href="/posts/fastapi-06"><span class="pl-title">Token 登录与任务管理</span></a><a href="/posts/fastapi-07"><span class="pl-title">异步 IO 与订单批量处理</span></a><a href="/posts/fastapi-08"><span class="pl-title">SQLAlchemy 入门与商品 CRUD</span></a><a href="/posts/fastapi-09"><span class="pl-title">高级查询：多条件分页、聚合与关联</span></a><a href="/posts/fastapi-10"><span class="pl-title">异步数据库与库存模块</span></a><a href="/posts/fastapi-11"><span class="pl-title">Alembic 数据库迁移</span></a><a href="/posts/fastapi-12"><span class="pl-title">JWT 认证：注册、登录与当前用户</span></a><a href="/posts/fastapi-13"><span class="pl-title">统一异常处理、CORS 与日志中间件</span></a><a href="/posts/fastapi-14"><span class="pl-title">配置管理、项目拆分与协作</span></a><a href="/posts/fastapi-15"><span class="pl-title">文件上传、静态资源与后台任务</span></a><a href="/posts/fastapi-16"><span class="pl-title">单元测试与前后端联调</span></a><a href="/posts/fastapi-17"><span class="pl-title">仓库管理系统：从需求到完整 CRUD</span></a><a href="/posts/fastapi-18"><span class="pl-title">投票系统：错误码、通用响应与投票事务</span></a></div>
 
 ## Learn-langgraph
 

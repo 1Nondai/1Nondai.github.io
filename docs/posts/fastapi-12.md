@@ -1,156 +1,230 @@
 ---
-title: 后台任务与定时任务
-date: 2026-12-02
+title: JWT 认证：注册、登录与当前用户
+date: 2026-12-15
 ---
 
-# 后台任务与定时任务
+# JWT 认证：注册、登录与当前用户
 
-<div class="post-meta"><span>2026-12-02</span><span>约 6 分钟</span></div>
+<div class="post-meta"><span>2026-12-15</span><span>约 11 分钟</span></div>
 
 欢迎观看火龙果的笔记。
 
-发一封邮件两秒，生成一份 PDF 三十秒。用户不该等。请求两百毫秒内返回，剩下的丢到后面去做。
+内存 token 有两个硬伤：服务重启全掉线，多 worker 之间互相不认识。JWT 把用户信息「签个名」交给客户端自己带着，服务端不用存。
 
-## 一、最轻的那种：BackgroundTasks
+这篇把用户表、密码哈希、JWT 签发和校验串起来，最后写出「获取当前用户」的依赖。
 
-```python
-from fastapi import BackgroundTasks
+## 一、JWT 长什么样
 
-def send_mail(to: str, subject: str):
-    ...   # 慢操作
+一个 JWT 是三段用点连起来的字符串：
 
-@app.post("/register")
-def register(payload: UserIn, bg: BackgroundTasks, db: DbSession):
-    user = create_user(db, payload)
-    bg.add_task(send_mail, user.email, "欢迎")
-    return {"id": user.id}
+```
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNzY1ODQwMDAwfQ.4pcPyMD09olPSyXnrXCjTwXyr4BsezdI1AVTmud2fU4
 ```
 
-响应先回去，`send_mail` 之后才跑。
+- **Header**：`{"alg":"HS256","typ":"JWT"}`，base64url 编码
+- **Payload**：`{"sub":"1","exp":1765840000}`，base64url 编码
+- **Signature**：用密钥对「header.payload」做 HMAC-SHA256，再 base64url
 
-三个事实得知道。它跑在同一个进程里，进程重启任务就没了。同步函数会被丢到线程池，异步函数在当前事件循环里跑——所以别在里面做 CPU 密集运算。还有一个最容易翻车的：**拿不到请求级的数据库 Session**，视图函数一结束就关了，任务里得自己开一个。
+前两段只是编码，**谁都能解出来看**，别往 payload 里塞密码。第三段靠密钥保证改不了，客户端改了 payload，服务端验签就过不去。
 
-```python
-def send_mail_task(user_id: int):
-    db = SessionLocal()
-    try:
-        ...
-    finally:
-        db.close()
-```
+常用的字段：`sub`（用户标识）、`exp`（过期时间戳）、`iat`（签发时间）。校验时服务端只做一件事：拿出前两段，用同一个密钥重新算签名，对得上且没过期就放行。
 
-它适合几十毫秒到几秒、丢了也能接受的事：发通知、写日志、清临时文件。扣款、发券这种必须成功的，别用它。
-
-## 二、进程内定时：APScheduler
+## 二、装包，写实体类和 DTO
 
 ```bash
-uv pip install apscheduler
+uv pip install pyjwt "pwdlib[argon2]"
 ```
 
+`pyjwt` 负责签名验签，`pwdlib` 负责密码哈希。以前教程里常见 `passlib` 和 `python-jose`，前者维护慢，后者历史上有过 CVE，新项目用上面这两个就行。
+
+用户表：
+
 ```python
-from apscheduler.schedulers.asyncio import AsyncIOScheduler
+class User(Base):
+    __tablename__ = "users"
 
-scheduler = AsyncIOScheduler(timezone="Asia/Shanghai")
-
-@scheduler.scheduled_job("cron", hour=2, minute=0)
-async def daily_report():
-    ...
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    username: Mapped[str] = mapped_column(String(50), unique=True, index=True)
+    hashed_password: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(String(20), default="user")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 ```
 
-挂在生命周期里：
+DTO：
 
 ```python
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    scheduler.start()
-    yield
-    scheduler.shutdown()
+class UserRegister(BaseModel):
+    username: str = Field(min_length=3, max_length=50)
+    password: str = Field(min_length=6, max_length=64)
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    username: str
+    role: str
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
 ```
 
-多副本部署时这里会出事：每个副本都跑一遍，报表生成三份，邮件发三次。第一次遇到时我盯着邮箱看了半天。
-
-两条出路——只用主副本跑（环境变量标一下），或者用 Redis 抢锁：
+## 三、security.py：哈希和 token
 
 ```python
-@scheduler.scheduled_job("cron", hour=2)
-async def daily_report():
-    if not await redis.set("lock:daily_report", "1", nx=True, ex=3600):
-        return
+from datetime import datetime, timedelta, timezone
+import jwt
+from pwdlib import PasswordHash
+
+SECRET_KEY = "change-me-in-env"
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60
+
+password_hash = PasswordHash.recommended()
+
+def hash_password(password: str) -> str:
+    return password_hash.hash(password)
+
+def verify_password(plain: str, hashed: str) -> bool:
+    return password_hash.verify(plain, hashed)
+```
+
+`PasswordHash.recommended()` 默认用 Argon2，每次哈希带随机盐，同一个密码两次结果不一样，所以只能 `verify`，不能把两次哈希拿来比较。
+
+token 的签发和解析：
+
+```python
+def create_access_token(user_id: int) -> str:
+    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    payload = {"sub": str(user_id), "exp": expire}
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+
+def decode_access_token(token: str) -> dict | None:
     try:
-        ...
-    finally:
-        await redis.delete("lock:daily_report")
+        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+    except jwt.PyJWTError:
+        return None
 ```
 
-## 三、真要可靠，就得 Celery
+`sub` 用字符串，PyJWT 对 `sub` 类型有校验，写 int 可能报 `InvalidSubject`。`jwt.decode` 会自动检查 `exp`，过期会抛 `ExpiredSignatureError`，它是 `PyJWTError` 的子类，一起捕获返回 `None` 就行。
 
-三个要求一出现，就别硬撑了：必须成功（失败能重试）、不能被重启打断、要能看到排队/执行/失败的状态。
+`SECRET_KEY` 别写死在代码里，用 `secrets.token_urlsafe(32)` 生成一个放进环境变量，后面配置那一章会收进 `.env`。
 
-```bash
-uv pip install celery[redis]
-```
+## 四、注册和登录
+
+**注册：**
 
 ```python
-from celery import Celery
-
-app = Celery("tasks", broker="redis://localhost:6379/1", backend="redis://localhost:6379/2")
-
-@app.task(bind=True, max_retries=3, default_retry_delay=60)
-def send_bill(self, order_id: int):
-    try:
-        ...
-    except ConnectionError as e:
-        raise self.retry(exc=e)
+@router.post("/register", response_model=UserOut)
+def register(data: UserRegister, db: Session = Depends(get_db)):
+    exists = db.scalar(select(User).where(User.username == data.username))
+    if exists:
+        raise HTTPException(status_code=400, detail="用户名已存在")
+    user = User(username=data.username, hashed_password=hash_password(data.password))
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user
 ```
 
-worker 是单独起的进程：
-
-```bash
-celery -A tasks worker -l info -c 4
-```
-
-`-c 4` 是并发数，默认 prefork 多进程，跟 asyncio 不冲突。
-
-## 四、四者怎么选
-
-| | 丢了会怎样 | 能重试 | 适合 |
-| --- | --- | --- | --- |
-| BackgroundTasks | 任务消失 | 不能 | 通知、日志 |
-| APScheduler | 这个点不跑 | 自己写 | 定时同步、报表 |
-| Celery | 消息还在队列 | 内置 | 扣款、发券、长任务 |
-| 消息队列 | 持久化 | 自己实现 | 跨系统解耦 |
-
-## 五、任务状态怎么给前端
-
-用户点了「导出」，不能只让他转圈。给个任务 id：
+**登录换 token。** 用 OAuth2 的表单格式，字段名固定是 `username` 和 `password`：
 
 ```python
-@app.post("/export")
-def export(bg: BackgroundTasks):
-    task_id = uuid.uuid4().hex
-    redis.set(f"task:{task_id}", "pending", ex=3600)
-    bg.add_task(run_export, task_id)
-    return {"task_id": task_id}
+from fastapi.security import OAuth2PasswordRequestForm
 
-@app.get("/export/{task_id}")
-def export_status(task_id: str):
-    return {"status": redis.get(f"task:{task_id}") or "unknown"}
+@router.post("/token", response_model=TokenOut)
+def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    user = db.scalar(select(User).where(User.username == form.username))
+    if user is None or not verify_password(form.password, user.hashed_password):
+        raise HTTPException(status_code=401, detail="用户名或密码错误")
+    return TokenOut(access_token=create_access_token(user.id))
 ```
 
-`run_export` 里在关键节点改状态：`pending → running → done / failed`，结果文件路径也写进去。前端轮询这个接口就行。
+`OAuth2PasswordRequestForm` 从 `application/x-www-form-urlencoded` 里读，不是 JSON。前端如果用 JSON 提交，就得自己写一个 `LoginIn` 模型接。两种都行，但 `tokenUrl` 对应的那个接口必须用表单，Swagger 的 Authorize 按钮才能工作。
 
-想更实时一点用 SSE 推，那是下一篇的事。
+## 五、OAuth2 是什么
 
-## 六、踩过的
+OAuth2 是一套授权框架，管的是「第三方应用怎么在用户同意下拿到访问权限」。它有四种流程，我们用到的叫**密码模式**（password grant）：应用拿用户名密码去换 token。
 
-在 `BackgroundTasks` 里用请求的 `db`，第一个查询就报 Session 已关闭。
+FastAPI 把它包装成了 `OAuth2PasswordBearer`，只要告诉它去哪个地址换 token：
 
-同步函数里干了 CPU 密集的活，所有请求一起卡住——因为线程池被占满了。
+```python
+from fastapi.security import OAuth2PasswordBearer
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
+```
 
-定时任务没做幂等，重试一次就重复发券。
+它干的事：从 `Authorization: Bearer xxx` 请求头里取出 token，取不到就回 401。文档页右上角会出现锁形按钮，点开输账号密码，Swagger 先去 `/auth/token` 换 token，后面的请求自动带上。
 
-Celery 把大对象直接塞进 `result`，Redis 内存被吃光。只存 id 和状态。
+## 六、获取当前用户
 
-忘了设 `task_acks_late`，worker 被杀时任务直接丢了。要「执行完再 ack」就加上，再配 `task_reject_on_worker_lost=True`。
+依赖链：`oauth2_scheme` 拿到 token 字符串 → 解出 `user_id` → 查库 → 返回 `User` 对象。
 
-就这样。
+```python
+def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> User:
+    payload = decode_access_token(token)
+    if payload is None:
+        raise HTTPException(status_code=401, detail="token 无效或已过期")
+    user = db.get(User, int(payload["sub"]))
+    if user is None:
+        raise HTTPException(status_code=401, detail="用户不存在")
+    return user
+```
+
+用的时候：
+
+```python
+@router.get("/me", response_model=UserOut)
+def read_me(user: User = Depends(get_current_user)):
+    return user
+```
+
+`get_current_user` 自己又依赖 `oauth2_scheme` 和 `get_db`，这就是**传递依赖**：路由依赖 `get_current_user`，`get_current_user` 依赖它的依赖，FastAPI 一层层解析。同一次请求里 `get_db` 只会执行一次，依赖结果默认按请求缓存。
+
+嫌每个函数写一长串，可以起别名：
+
+```python
+from typing import Annotated
+
+CurrentUser = Annotated[User, Depends(get_current_user)]
+AdminUser = Annotated[User, Depends(get_current_admin)]
+
+@router.get("/me", response_model=UserOut)
+def read_me(user: CurrentUser):
+    return user
+```
+
+管理员依赖就是在当前用户外面再包一层：
+
+```python
+def get_current_admin(user: User = Depends(get_current_user)) -> User:
+    if user.role != "admin":
+        raise HTTPException(status_code=403, detail="需要管理员权限")
+    return user
+```
+
+## 七、filter 和 filter_by 的区别
+
+用户查重那行，我写过两种：
+
+```python
+# 2.0 的写法
+db.scalar(select(User).where(User.username == data.username))
+
+# 1.x 的 Query 写法
+db.query(User).filter(User.username == data.username)
+db.query(User).filter_by(username=data.username)
+```
+
+区别：
+
+- `filter()` 接收的是**条件表达式**，`User.username == "tom"`，能写 `or_`、`and_`、`>=`、`like` 任意条件；
+- `filter_by()` 接收**关键字参数**，只能等号，不能写比较，也不能写 `or_`；
+- `filter_by()` 作用于「当前的主实体」，多表 join 之后写 `filter_by(username=...)` 可能把条件加到最后 join 的表上，报错或者查错都不奇怪。
+
+SQLAlchemy 2.0 里推荐直接用 `select().where()`，`filter_by` 只在老代码里见到。看到 `db.query` 也别慌，那是 1.x 风格，能跑，但新写的代码统一用 `select`。
+
+## 八、还差什么
+
+现在 token 里的 `sub` 是用户 id，能防篡改、会过期，但还有两件事没做：token 过期后怎么刷新（refresh token），以及接口返回的错误格式怎么统一。下一篇先处理异常：业务异常、422 校验错误，全收成一个格式。

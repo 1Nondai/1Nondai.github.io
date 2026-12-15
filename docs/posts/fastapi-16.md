@@ -1,176 +1,209 @@
 ---
-title: 安全与性能：上线前的两关
-date: 2026-12-02
+title: 单元测试与前后端联调
+date: 2026-12-15
 ---
 
-# 安全与性能：上线前的两关
+# 单元测试与前后端联调
 
-<div class="post-meta"><span>2026-12-02</span><span>约 7 分钟</span></div>
+<div class="post-meta"><span>2026-12-15</span><span>约 9 分钟</span></div>
 
 欢迎观看火龙果的笔记。
 
-功能写完只算「能跑」。能不能给人用，看另外两件事：会不会被打，会不会被压垮。
+改一个字段、修一个路由，嘴上说「没问题」，手一点页面又 500。测试不是写给领导看的，是让自己改完之后敢点提交。
 
-这一篇都是能自己动手测的东西。
+这篇从第一个测试写起，最后让 Vue 前端真的连上后端。
 
-## 一、注入：ORM 也不保险
-
-用 ORM 写查询是安全的，一拼字符串就露。
-
-```python
-# 危险
-sql = f"select * from t_emp where name = '{name}'"
-session.execute(text(sql))
-
-# 安全
-session.execute(text("select * from t_emp where name = :name"), {"name": name})
-```
-
-`:name` 是绑定参数，走驱动的参数化查询。
-
-更隐蔽的地方是排序字段——`order_by` 绑不了参数：
-
-```python
-# 危险：字段名直接拼进 SQL
-session.execute(text(f"select * from t_emp order by {sort}"))
-
-# 安全：白名单
-ALLOWED = {"name", "sal", "entry_date"}
-if sort not in ALLOWED:
-    raise HTTPException(400, "不支持的排序字段")
-```
-
-只要代码里见过一处 f-string 拼 SQL，就把整份翻一遍。
-
-## 二、Pydantic 只挡第一层
-
-```python
-class EmpIn(BaseModel):
-    name: str = Field(min_length=1, max_length=20)
-    sal: Decimal = Field(ge=0, le=Decimal("1000000"))
-```
-
-它校验类型和格式，不校验业务语义。三层都得有：类型格式、业务规则（余额够不够、状态允不允许）、数据库约束（唯一索引、外键、CHECK）。
-
-少一层都能被绕过去。比如 `sal=-1` 有 `ge=0` 挡着，但「离职员工不能调薪」只有业务层知道。
-
-## 三、越权：改个数字就能看别人的单
-
-```python
-# 危险：只按 id 查
-@app.get("/orders/{oid}")
-def get_order(oid: int, db: DbSession):
-    return db.get(Order, oid)
-```
-
-把 id 改成 2 就是别人的订单。归属必须写进查询条件：
-
-```python
-@app.get("/orders/{oid}")
-def get_order(oid: int, user: CurrentUser, db: DbSession):
-    order = db.scalar(select(Order).where(Order.id == oid, Order.user_id == user.id))
-    if order is None:
-        raise HTTPException(404, "订单不存在")
-    return order
-```
-
-返回 404 而不是 403。403 等于告诉对方「这单存在，只是不是你的」——那是个探测接口。
-
-## 四、限流
-
-```python
-@app.middleware("http")
-async def rate_limit(request: Request, call_next):
-    key = f"rl:{request.client.host}:{request.url.path}"
-    if not await allow(key, rate=10, burst=20):
-        return JSONResponse({"detail": "请求太频繁"}, status_code=429)
-    return await call_next(request)
-```
-
-粒度按成本挑：登录按 IP，模型调用按用户，导出按天。
-
-429 记得带 `Retry-After`，不然客户端不知道歇多久。
-
-## 五、三个最容易漏的地方
-
-日志里打完整请求体，手机号、密码、token 全进日志文件。日志又经常被复制到别处。
-
-响应里多返回字段。用 `response_model`，模型没定义的自然不漏。
-
-`/docs` 在生产暴露着。内部接口文档被公开，等于送一份接口地图。
-
-```python
-app = FastAPI(docs_url=None if settings.env == "prod" else "/docs")
-```
-
-## 六、先量再改
-
-没测过就优化，纯属蒙。三条命令能覆盖大半：
+## 一、装 pytest，写第一个测试
 
 ```bash
-locust -f locustfile.py --host http://127.0.0.1:8000     # 压测
+uv pip install pytest httpx
 ```
 
-慢查询看 MySQL 的 `slow_log`。还有最简单的一条——打开 `echo=True`，数一下一个列表接口发了几条 SQL。如果是一百零一条，优化空间全在那里。
-
-## 七、异步写反了比同步还慢
+`TestClient` 来自 FastAPI，底层是 httpx，不用真的起 uvicorn：
 
 ```python
-# 错：async 函数里用同步库
-@app.get("/users")
-async def list_users(db: DbSession):
-    return db.scalars(select(User)).all()
+# tests/test_notes.py
+from fastapi.testclient import TestClient
+from main import app
+
+client = TestClient(app)
+
+def test_create_note():
+    r = client.post("/notes", json={"title": "第一篇", "content": "hello"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["title"] == "第一篇"
+    assert body["id"] > 0
 ```
 
-`async def` 里做同步 IO，事件循环被卡住，所有并发请求排队。这比写成 `def` 更糟——`def` 至少会被丢进线程池。
+跑：
 
-两种写法都行，别混：
-
-```python
-@app.get("/users")
-def list_users(db: DbSession):          # 同步库配 def
-    return db.scalars(select(User)).all()
-
-@app.get("/users")
-async def list_users(db: AsyncDbSession):   # 或者全链路换异步驱动
-    return (await db.scalars(select(User))).all()
+```bash
+pytest -q
 ```
 
-`async def` 加同步驱动，是最差的组合。
+一个测试至少三条断言：状态码对、结构对、关键字段对。只写 `assert r.status_code == 200` 是不够的，接口返回空对象它也能过。
 
-## 八、连接池的算术
+## 二、note 的实体类和 DTO
+
+先把要测的模块写出来：
 
 ```python
+class Note(Base):
+    __tablename__ = "notes"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    title: Mapped[str] = mapped_column(String(100), nullable=False)
+    content: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+```
+
+```python
+class NoteCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=100)
+    content: str = ""
+
+class NoteOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    title: str
+    content: str
+    created_at: datetime
+```
+
+路由还是老样子：`POST /notes` 新增，`GET /notes/{note_id}` 查询，`GET /notes` 带分页。
+
+## 三、测试库用 SQLite 内存版
+
+测试不能连开发库，数据会互相污染。SQLite 内存库最省事：
+
+```python
+# tests/conftest.py
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+from fastapi.testclient import TestClient
+
+from main import app
+from db.base import Base
+from db.session import get_db
+
 engine = create_engine(
-    "mysql+pymysql://...",
-    pool_size=10,
-    max_overflow=20,
-    pool_timeout=10,
-    pool_recycle=3600,
-    pool_pre_ping=True,
+    "sqlite://",
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
 )
+TestingSession = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 ```
 
-上限是 `workers × (pool_size + max_overflow)`。4 个 worker 乘 30 就是 120，MySQL 默认 `max_connections` 才 151，已经贴脸了。
-
-报 `QueuePool limit of size 10 overflow 20 reached`，要么是这个数算错，要么是有 Session 没关。
-
-## 九、深分页
+fixture 负责建表、换依赖、跑完清理：
 
 ```python
-select(Employee).offset(99900).limit(100)      # 数据库得扫十万行
+@pytest.fixture()
+def client():
+    Base.metadata.create_all(bind=engine)
+    def override_get_db():
+        db = TestingSession()
+        try:
+            yield db
+        finally:
+            db.close()
+    app.dependency_overrides[get_db] = override_get_db
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+    Base.metadata.drop_all(bind=engine)
 ```
 
-第 1 页 20 毫秒，第 1000 页 3 秒，就是这个原因。改成游标：
+两个参数别漏：
+
+- `check_same_thread=False`：SQLite 默认不能跨线程用同一个连接，TestClient 和 pytest 可能不在一个线程；
+- `poolclass=StaticPool`：内存库每个连接都是独立的一份，StaticPool 让所有请求共用同一个连接，不然建了表下一个连接看不见。
+
+`app.dependency_overrides[get_db] = override_get_db` 是依赖注入最值钱的地方：不改一行业务代码，把真库换成测试库。
+
+## 四、查和增的测试
 
 ```python
-select(Employee).where(Employee.id > last_id).order_by(Employee.id).limit(100)
+def test_create_and_get(client):
+    r = client.post("/notes", json={"title": "测试标题", "content": "正文"})
+    assert r.status_code == 200
+    note_id = r.json()["id"]
+
+    r = client.get(f"/notes/{note_id}")
+    assert r.status_code == 200
+    assert r.json()["title"] == "测试标题"
+
+def test_get_missing(client):
+    r = client.get("/notes/99999")
+    assert r.status_code == 404
+
+def test_create_invalid(client):
+    r = client.post("/notes", json={"title": ""})
+    assert r.status_code == 422
 ```
 
-## 十、我会过的清单
+第三个用例测的是校验：空标题会被 Pydantic 拦下，注意**这个 422 是我们的统一校验处理器返回的**，`msg` 里应该能看到 `title`。
 
-注入：全局搜 f-string 拼 SQL。越权：每个按 id 查的接口有没有带归属条件。密码：是不是 bcrypt，有没有盐。token：有效期、密钥在不在环境变量。限流：登录、模型调用、导出有没有限。日志：有没有手机号密码。文档：生产关没关。CORS：收窄了没有。依赖：`pip audit` 有没有高危。
+## 五、测试的几种方式
 
-最后这条最容易被忘。你用的某个库可能已经公开了 RCE 漏洞，一个月后才知道。
+- **函数级单测**：直接 import 函数调用，不经过 HTTP，适合测纯逻辑（密码哈希、金额计算）；
+- **接口测试**：上面的 `TestClient`，覆盖路由、依赖、序列化；
+- **参数化**：同一逻辑多组输入，用 `@pytest.mark.parametrize`；
+- **mock**：外部短信、支付接口不真调，用 `monkeypatch` 或 `unittest.mock.patch` 换掉。
 
-就这样。
+```python
+import pytest
+
+@pytest.mark.parametrize("title,expected", [("", 422), ("a", 200), ("x" * 101, 422)])
+def test_title_length(client, title, expected):
+    r = client.post("/notes", json={"title": title})
+    assert r.status_code == expected
+```
+
+异步路由也能用 `TestClient` 测，它内部会处理事件循环。要测 `AsyncClient` 就用 `httpx.AsyncClient(transport=ASGITransport(app=app))` 配 `pytest-asyncio`。
+
+## 六、写前端之前，先算算 token
+
+用 AI 生成 Vue 页面的时候，很多人把需求写一大段，让它猜字段。更省的做法是把 `http://127.0.0.1:8000/openapi.json` 直接贴给它——字段名、类型、必填项都在里面，它照着写，来回改的次数少很多。
+
+上下文越长，每一轮越贵。一次对话里把整个项目的代码都贴进去，后面每句话都带着前文，token 消耗是滚雪球。只贴当前页面用到的 schema 和接口，生成完重开一个对话写下一页。
+
+## 七、用 AI 生成一个 Vue 前端
+
+步骤大概是这样：
+
+1. 让 AI 生成一个 Vite + Vue 3 项目骨架：`npm create vite@latest web -- --template vue`；
+2. 装 `axios`，在 `src/api.js` 里配 `baseURL: "http://127.0.0.1:8000"`；
+3. 把 `openapi.json` 或几个接口示例贴给 AI，让它写三个页面：列表、新增、详情；
+4. 本地 `npm run dev`，默认 5173 端口。
+
+`src/api.js` 大致是：
+
+```javascript
+import axios from "axios";
+
+const api = axios.create({ baseURL: "http://127.0.0.1:8000" });
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+export default api;
+```
+
+拦截器统一带 token，比每个请求手写舒服。后端记得把 `http://localhost:5173` 放进 CORS 白名单，不然第一个请求就被浏览器拦了。
+
+## 八、把整个项目跑起来
+
+现在的项目雏形有几个部分：
+
+- FastAPI：用户、商品、任务、订单、笔记五套接口；
+- 认证：JWT，注册、登录、当前用户；
+- 数据库：MySQL + SQLAlchemy，迁移用 Alembic；
+- 前端：Vue 3 + axios，能登录、能增删改查。
+
+联调顺序：先启动 MySQL，`alembic upgrade head`，再 `fastapi dev main.py`，最后 `npm run dev`。每一步都用浏览器或 curl 验一下，别等三个一起跑起来才查错。
+
+下一步是把这些散着的模块收成一个更完整的项目：仓库管理和投票系统。那两章会把分层、错误码、统一响应体都用上。

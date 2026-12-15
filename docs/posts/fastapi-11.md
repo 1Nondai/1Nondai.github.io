@@ -1,171 +1,170 @@
 ---
-title: Redis 缓存与限流
-date: 2026-12-02
+title: Alembic 数据库迁移
+date: 2026-12-15
 ---
 
-# Redis 缓存与限流
+# Alembic 数据库迁移
 
-<div class="post-meta"><span>2026-12-02</span><span>约 7 分钟</span></div>
+<div class="post-meta"><span>2026-12-15</span><span>约 7 分钟</span></div>
 
 欢迎观看火龙果的笔记。
 
-接口慢，第一反应是加缓存。加完之后发现数据不对了、用户刷接口把库打挂了——缓存不是加速器，是多一份要维护的状态。
+`create_all()` 只建不存在的表。给 `product` 加一个 `description` 字段，它什么都不做，接口一查就报 `Unknown column`。
 
-## 一、先把连接管好
+开发时还能删库重建，线上的数据删不得。Alembic 就是来干这个的：把每次表结构变化写成一个文件，按顺序执行，也能回退。
+
+## 一、装好、初始化
 
 ```bash
-uv pip install "redis[hiredis]"
+uv pip install alembic
+alembic init alembic
 ```
+
+生成的东西：
+
+```
+项目根目录/
+├── alembic.ini
+├── alembic/
+│   ├── env.py
+│   ├── script.py.mako
+│   └── versions/
+└── main.py
+```
+
+`alembic.ini` 里有一行 `sqlalchemy.url = driver://user:pass@localhost/dbname`，平时别把真实密码写在这里提交到仓库。在 `env.py` 里从项目配置读进来更稳：
 
 ```python
-import redis.asyncio as aioredis
-
-pool = aioredis.ConnectionPool.from_url("redis://localhost:6379/0", decode_responses=True)
-redis = aioredis.Redis(connection_pool=pool)
+from database import DATABASE_URL
+config.set_main_option("sqlalchemy.url", DATABASE_URL)
 ```
 
-`decode_responses=True` 让取出来是 str，省掉满屏 `b'...'`。连接池全局一个，别在函数里 `from_url`，那等于每次都新建连接。
+## 二、把元数据交给 Alembic
 
-## 二、读缓存，最常用的一种
-
-先查缓存，没有就查库，查完写回去。
+`env.py` 里找到 `target_metadata = None`，改成项目的 `Base.metadata`：
 
 ```python
-async def get_emp(emp_id: int, db: AsyncSession):
-    key = f"emp:{emp_id}"
+from database import Base
+import models.product  # noqa: F401  导入实体类，表才会注册到 metadata
+import models.inventory  # noqa: F401
 
-    if cached := await redis.get(key):
-        return json.loads(cached)
-
-    emp = await db.get(Employee, emp_id)
-    if emp is None:
-        return None
-
-    data = emp_to_dict(emp)
-    await redis.set(key, json.dumps(data, ensure_ascii=False), ex=300)
-    return data
+target_metadata = Base.metadata
 ```
 
-三个地方不能省：`ex=300`（不设就永久驻留，改完数据永远读到旧的）、key 的命名空间（不然两个业务撞 key）、统一的序列化方式（有的存 str 有的存 dict，读出来类型不定）。
+导入实体类这一步容易漏。`Base.metadata` 是空的，Alembic 就以为你没有任何表，生成的迁移文件里 `upgrade()` 空空如也。
 
-没有过期时间的缓存，我觉得是 bug。
+项目是异步引擎的话，`alembic init -t async alembic` 会生成异步版 `env.py`，里面用 `async_engine_from_config` 和 `run_sync`，其余步骤一样。
 
-## 三、写的时候删缓存，不是改缓存
+## 三、生成第一个迁移文件
+
+```bash
+alembic revision --autogenerate -m "init product and inventory"
+```
+
+`versions/` 下多出一个文件，名字是随机 id 加说明，内容大概：
 
 ```python
-async def update_emp(emp_id: int, data: dict, db: AsyncSession):
-    emp = await db.get(Employee, emp_id)
-    for k, v in data.items():
-        setattr(emp, k, v)
-    await db.commit()
+revision = "a1b2c3d4e5f6"
+down_revision = None
 
-    await redis.delete(f"emp:{emp_id}")
+def upgrade() -> None:
+    op.create_table(
+        "product",
+        sa.Column("id", sa.Integer(), autoincrement=True, nullable=False),
+        sa.Column("name", sa.String(length=100), nullable=False),
+        sa.Column("price", sa.Float(), nullable=False),
+        sa.Column("stock", sa.Integer(), nullable=True),
+        sa.Column("created_at", sa.DateTime(), server_default=sa.func.now(), nullable=True),
+        sa.PrimaryKeyConstraint("id"),
+    )
+    op.create_index("ix_product_name", "product", ["name"])
+
+def downgrade() -> None:
+    op.drop_index("ix_product_name", table_name="product")
+    op.drop_table("product")
 ```
 
-为什么删而不是改？因为并发下「改库」和「改缓存」的先后没法保证，顺序一错就是长期脏数据。删掉，下次读自然回填。
+`upgrade()` 是往前走，`downgrade()` 是往回退，两个都要写，不然以后回滚会卡在「没有 downgrade 实现」。
 
-顺序也有讲究：**先改库，再删缓存**。反过来会出现「删了缓存、库还没改、另一个请求把旧值读回来又写进缓存」。
+自动生成的文件一定要打开看一眼。常见漏掉或有问题的：
 
-## 四、三种会出事的情况
+- 字段重命名会被识别成「删一列 + 加一列」，数据就丢了，要手动改成 `op.alter_column`；
+- `server_default`、注释、检查约束不一定生成；
+- 索引名、外键名在不同数据库上规则不一样。
 
-查一个不存在的 id，每次都打到数据库——这叫缓存穿透。查不到也记一笔，短过期：
+## 四、执行升级
+
+```bash
+alembic upgrade head
+```
+
+`head` 是最新版本。执行完库里多了两张表，还多一张 `alembic_version`。看当前版本：
+
+```bash
+alembic current
+```
+
+输出里能看到当前 revision id。
+
+## 五、改了模型再升一次
+
+给 `Product` 加个 `description` 字段：
 
 ```python
-if emp is None:
-    await redis.set(key, "__nil__", ex=60)
-    return None
+description: Mapped[str | None] = mapped_column(String(500), nullable=True)
 ```
 
-某个热点 key 刚好过期，几千个请求同时扑到库上——这叫击穿。解法是让一个请求去回填，别的等一下。
+再生成一次：
 
-一批 key 同一时刻集体过期——雪崩。加个随机抖动就解决了：
+```bash
+alembic revision --autogenerate -m "add product description"
+alembic upgrade head
+```
+
+新文件里的 `down_revision` 指向上一个文件，Alembic 靠这条链把版本串起来。上一条在库里的 `alembic_version` 记着 `a1b2c3d4e5f6`，新的升级只会执行这一条。
+
+## 六、回退和再升级
+
+```bash
+alembic downgrade -1     # 退回上一版
+alembic history          # 看所有版本
+alembic upgrade head     # 再升回来
+```
+
+`-1` 是相对当前版本退一步，也可以写具体 revision id，或者 `base` 退到空库。
+
+回退这事儿要在开发阶段就试一次。很多人 `downgrade()` 写错了自己不知道，等生产出问题想回滚，一执行就报错。常见错法是加了列但 downgrade 没删，或者删了索引但名字写错。
+
+## 七、它怎么知道数据库和模型差在哪
+
+`--autogenerate` 背后做的是对比：
+
+1. 用 SQLAlchemy 的反射（reflection）读数据库里真实的表、列、索引；
+2. 拿 `Base.metadata` 里的模型定义；
+3. 两个一对比，生成差异操作。
+
+`alembic_version` 表里只有一行，存当前 revision。每次 `upgrade`，它找出当前版本到目标版本之间的所有迁移文件，按 `down_revision` 串成顺序执行，执行完更新这一行。所以**不要手改已经执行过的迁移文件**，也不要在多个分支上各自生成迁移然后合并，容易出现两个文件指向同一个 `down_revision`。
+
+## 八、几个真踩过的
+
+**测试库用 SQLite 时 ALTER 不支持。** SQLite 改列要重建表，Alembic 提供 `render_as_batch=True`：
 
 ```python
-ex = 300 + random.randint(0, 60)
+context.configure(
+    connection=connection,
+    target_metadata=target_metadata,
+    render_as_batch=True,
+)
 ```
 
-我一开始觉得抖动这东西太土，直到有一次整点刷新缓存，数据库连接数瞬间打满。
-
-## 五、分布式锁：只让一个去回填
+**加非空列要有默认值。** 表里已有数据时，`add_column(... nullable=False)` 会失败：
 
 ```python
-async def get_or_fill(key: str, fill, ttl: int = 300):
-    if cached := await redis.get(key):
-        return json.loads(cached)
-
-    lock_key = f"lock:{key}"
-    token = uuid.uuid4().hex
-    if not await redis.set(lock_key, token, nx=True, ex=10):     # 抢锁
-        await asyncio.sleep(0.1)
-        cached = await redis.get(key)
-        return json.loads(cached) if cached else None
-
-    try:
-        data = await fill()
-        await redis.set(key, json.dumps(data, ensure_ascii=False), ex=ttl)
-        return data
-    finally:
-        await redis.eval(
-            "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) end",
-            1, lock_key, token,
-        )
+op.add_column("product", sa.Column("status", sa.String(20), nullable=False, server_default="on"))
 ```
 
-两个细节值得看。
+**数据迁移别硬塞进模型变更。** 比如新增 `full_name` 要把老的 `name` 拷过去，在迁移文件里写 `op.execute("UPDATE ...")`，别在 `env.py` 里做。
 
-`nx=True` 是锁能成立的全部原因——Redis 单线程，同一时刻只有一个客户端能设置成功。
+**线上别用 `--autogenerate`。** 自动生成是开发时的辅助，线上执行前必须 review 生成的 SQL：`alembic upgrade head --sql` 只打印不执行，先看一眼。
 
-`finally` 里用 Lua 比对 token 再删，是因为锁会超时（`ex=10`）自动释放。如果不管不顾直接 `delete`，可能删掉别人刚抢到的锁。
-
-## 六、限流：令牌桶
-
-桶里固定容量，按速率补，来一个取一个，取不到就拒。这个模型比「固定窗口」平滑得多。
-
-```python
-async def allow(key: str, rate: int, burst: int) -> bool:
-    now = time.time()
-    data = await redis.hgetall(key)
-
-    tokens = min(burst, float(data.get("tokens", burst)) + (now - float(data.get("ts", now))) * rate)
-    if tokens < 1:
-        return False
-
-    await redis.hset(key, mapping={"tokens": tokens - 1, "ts": now})
-    await redis.expire(key, 60)
-    return True
-```
-
-用起来：
-
-```python
-@app.post("/login")
-async def login(body: LoginIn, request: Request):
-    if not await allow(f"rl:login:{request.client.host}", rate=1, burst=5):
-        raise HTTPException(429, "请求太频繁，请稍后再试")
-    ...
-```
-
-这段「读 + 写」严格来说是原子的漏洞，压测压力大时能多放过几个。要绝对准确就把整段塞进 Lua。日常够用，我先这么放着。
-
-## 七、限谁
-
-| 限什么 | key | 用在哪 |
-| --- | --- | --- |
-| IP | `rl:{ip}` | 登录、注册、未登录接口 |
-| 用户 | `rl:u:{uid}` | 已登录业务接口 |
-| 接口 | `rl:{ip}:{path}` | 贵的接口（模型调用、导出） |
-| 全局 | `rl:global` | 保护下游 |
-
-按 token 计费的大模型接口，我建议按用户按天限，比按分钟更贴近成本。
-
-## 八、踩过的
-
-忘设 `decode_responses`，取出来是 bytes，`json.loads` 直接报错。
-
-两个业务都用 `user:1` 当 key，互相覆盖了一整天，才发现缓存里的数据不对。
-
-锁没设过期时间，进程崩了之后那个 key 一直在，所有人都卡在抢锁那一步。
-
-限流用 `INCR` 计数但忘了 `EXPIRE`，计数器只增不减，第二天所有人被限。
-
-就这样。
+有了迁移文件，表结构终于跟代码一样能进 git、能回退、能复现了。下一篇做认证：把明文密码换掉，把内存 token 换成 JWT。

@@ -1,163 +1,282 @@
 ---
-title: 项目分层与代码结构
-date: 2026-12-02
+title: 高级查询：多条件分页、聚合与关联
+date: 2026-12-15
 ---
 
-# 项目分层与代码结构
+# 高级查询：多条件分页、聚合与关联
 
-<div class="post-meta"><span>2026-12-02</span><span>约 7 分钟</span></div>
+<div class="post-meta"><span>2026-12-15</span><span>约 11 分钟</span></div>
 
 欢迎观看火龙果的笔记。
 
-我写过一个 800 行的接口文件，路由、SQL、业务判断、响应拼接全在一起。后来要给同一个功能加个内部调用入口，发现只能复制一份。
+单表增删改查只是热身。列表页上一排筛选项，点一下要按状态、金额、时间、用户名一起查，还要分页、还要显示用户名——这些才是每天写的查询。
 
-分层不是为了好看。是为了「改一处」真的只改一处。
+拿用户和订单两张表练一遍。
 
-## 一、四层各自管什么
+## 一、先定表结构
 
-```
-api/       收参数、调服务、返回响应，不写业务
-service/   校验、编排、定事务边界
-repo/      只跟数据库说话
-models/    ORM 模型
-schemas/   Pydantic 模型
-```
-
-一句话：**路由不碰数据库，入库不出 repo，业务出错抛异常、路由层翻译成 HTTP。**
-
-## 二、先看看不分层长什么样
+用户有了，再加订单：一个用户多个订单，订单表存 `user_id`。
 
 ```python
-@app.post("/emps")
-def create_emp(payload: EmpCreate, db: DbSession):
-    if db.scalar(select(Employee).where(Employee.name == payload.name)):
-        raise HTTPException(400, "同名员工已存在")
-    emp = Employee(**payload.model_dump(), create_time=datetime.now())
-    db.add(emp)
-    db.commit()
-    logger.info("created emp %s", emp.id)
-    return emp
+class Order(Base):
+    __tablename__ = "orders"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    amount: Mapped[float] = mapped_column(Float, nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default="pending")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 ```
 
-功能没问题。但这段逻辑被焊死在 HTTP 上：要写个脚本批量导数据，得复制一遍；要给它写测试，得起一个 TestClient。
-
-## 三、数据层只管数据库
+对应的模型：
 
 ```python
-class EmpRepo:
-    def __init__(self, db: Session):
-        self.db = db
+class OrderOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    user_id: int
+    amount: float
+    status: str
+    created_at: datetime
 
-    def by_name(self, name: str) -> Employee | None:
-        return self.db.scalar(select(Employee).where(Employee.name == name))
-
-    def add(self, **kw) -> Employee:
-        emp = Employee(**kw)
-        self.db.add(emp)
-        return emp
+class OrderUserOut(BaseModel):
+    id: int
+    user_id: int
+    username: str
+    amount: float
+    status: str
 ```
 
-注意它不抛 `HTTPException`——一个只跟数据库打交道的类，不该知道 HTTP 是什么。找不到就返回 `None`，让上层决定怎么办。
+一开始我单独写了个 `OrderUser` 实体类去接连表结果，后来发现纯属多余：连表返回的是 Row，Pydantic 可以直接校验，删掉那个类代码反而更清楚。
 
-## 四、业务层做判断和事务
+## 二、塞点初始数据
 
 ```python
-class EmpService:
-    def __init__(self, db: Session):
-        self.db = db
-        self.repo = EmpRepo(db)
-
-    def create(self, data: EmpCreate) -> Employee:
-        if self.repo.by_name(data.name):
-            raise BizError("EMP_EXISTS", "同名员工已存在", 409)
-        emp = self.repo.add(**data.model_dump())
-        self.db.commit()
-        self.db.refresh(emp)
-        return emp
+db.add_all([
+    User(id=1, username="admin", password="x", role="admin"),
+    User(id=2, username="tom", password="x", role="user"),
+    Order(user_id=1, amount=99.0, status="paid"),
+    Order(user_id=1, amount=12.5, status="pending"),
+    Order(user_id=2, amount=88.0, status="paid"),
+])
+db.commit()
 ```
 
-抛的是 `BizError`，不是 `HTTPException`。业务层只知道「这撞了，是冲突」，至于回 409 还是 400，那是接口层的事。
+## 三、多条件分页查询
 
-好处是这一层谁都能用：HTTP 接口、定时任务、命令行脚本，同一份 `EmpService.create()`。
-
-## 五、路由只剩三件事
+筛选项全是可选的，用查询参数接：
 
 ```python
-@router.post("", response_model=EmpOut, status_code=201)
-def create_emp(payload: EmpCreate, db: DbSession):
-    return EmpService(db).create(payload)
+from fastapi import Query
+
+@router.get("/orders")
+def list_orders(
+    user_id: int | None = None,
+    status: str | None = None,
+    min_amount: float | None = Query(default=None, ge=0),
+    keyword: str | None = None,
+    page: int = 1,
+    page_size: int = 10,
+    db=Depends(get_db),
+):
+    ...
 ```
 
-收参数、调服务、返回。异常丢给全局处理器：
+关键在**把条件攒成列表**，而不是一串 `if` 里各写一遍 query：
 
 ```python
-@app.exception_handler(BizError)
-async def biz_error_handler(request: Request, exc: BizError):
-    return JSONResponse(
-        status_code=exc.status_code,
-        content={"code": exc.code, "message": exc.message},
+conditions = []
+if user_id is not None:
+    conditions.append(Order.user_id == user_id)
+if status is not None:
+    conditions.append(Order.status == status)
+if min_amount is not None:
+    conditions.append(Order.amount >= min_amount)
+if keyword:
+    conditions.append(User.username.like(f"%{keyword}%"))
+```
+
+有了条件，总数和列表共用一份：
+
+```python
+stmt = select(Order).join(User, Order.user_id == User.id).where(*conditions)
+total = db.scalar(select(func.count()).select_from(stmt.subquery()))
+rows = db.execute(
+    stmt.order_by(Order.id.desc()).offset((page - 1) * page_size).limit(page_size)
+).all()
+```
+
+`where(*conditions)` 里空列表也没问题，它会自动忽略。总数用子查询包一层，条件跟列表完全一致，不会出现「总数 100 条，列表只有 3 条」这种对不上的情况。
+
+## 四、精确查询和模糊查询
+
+- 精确：`Order.status == "paid"`，拼出来是 `status = 'paid'`；
+- 模糊：`User.username.like("%tom%")`，拼出来是 `username LIKE '%tom%'`；
+- 不分大小写的模糊：`User.username.ilike("%tom%")`，MySQL 默认排序规则本身就不分大小写，PostgreSQL 上 ilike 才有差别；
+- 集合：`Order.status.in_(["paid", "shipped"])`，拼出来是 `IN ('paid','shipped')`。
+
+这里别用 f-string 拼 SQL：
+
+```python
+# 别这么写
+db.execute(text(f"select * from orders where status = '{status}'"))
+```
+
+用户传 `' or 1=1 --` 就能拖库。ORM 的 `==`、`like`、`in_` 走的是参数化查询，值不会进 SQL 语法。
+
+## 五、func.count 和 func.sum
+
+`func` 是 SQLAlchemy 的函数入口，`func.count()`、`func.sum()` 会翻译成 SQL 的 `COUNT()`、`SUM()`。
+
+```python
+from sqlalchemy import func, select
+
+total = db.scalar(select(func.count()).select_from(Order))
+total_amount = db.scalar(select(func.sum(Order.amount)))
+```
+
+注意 `func.sum` 在**没有数据时返回 `None`**，不是 0。要直接拿到数字就 `func.coalesce(func.sum(Order.amount), 0)`，Python 侧也能 `total_amount or 0`。
+
+按状态分组汇总：
+
+```python
+rows = db.execute(
+    select(
+        Order.status,
+        func.count(Order.id).label("cnt"),
+        func.sum(Order.amount).label("total"),
     )
+    .group_by(Order.status)
+).all()
+
+for status, cnt, total in rows:
+    print(status, cnt, total)
 ```
 
-这样业务层随便抛，前端永远拿到同一个格式。不用每个接口都写 try。
-
-## 六、服务也用依赖注入装配
+这就是一个「订单汇总」接口的后半段：
 
 ```python
-def get_emp_service(db: DbSession) -> EmpService:
-    return EmpService(db)
-
-EmpSvc = Annotated[EmpService, Depends(get_emp_service)]
-
-@router.get("/{emp_id}")
-def get_emp(emp_id: int, svc: EmpSvc):
-    return svc.get_or_404(emp_id)
+return {
+    "total_count": sum(r.cnt for r in rows),
+    "total_amount": round(sum(r.total or 0 for r in rows), 2),
+    "by_status": [
+        {"status": r.status, "count": r.cnt, "amount": round(r.total or 0, 2)}
+        for r in rows
+    ],
+}
 ```
 
-看着像多绕了一圈，其实就是给测试留了个口子：
+## 六、连表查询
+
+**手写 join，拿指定列：**
 
 ```python
-app.dependency_overrides[get_emp_service] = lambda: FakeService()
+rows = db.execute(
+    select(Order.id, Order.amount, Order.status, User.username)
+    .join(User, Order.user_id == User.id)
+    .where(Order.status == "paid")
+).all()
+return [{"id": r.id, "amount": r.amount, "status": r.status, "username": r.username} for r in rows]
 ```
 
-一行假实现，路由测试就不用碰数据库了。
+**join 后直接接模型：**
 
-## 七、目录
+```python
+rows = db.execute(
+    select(Order, User.username).join(User, Order.user_id == User.id)
+).all()
 
-```
-app/
-├── main.py
-├── core/          config、database、errors、security
-├── api/
-│   ├── deps.py    各种 Annotated 别名
-│   └── v1/
-│       ├── emp.py
-│       └── auth.py
-├── services/
-├── repos/
-├── models/
-├── schemas/
-└── tests/
+return [
+    OrderUserOut(
+        id=order.id, user_id=order.user_id, username=username,
+        amount=order.amount, status=order.status,
+    )
+    for order, username in rows
+]
 ```
 
-按功能拆文件，别按类型拆。`all_routers.py` 这种文件我吃过亏——它只会越来越大，最后又是一个 800 行。
+`select(Order, User.username)` 返回的每个 Row 里，第一个是 `Order` 对象，第二个是字符串。用 `OrderUserOut` 做一下组装，字段干净，也不会把用户密码带出来。
 
-## 八、什么时候不用分层
+**左连接**用 `outerjoin`，比如查「所有用户包括没下单的」：
 
-小项目别搞。判断标准就三条，占一条再说：
+```python
+rows = db.execute(
+    select(User.username, func.count(Order.id))
+    .outerjoin(Order, Order.user_id == User.id)
+    .group_by(User.id)
+).all()
+```
 
-- 一个文件过 300 行
-- 同一段逻辑出现在两处
-- 想写单测，但必须起数据库
+## 七、关联关系与 N+1
 
-分层是有成本的：多两个文件，多一次跳转，调试时多按几次跳转键。所以我一般从「路由 + 服务」两层起，等 repo 真的需要复用了再加。
+在模型上加 `relationship` 之后，查用户的订单不用手写 join：
 
-## 九、几个容易走歪的地方
+```python
+class User(Base):
+    __tablename__ = "users"
+    ...
+    orders: Mapped[list["Order"]] = relationship(back_populates="user")
 
-**在 repo 里做业务判断**。「余额不足返回 None」这种是业务，应该抛异常让上层决定。
+class Order(Base):
+    ...
+    user: Mapped["User"] = relationship(back_populates="orders")
+```
 
-**service 把 ORM 对象丢给前端序列化**。Session 一关、属性一过期，就 `DetachedInstanceError`。要么在 Session 内转成 schema，要么保证序列化发生在关之前。
+但直接 `user.orders` 会在循环里一条一条查：
 
-**事务四处提交**。一个业务操作只在一个地方 commit。我的习惯是 repo 层从不 commit，只在 service 层提交。
+```python
+users = db.scalars(select(User)).all()
+for u in users:
+    print(u.username, len(u.orders))   # 每个用户一次 SELECT
+```
 
-就这样。
+查 100 个用户就是 101 条 SQL，这就是 N+1。两种加载方式：
+
+```python
+from sqlalchemy.orm import selectinload, joinedload
+
+users = db.scalars(select(User).options(selectinload(User.orders))).all()
+user = db.scalar(select(User).options(joinedload(User.orders)).where(User.id == 1))
+```
+
+列表用 `selectinload`（发一条 `IN` 查询），单个对象用 `joinedload`（JOIN 一次拿回）。别默认就 `joinedload` 所有关系，集合一多结果会膨胀。
+
+## 八、model_config 和返回类型
+
+`ConfigDict(from_attributes=True)` 打开后，`model_validate` 可以从 ORM 对象取值：
+
+```python
+class ProductOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+
+p = db.get(Product, 1)
+print(ProductOut.model_validate(p))
+print(ProductOut.model_dump())        # 转字典
+print(ProductOut.model_dump_json())   # 转 JSON 字符串
+```
+
+返回给前端有两种写法：
+
+**方式一，装饰器上加 `response_model`：**
+
+```python
+@router.get("/products/{pid}", response_model=ProductOut)
+def get_product(pid: int, db=Depends(get_db)):
+    ...
+```
+
+**方式二，函数返回类型注解：**
+
+```python
+@router.get("/products/{pid}")
+def get_product(pid: int, db=Depends(get_db)) -> ProductOut:
+    ...
+```
+
+两种都会用模型过滤字段、生成文档。区别是：`response_model` 支持 `response_model_exclude_unset`、`response_model_by_alias` 这些参数，而且优先级更高；返回类型注解更短，IDE 里类型也更清楚。团队里选一种统一就行，别一半一半。
+
+一个容易混的点：`response_model` 是**返回时**校验和序列化，函数参数里的 Pydantic 模型是**请求进来时**校验。两个方向、两个模型，别拿一个 `Product` 全包了。
+
+到这里，同步的 SQLAlchemy 查询就够用了。下一篇换异步引擎，把接口的并发能力补上。

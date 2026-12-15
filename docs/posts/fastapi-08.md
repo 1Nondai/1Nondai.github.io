@@ -1,161 +1,257 @@
 ---
-title: 用户认证与权限控制
-date: 2026-12-02
+title: SQLAlchemy 入门：连接、建表与商品 CRUD
+date: 2026-12-15
 ---
 
-# 用户认证与权限控制
+# SQLAlchemy 入门：连接、建表与商品 CRUD
 
-<div class="post-meta"><span>2026-12-02</span><span>约 8 分钟</span></div>
+<div class="post-meta"><span>2026-12-15</span><span>约 11 分钟</span></div>
 
 欢迎观看火龙果的笔记。
 
-第一个真问题从来不是性能，是「这个请求是谁发的」。做不出来，后面每个接口都在裸奔。
+内存列表撑了三章，重启就清零，改个字段还得全文搜索。该请出数据库了。
 
-## 一、密码存哈希，而且得是慢的
+这篇把 MySQL 接上，建第一张表，把商品 CRUD 从列表搬到 SQLAlchemy。
 
-数据库里不放明文，这条没人会忘。容易忘的是用什么哈希。
+## 一、数据库先分个类
 
-```python
-import bcrypt
+按数据怎么存，常见两种：
 
-def hash_password(raw: str) -> str:
-    return bcrypt.hashpw(raw.encode(), bcrypt.gensalt()).decode()
+- **关系型数据库**：MySQL、PostgreSQL、SQLite。数据放表里，表和表靠外键关联，用 SQL 查。事务、约束这些是强项，业务系统的主流。
+- **非关系型数据库**：Redis（键值）、MongoDB（文档）、Elasticsearch（搜索）、时序数据库。各有各的擅长，一般做缓存、日志、全文检索，不替代主库。
 
-def verify_password(raw: str, hashed: str) -> bool:
-    return bcrypt.checkpw(raw.encode(), hashed.encode())
+按用途还分 OLTP 和 OLAP：OLTP 是平时的一笔笔订单、一条条用户，短事务高频；OLAP 是分析报表，大查询。小项目一个 MySQL 全包了。
+
+## 二、ORM 是什么
+
+ORM 是 Object Relational Mapping，对象关系映射：
+
+- 一个 Python 类 ↔ 一张表
+- 一个对象 ↔ 表里一行
+- 一个属性 ↔ 表里一列
+
+写法上不再手拼 SQL，而是操作对象，SQLAlchemy 帮你翻译成 SQL 再发出去。
+
+它的好处是：换数据库不用改业务代码（连接串换一下）、字段有类型提示、不用担心拼接 SQL 注入。代价是多一层概念要学，复杂查询写起来还是绕。我的习惯是简单 CRUD 用 ORM，报表、批量操作该写 SQL 就写 SQL。
+
+## 三、装依赖，准备数据库
+
+```bash
+uv pip install "sqlalchemy>=2.0" pymysql cryptography
 ```
 
-为什么不用 `hashlib.sha256`？因为它太快了。一块显卡一秒钟能算几十亿次，撞库成本几乎为零。bcrypt 一次几十毫秒，攻击者算不动。
+`pymysql` 是 MySQL 的同步驱动；`cryptography` 是 MySQL 8 默认认证方式要用的，不装连库会报 `cryptography is required for sha256_password`。
 
-`gensalt()` 每次给不同的盐，所以同一个密码两次哈希结果不一样——这是对的，别以为是 bug。
+本地装 MySQL 或者用 Docker 起一个：
 
-字段长度给 60 就行（bcrypt 输出固定 60 位），我一般写 `String(128)`，留点余量。
-
-## 二、登录：换一个 token
-
-```python
-import jwt
-from datetime import datetime, timedelta, timezone
-
-SECRET_KEY = "换成你自己的随机串"
-ALGORITHM = "HS256"
-
-def create_token(user_id: int) -> str:
-    payload = {
-        "sub": str(user_id),
-        "exp": datetime.now(timezone.utc) + timedelta(minutes=1440),
-    }
-    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+```bash
+docker run -d --name mysql8 -p 3306:3306 \
+  -e MYSQL_ROOT_PASSWORD=123456 -e MYSQL_DATABASE=shop \
+  mysql:8.4
 ```
 
-`sub` 是标准字段，约定放用户标识。`exp` 也是标准的，PyJWT 解码时会自己检查过期。
+库建好之后，给项目建一个专用账号，别用 root 直连。MySQL 里用户是「用户名 + 来源主机」一起算的：
 
-登录接口：
-
-```python
-@app.post("/login")
-def login(body: LoginIn, db: DbSession):
-    user = db.scalar(select(User).where(User.username == body.username))
-    if not user or not verify_password(body.password, user.password):
-        raise HTTPException(401, "账号或密码错误")
-    return {"access_token": create_token(user.id), "token_type": "bearer"}
+```sql
+CREATE USER 'shop'@'%' IDENTIFIED BY 'shop123';
+GRANT ALL PRIVILEGES ON shop.* TO 'shop'@'%';
+FLUSH PRIVILEGES;
 ```
 
-注意最后那句话：**账号不存在和密码错误，返回同一句话。** 分开写等于告诉攻击者「这个账号是存在的，接着猜密码吧」。
+`'shop'@'%'` 表示允许任意 IP 连进来。如果 FastAPI 和 MySQL 不在同一台机器，MySQL 的 `bind-address` 要改成 `0.0.0.0`（或注释掉默认的 127.0.0.1），云服务器的安全组和本机防火墙也要放行 3306。
 
-## 三、Swagger 里的那把锁
+连接串的格式：
 
-FastAPI 自带了 OAuth2 密码流。接上之后 `/docs` 右上角会出现 Authorize 按钮，能直接带 token 调接口：
-
-```python
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login")
-
-@app.post("/token")
-def login_form(form: OAuth2PasswordRequestForm = Depends()):
-    # 用 form.username / form.password，其余同上
-    ...
+```
+mysql+pymysql://shop:shop123@127.0.0.1:3306/shop?charset=utf8mb4
 ```
 
-请求体变成表单，不是 JSON——这是 OAuth2 规范定的，别改。`tokenUrl` 指向登录接口，Swagger 靠它知道去哪拿 token。
+`utf8mb4` 才是完整的 UTF-8，MySQL 里的 `utf8` 是残缺版，存 emoji 会报错。
 
-## 四、把 token 变成人
-
-这是全篇最核心的一段。一个依赖：从请求头拿 token、解开、查人。
+## 四、database.py：引擎和会话
 
 ```python
-def decode_token(token: str) -> int:
+from sqlalchemy import create_engine
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
+DATABASE_URL = "mysql+pymysql://shop:shop123@127.0.0.1:3306/shop?charset=utf8mb4"
+
+engine = create_engine(DATABASE_URL, pool_pre_ping=True, echo=False)
+
+class Base(DeclarativeBase):
+    pass
+
+SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+```
+
+三个点：
+
+- `create_engine` 全局一个，它里面带着连接池；
+- `pool_pre_ping=True` 每次取连接先 ping 一下，防止 MySQL 把空闲连接断了之后拿到死连接；
+- `expire_on_commit=False` 提交后对象属性还能读，不然 `commit()` 之后返回对象，一访问属性就触发新查询。
+
+## 五、实体类：Product
+
+```python
+from datetime import datetime
+from sqlalchemy import String, Integer, Float, DateTime, func
+from sqlalchemy.orm import Mapped, mapped_column
+from database import Base
+
+class Product(Base):
+    __tablename__ = "product"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    price: Mapped[float] = mapped_column(Float, nullable=False)
+    stock: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+```
+
+`Mapped[类型]` 是 SQLAlchemy 2.0 的新写法，类型注解和数据库列类型分开写：`Mapped[str]` 给 IDE 看，`mapped_column(String(100))` 给数据库看。`String` 在 MySQL 里必须给长度，不给建表会报错。
+
+## 六、Pydantic 模型和依赖
+
+```python
+# schemas/product.py
+from pydantic import BaseModel, ConfigDict, Field
+
+class ProductCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    price: float = Field(gt=0)
+    stock: int = Field(default=0, ge=0)
+
+class ProductUpdate(BaseModel):
+    name: str | None = None
+    price: float | None = Field(default=None, gt=0)
+    stock: int | None = Field(default=None, ge=0)
+
+class ProductOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    price: float
+    stock: int
+```
+
+`from_attributes=True` 让 `ProductOut` 能直接吃 ORM 对象。
+
+`dependencies.py` 里写会话依赖：
+
+```python
+from database import SessionLocal
+
+def get_db():
+    db = SessionLocal()
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        return int(payload["sub"])
-    except jwt.ExpiredSignatureError:
-        raise HTTPException(401, "登录已过期", {"WWW-Authenticate": "Bearer"})
-    except (jwt.InvalidTokenError, KeyError, ValueError):
-        raise HTTPException(401, "无效的凭证", {"WWW-Authenticate": "Bearer"})
+        yield db
+    finally:
+        db.close()
 ```
 
-那个 `algorithms=[ALGORITHM]` 一定要显式写。不写的话，攻击者可以把 header 里的算法改成 `none`，签名直接被跳过。这是 JWT 的老漏洞，现在库默认会防，但显式写一遍不亏。
+## 七、main.py 里建表
 
 ```python
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
-    user = db.get(User, decode_token(token))
-    if user is None or user.is_disabled:
-        raise HTTPException(401, "用户不存在或已禁用")
-    return user
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from database import Base, engine
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    yield
+
+app = FastAPI(lifespan=lifespan)
 ```
 
-接口里直接用：
+`create_all` 只会建不存在的表，改了字段不会帮你 ALTER，后面用 Alembic 专门管这个。开发阶段也可以用 `Base.metadata.drop_all` 重建。
+
+## 八、ORM 新增
 
 ```python
-@app.get("/me")
-def me(user: User = Depends(get_current_user)):
-    return {"id": user.id, "username": user.username}
+@router.post("", response_model=ProductOut)
+def create_product(data: ProductCreate, db=Depends(get_db)):
+    product = Product(**data.model_dump())
+    db.add(product)
+    db.commit()
+    db.refresh(product)
+    return product
 ```
 
-有个成本要认：**每次请求都查一次库**。嫌慢可以缓存用户信息，但封号、改权限就得等缓存过期。这个取舍没有标准答案，我是宁可多查一次。
+`add` 只是把对象放进 Session 的待办，`commit` 才发 INSERT，`refresh` 把数据库生成的 `id`、`created_at` 读回来。不 `refresh` 的话，`id` 可能是 `None`。
 
-## 五、按角色拦
-
-判断权限其实就是一次比较。
+## 九、分页查询
 
 ```python
-def require_role(*roles: str):
-    def checker(user: User = Depends(get_current_user)) -> User:
-        if user.role not in roles:
-            raise HTTPException(403, "没有权限")
-        return user
-    return checker
+from sqlalchemy import select, func
 
-@app.delete("/users/{uid}")
-def delete_user(uid: int, user: User = Depends(require_role("admin"))):
-    ...
+@router.get("", response_model=dict)
+def list_products(page: int = 1, page_size: int = 10, db=Depends(get_db)):
+    total = db.scalar(select(func.count()).select_from(Product))
+    items = db.scalars(
+        select(Product).order_by(Product.id.desc())
+        .offset((page - 1) * page_size).limit(page_size)
+    ).all()
+    return {"total": total, "page": page, "page_size": page_size, "items": items}
 ```
 
-`require_role` 是个工厂，调用它返回一个依赖。所以写法读起来很直白：`Depends(require_role("admin", "ops"))`。
+`db.scalar` 拿单个值，`db.scalars(...).all()` 拿对象列表。分页一定要 `order_by`，不排序的话 MySQL 不保证每次返回的顺序一样，翻页会看到重复或漏掉。
 
-角色不够用时换成权限点，结构不用变——把「比对字符串」换成「查一张 role_permission 表」。
+## 十、按 id 查、删除
 
-最后一句必须说：**权限判断只能在服务端。** 前端把按钮藏起来是体验，不是安全。
+```python
+@router.get("/{product_id}", response_model=ProductOut)
+def get_product(product_id: int, db=Depends(get_db)):
+    product = db.get(Product, product_id)
+    if product is None:
+        raise HTTPException(status_code=404, detail="商品不存在")
+    return product
+```
 
-## 六、token 放哪
+```python
+@router.delete("/{product_id}", status_code=204)
+def delete_product(product_id: int, db=Depends(get_db)):
+    product = db.get(Product, product_id)
+    if product is None:
+        raise HTTPException(status_code=404, detail="商品不存在")
+    db.delete(product)
+    db.commit()
+```
 
-| 放哪 | 好处 | 麻烦 |
-| --- | --- | --- |
-| 响应体，前端存 localStorage | 简单 | 有 XSS 就被偷 |
-| HttpOnly Cookie | JS 读不到 | 得防 CSRF |
-| 内存变量 | 最安全 | 刷新页面就没了 |
+先查再删能触发 ORM 的级联和事件，代价是多一次查询。确认没有关联的时候，`db.execute(delete(Product).where(Product.id == product_id))` 一条 SQL 也够。
 
-我现在用的是这套：access token 短（30 分钟）放响应体，refresh token 长（7 天）放 HttpOnly Cookie。access 过期自动换，用户无感；refresh 一出问题就拉黑。
+## 十一、更新，两种写法
 
-`exp` 别设太长。设 7 天的 access token，等于出了问题你也没法让人下线。
+**第一种，查出来改属性：**
 
-## 七、踩过的
+```python
+@router.put("/{product_id}", response_model=ProductOut)
+def update_product(product_id: int, data: ProductUpdate, db=Depends(get_db)):
+    product = db.get(Product, product_id)
+    if product is None:
+        raise HTTPException(status_code=404, detail="商品不存在")
+    for k, v in data.model_dump(exclude_unset=True).items():
+        setattr(product, k, v)
+    db.commit()
+    db.refresh(product)
+    return product
+```
 
-`SECRET_KEY` 写进代码、提交到 Git。这个我早期干过一次，后来整站换密钥，所有人重新登录。现在它在环境变量里，泄露了就换——换了全站 token 立刻失效，这反而成了个应急手段。
+**第二种，直接发 UPDATE：**
 
-JWT 的 payload 不是加密的。任何人 base64 解开就能看。手机号、身份证号别往里面塞。
+```python
+from sqlalchemy import update
 
-还有一次是忘了查 `is_disabled`，封了号的用户拿着老 token 照常能用。就一行判断的事。
+db.execute(
+    update(Product)
+    .where(Product.id == product_id)
+    .values(**data.model_dump(exclude_unset=True))
+)
+db.commit()
+```
 
-就这样。
+第二种少一次查询，但 Session 里如果已经缓存了这个对象，属性不会自动同步，得再 `db.get` 加 `populate_existing=True` 或者 `db.expire_all()`。小项目用第一种最省心，批量更新才用第二种。
+
+## 十二、下一站
+
+单表 CRUD 写完之后，真实查询还有：多条件筛选、连表、分组求和。下一篇专讲高级查询。
