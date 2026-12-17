@@ -21,24 +21,24 @@ uv pip install pydantic-settings
 
 ```python
 # core/config.py
-from functools import lru_cache
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from functools import lru_cache  # 缓存配置对象，避免每次读 .env
+from pydantic_settings import BaseSettings, SettingsConfigDict  # 从环境变量/.env 读配置
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")  # 读取 .env，忽略多余字段
 
-    APP_NAME: str = "商品管理系统"
+    APP_NAME: str = "商品管理系统"  # 下面的值是默认值，.env 或环境变量可覆盖
     DEBUG: bool = False
     DATABASE_URL: str = "mysql+pymysql://shop:shop123@127.0.0.1:3306/shop?charset=utf8mb4"
-    SECRET_KEY: str = "dev-secret-change-me"
+    SECRET_KEY: str = "dev-secret-change-me"  # 密钥，生产必须换随机值
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
-@lru_cache
+@lru_cache  # 只创建一次实例；测试里换配置要先 cache_clear()
 def get_settings() -> Settings:
     return Settings()
 
-settings = get_settings()
+settings = get_settings()  # 全局用这个对象读配置
 ```
 
 `.env`：
@@ -68,10 +68,10 @@ from core.config import settings
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
-engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)
-SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)  # 连接串来自配置；pre_ping 先试连，防连接失效
+SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)  # 会话工厂
 
-class Base(DeclarativeBase):
+class Base(DeclarativeBase):  # ORM 基类
     pass
 ```
 
@@ -80,10 +80,10 @@ class Base(DeclarativeBase):
 ```python
 from core.config import settings
 
-def create_access_token(user_id: int) -> str:
-    expire = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
-    return jwt.encode({"sub": str(user_id), "exp": expire},
-                      settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+def create_access_token(user_id: int) -> str:  # 签发 token
+    expire = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)  # 过期时间读配置
+    return jwt.encode({"sub": str(user_id), "exp": expire},  # sub 用字符串
+                      settings.SECRET_KEY, algorithm=settings.ALGORITHM)  # 密钥和算法也来自配置
 ```
 
 生产环境把 `DEBUG` 设为 `false`，`SECRET_KEY` 用随机值。密钥泄露等于谁都能签 token，换密钥会导致所有已登录用户掉线，这两点心里要有数。
@@ -204,11 +204,11 @@ GitHub / Gitee 上搜 FastAPI 的项目（官方的 `full-stack-fastapi-template
 from fastapi import File, UploadFile
 
 @router.post("/upload")
-async def upload(file: UploadFile = File(...)):
+async def upload(file: UploadFile = File(...)):  # 必须 async：UploadFile 的读写都是异步的
     return {
-        "filename": file.filename,
-        "content_type": file.content_type,
-        "size": len(await file.read()),
+        "filename": file.filename,  # 客户端传来的原始文件名（不要直接用它存盘）
+        "content_type": file.content_type,  # 客户端声明的类型，可伪造
+        "size": len(await file.read()),  # 读完整文件算大小；再读前要 seek(0)
     }
 ```
 
@@ -229,15 +229,15 @@ import uuid
 from pathlib import Path
 
 UPLOAD_DIR = Path("uploads")
-UPLOAD_DIR.mkdir(exist_ok=True)
+UPLOAD_DIR.mkdir(exist_ok=True)  # 目录不存在就创建，已存在不报错
 
 @router.post("/upload")
 async def upload(file: UploadFile = File(...)):
-    ext = Path(file.filename or "").suffix.lower()
-    name = f"{uuid.uuid4().hex}{ext}"
+    ext = Path(file.filename or "").suffix.lower()  # 只取扩展名并转小写，防止路径注入
+    name = f"{uuid.uuid4().hex}{ext}"  # 用 uuid 重命名，避免重名和恶意文件名
     path = UPLOAD_DIR / name
-    with path.open("wb") as out:
-        while chunk := await file.read(1024 * 1024):
+    with path.open("wb") as out:  # 二进制写模式
+        while chunk := await file.read(1024 * 1024):  # 每次读 1MB，边读边写，省内存
             out.write(chunk)
     return {"url": f"/uploads/{name}"}
 ```
@@ -256,31 +256,31 @@ async def upload(file: UploadFile = File(...)):
 **1）扩展名白名单：**
 
 ```python
-ALLOWED_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
+ALLOWED_EXT = {".jpg", ".jpeg", ".png", ".gif", ".webp"}  # 扩展名白名单
 if ext not in ALLOWED_EXT:
-    raise HTTPException(status_code=400, detail="只支持图片")
+    raise HTTPException(status_code=400, detail="只支持图片")  # 不在白名单直接拒
 ```
 
 **2）大小限制**，一边读一边计数，超了立刻停：
 
 ```python
-MAX_SIZE = 5 * 1024 * 1024
+MAX_SIZE = 5 * 1024 * 1024  # 上限 5MB
 size = 0
-while chunk := await file.read(1024 * 1024):
-    size += len(chunk)
+while chunk := await file.read(1024 * 1024):  # 分块读
+    size += len(chunk)  # 累计已读字节
     if size > MAX_SIZE:
-        raise HTTPException(status_code=413, detail="文件不能超过 5MB")
+        raise HTTPException(status_code=413, detail="文件不能超过 5MB")  # 超限立刻停，不再继续读
 ```
 
 **3）文件头（魔数）校验**，读前 12 个字节看真实类型：
 
 ```python
-header = await file.read(12)
-await file.seek(0)
+header = await file.read(12)  # 只读前 12 字节看魔数
+await file.seek(0)  # 指针拨回开头，后面还要完整读一遍
 if not (header.startswith(b"\xff\xd8\xff")            # JPEG
         or header.startswith(b"\x89PNG\r\n\x1a\n")     # PNG
         or header[:6] in (b"GIF87a", b"GIF89a")):      # GIF
-    raise HTTPException(status_code=400, detail="不是有效图片")
+    raise HTTPException(status_code=400, detail="不是有效图片")  # 后缀对但内容不对，拒绝
 ```
 
 PNG 的 8 字节签名里 `\x89PNG\r\n\x1a\n` 一个都不能少，写成 `b"\x89PNG"` 也行，后面多校验几个字节更稳。要支持更多格式可以装 `filetype` 库，或者用 Pillow `Image.open` 试着打开一次。
@@ -307,7 +307,7 @@ await fetch("/upload", { method: "POST", body: fd });
 ```python
 from fastapi.staticfiles import StaticFiles
 
-app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")  # 把 /uploads 映射到磁盘目录，返回的 url 才能直接访问
 ```
 
 `app.mount` 会把 `/uploads/xxx.png` 映射到磁盘上的 `uploads/xxx.png`。前面返回的 `url` 就能直接塞进 `<img src="/uploads/xxx.png">`。
@@ -321,14 +321,14 @@ app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 ```python
 from fastapi import BackgroundTasks
 
-def write_log(name: str, size: int):
+def write_log(name: str, size: int):  # 后台任务函数，响应返回后才执行
     with open("uploads/upload.log", "a", encoding="utf-8") as f:
         f.write(f"{name}\t{size}\n")
 
 @router.post("/upload2")
-async def upload_with_log(bg: BackgroundTasks, file: UploadFile = File(...)):
+async def upload_with_log(bg: BackgroundTasks, file: UploadFile = File(...)):  # 让 FastAPI 注入 BackgroundTasks
     ...
-    bg.add_task(write_log, name, size)
+    bg.add_task(write_log, name, size)  # 登记任务及参数，不阻塞当前响应
     return {"url": f"/uploads/{name}"}
 ```
 
@@ -348,15 +348,15 @@ async def upload_with_log(bg: BackgroundTasks, file: UploadFile = File(...)):
 import logging
 
 logging.basicConfig(
-    level=logging.INFO,
+    level=logging.INFO,  # 输出 INFO 及以上级别
     format="%(asctime)s %(levelname)s %(message)s",
     handlers=[
-        logging.FileHandler("app.log", encoding="utf-8"),
-        logging.StreamHandler(),
+        logging.FileHandler("app.log", encoding="utf-8"),  # 写文件；Windows 上必须指定 utf-8 防中文乱码
+        logging.StreamHandler(),  # 同时输出到控制台
     ],
 )
 logger = logging.getLogger("upload")
-logger.info("upload saved: %s size=%d", name, size)
+logger.info("upload saved: %s size=%d", name, size)  # %s/%d 占位，避免拼接字符串
 ```
 
 文件 handler 默认编码在 Windows 上可能是 `gbk`，写中文一定加 `encoding="utf-8"`。多进程部署时多个进程写同一个文件会乱序，生产环境用 stdout 让容器收集，或者交给日志系统。
@@ -385,14 +385,14 @@ uv pip install pytest httpx
 from fastapi.testclient import TestClient
 from main import app
 
-client = TestClient(app)
+client = TestClient(app)  # 直接测 app，不用真的启动服务器
 
 def test_create_note():
-    r = client.post("/notes", json={"title": "第一篇", "content": "hello"})
-    assert r.status_code == 200
+    r = client.post("/notes", json={"title": "第一篇", "content": "hello"})  # 发 JSON POST
+    assert r.status_code == 200  # 1. 状态码
     body = r.json()
-    assert body["title"] == "第一篇"
-    assert body["id"] > 0
+    assert body["title"] == "第一篇"  # 2. 结构/字段回显
+    assert body["id"] > 0  # 3. 关键字段：真的入库生成了 id
 ```
 
 跑：
@@ -410,19 +410,19 @@ pytest -q
 ```python
 class Note(Base):
     __tablename__ = "notes"
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    title: Mapped[str] = mapped_column(String(100), nullable=False)
-    content: Mapped[str] = mapped_column(Text, default="")
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)  # 自增主键
+    title: Mapped[str] = mapped_column(String(100), nullable=False)  # 标题必填
+    content: Mapped[str] = mapped_column(Text, default="")  # 正文可空，默认空串
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())  # 数据库填当前时间
 ```
 
 ```python
-class NoteCreate(BaseModel):
-    title: str = Field(min_length=1, max_length=100)
-    content: str = ""
+class NoteCreate(BaseModel):  # 新增入参
+    title: str = Field(min_length=1, max_length=100)  # 空标题会被校验拦下，返回 422
+    content: str = ""  # 正文可选
 
-class NoteOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+class NoteOut(BaseModel):  # 返回结构
+    model_config = ConfigDict(from_attributes=True)  # 允许从 ORM 对象转换
     id: int
     title: str
     content: str
@@ -448,9 +448,9 @@ from db.base import Base
 from db.session import get_db
 
 engine = create_engine(
-    "sqlite://",
-    connect_args={"check_same_thread": False},
-    poolclass=StaticPool,
+    "sqlite://",  # 内存数据库，测试结束自动消失，不污染开发库
+    connect_args={"check_same_thread": False},  # 允许 TestClient 的线程和 pytest 共用连接
+    poolclass=StaticPool,  # 所有请求共用同一个连接，否则下一个连接看不到刚建的表
 )
 TestingSession = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 ```
@@ -458,19 +458,19 @@ TestingSession = sessionmaker(bind=engine, autoflush=False, expire_on_commit=Fal
 fixture 负责建表、换依赖、跑完清理：
 
 ```python
-@pytest.fixture()
+@pytest.fixture()  # 每个测试用例前后执行的准备/收尾
 def client():
-    Base.metadata.create_all(bind=engine)
-    def override_get_db():
+    Base.metadata.create_all(bind=engine)  # 测试前建表
+    def override_get_db():  # 用测试会话替换真实的 get_db
         db = TestingSession()
         try:
             yield db
         finally:
             db.close()
-    app.dependency_overrides[get_db] = override_get_db
-    yield TestClient(app)
-    app.dependency_overrides.clear()
-    Base.metadata.drop_all(bind=engine)
+    app.dependency_overrides[get_db] = override_get_db  # 依赖注入覆盖，不改业务代码
+    yield TestClient(app)  # 把 client 交给测试函数
+    app.dependency_overrides.clear()  # 测试后恢复原依赖
+    Base.metadata.drop_all(bind=engine)  # 清空表，避免用例互相影响
 ```
 
 两个参数别漏：
@@ -483,20 +483,20 @@ def client():
 ## 十九、查和增的测试
 
 ```python
-def test_create_and_get(client):
+def test_create_and_get(client):  # 先增再查
     r = client.post("/notes", json={"title": "测试标题", "content": "正文"})
     assert r.status_code == 200
-    note_id = r.json()["id"]
+    note_id = r.json()["id"]  # 取出新建记录的 id
 
-    r = client.get(f"/notes/{note_id}")
+    r = client.get(f"/notes/{note_id}")  # 用 id 查回来
     assert r.status_code == 200
     assert r.json()["title"] == "测试标题"
 
-def test_get_missing(client):
+def test_get_missing(client):  # 查不存在的 id 应返回 404
     r = client.get("/notes/99999")
     assert r.status_code == 404
 
-def test_create_invalid(client):
+def test_create_invalid(client):  # 空标题被 Pydantic 拦下
     r = client.post("/notes", json={"title": ""})
     assert r.status_code == 422
 ```
@@ -513,10 +513,10 @@ def test_create_invalid(client):
 ```python
 import pytest
 
-@pytest.mark.parametrize("title,expected", [("", 422), ("a", 200), ("x" * 101, 422)])
+@pytest.mark.parametrize("title,expected", [("", 422), ("a", 200), ("x" * 101, 422)])  # 一组用例跑多组输入
 def test_title_length(client, title, expected):
     r = client.post("/notes", json={"title": title})
-    assert r.status_code == expected
+    assert r.status_code == expected  # 空串/超长 422，正常标题 200
 ```
 
 异步路由也能用 `TestClient` 测，它内部会处理事件循环。要测 `AsyncClient` 就用 `httpx.AsyncClient(transport=ASGITransport(app=app))` 配 `pytest-asyncio`。
@@ -580,77 +580,77 @@ case06/
 `config.py`：
 
 ```python
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, SettingsConfigDict  # 读环境变量和 .env
 
-class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
-    APP_NAME: str = "文件服务"
-    UPLOAD_DIR: str = "uploads"
-    MAX_UPLOAD_MB: int = 2
-    ALLOWED_EXT: tuple[str, ...] = (".jpg", ".jpeg", ".png", ".gif")
+class Settings(BaseSettings):  # 配置模型，字段名对应环境变量名
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")  # 读 .env，忽略未定义字段
+    APP_NAME: str = "文件服务"  # 默认值，可被 .env/环境变量覆盖
+    UPLOAD_DIR: str = "uploads"  # 上传目录
+    MAX_UPLOAD_MB: int = 2  # 文件大小上限（MB）
+    ALLOWED_EXT: tuple[str, ...] = (".jpg", ".jpeg", ".png", ".gif")  # 允许的扩展名
 
-settings = Settings()
+settings = Settings()  # 项目里统一从这里读配置
 ```
 
 `main.py`：
 
 ```python
-import logging
-import uuid
-from pathlib import Path
+import logging  # 写日志
+import uuid  # 生成随机文件名
+from pathlib import Path  # 路径操作
 
-from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
-from fastapi.staticfiles import StaticFiles
+from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile  # 核心组件
+from fastapi.staticfiles import StaticFiles  # 托管静态目录
 
-from config import settings
+from config import settings  # 读配置
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-logger = logging.getLogger("upload")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")  # 日志格式
+logger = logging.getLogger("upload")  # 本模块 logger
 
-UPLOAD_DIR = Path(settings.UPLOAD_DIR)
-UPLOAD_DIR.mkdir(exist_ok=True)
+UPLOAD_DIR = Path(settings.UPLOAD_DIR)  # 上传目录来自配置
+UPLOAD_DIR.mkdir(exist_ok=True)  # 启动时确保目录存在
 
-app = FastAPI(title=settings.APP_NAME)
-app.mount("/uploads", StaticFiles(directory=settings.UPLOAD_DIR), name="uploads")
+app = FastAPI(title=settings.APP_NAME)  # 创建应用，标题来自配置
+app.mount("/uploads", StaticFiles(directory=settings.UPLOAD_DIR), name="uploads")  # 暴露静态目录，返回的 url 能直接打开
 
-def write_log(name: str, size: int) -> None:
+def write_log(name: str, size: int) -> None:  # 后台任务：追加一行上传记录
     with (UPLOAD_DIR / "upload.log").open("a", encoding="utf-8") as f:
         f.write(f"{name}\t{size}\n")
     logger.info("upload saved: %s size=%d", name, size)
 
-def is_image_head(ext: str, head: bytes) -> bool:
+def is_image_head(ext: str, head: bytes) -> bool:  # 按扩展名检查文件头（魔数）是否匹配真实图片
     if ext in (".jpg", ".jpeg"):
-        return head.startswith(b"\xff\xd8\xff")
+        return head.startswith(b"\xff\xd8\xff")  # JPEG 魔数
     if ext == ".png":
-        return head.startswith(b"\x89PNG\r\n\x1a\n")
+        return head.startswith(b"\x89PNG\r\n\x1a\n")  # PNG 8 字节签名
     if ext == ".gif":
-        return head[:6] in (b"GIF87a", b"GIF89a")
-    return False
+        return head[:6] in (b"GIF87a", b"GIF89a")  # GIF87a / GIF89a
+    return False  # 其他扩展名一律不认
 
 @app.post("/upload")
-async def upload(bg: BackgroundTasks, file: UploadFile = File(...)):
-    ext = Path(file.filename or "").suffix.lower()
-    if ext not in settings.ALLOWED_EXT:
+async def upload(bg: BackgroundTasks, file: UploadFile = File(...)):  # bg 由 FastAPI 注入，用于登记后台任务
+    ext = Path(file.filename or "").suffix.lower()  # 取扩展名，不看原文件名其他部分
+    if ext not in settings.ALLOWED_EXT:  # 第一层：扩展名白名单
         raise HTTPException(status_code=400, detail="只支持 " + ", ".join(settings.ALLOWED_EXT))
-    head = await file.read(12)
-    await file.seek(0)
-    if not is_image_head(ext, head):
+    head = await file.read(12)  # 第二层：读开头字节准备校验魔数
+    await file.seek(0)  # 指针回开头
+    if not is_image_head(ext, head):  # 扩展名对但内容不对（伪造后缀）
         raise HTTPException(status_code=400, detail="文件内容不是有效图片")
-    name = f"{uuid.uuid4().hex}{ext}"
+    name = f"{uuid.uuid4().hex}{ext}"  # 随机文件名，防重名和路径注入
     path = UPLOAD_DIR / name
     size = 0
-    limit = settings.MAX_UPLOAD_MB * 1024 * 1024
+    limit = settings.MAX_UPLOAD_MB * 1024 * 1024  # 把 MB 换成字节
     try:
         with path.open("wb") as out:
-            while chunk := await file.read(1024 * 1024):
+            while chunk := await file.read(1024 * 1024):  # 分块读，避免大文件占满内存
                 size += len(chunk)
-                if size > limit:
+                if size > limit:  # 第三层：边读边算大小
                     raise HTTPException(status_code=413, detail="文件过大")
                 out.write(chunk)
-    except HTTPException:
+    except HTTPException:  # 中途超限等失败：删掉已写了一半的文件，不留垃圾
         path.unlink(missing_ok=True)
-        raise
-    bg.add_task(write_log, name, size)
+        raise  # 原样抛出，让异常继续往上走
+    bg.add_task(write_log, name, size)  # 响应返回后再写日志，不拖慢上传
     return {"name": name, "size": size, "url": f"/uploads/{name}"}
 ```
 
@@ -660,21 +660,21 @@ async def upload(bg: BackgroundTasks, file: UploadFile = File(...)):
 from fastapi.testclient import TestClient
 from main import app
 
-client = TestClient(app)
-PNG_HEAD = b"\x89PNG\r\n\x1a\n"
+client = TestClient(app)  # 不起服务器，直接调应用
+PNG_HEAD = b"\x89PNG\r\n\x1a\n"  # PNG 文件头，用来伪造一张"合法"图片
 
-def test_upload_png():
-    r = client.post("/upload", files={"file": ("a.png", PNG_HEAD + b"0" * 64, "image/png")})
+def test_upload_png():  # 正常图片上传
+    r = client.post("/upload", files={"file": ("a.png", PNG_HEAD + b"0" * 64, "image/png")})  # files 参数模拟 form-data
     assert r.status_code == 200
     body = r.json()
-    assert body["size"] == 72
-    assert body["url"].startswith("/uploads/")
+    assert body["size"] == 72  # 8 字节头 + 64 字节内容
+    assert body["url"].startswith("/uploads/")  # 返回可访问的地址
 
-def test_reject_exe():
+def test_reject_exe():  # 扩展名不在白名单
     r = client.post("/upload", files={"file": ("a.exe", b"MZ" + b"0" * 16, "application/octet-stream")})
     assert r.status_code == 400
 
-def test_reject_fake_png():
+def test_reject_fake_png():  # 后缀是 .png 但内容不是 PNG（魔数校验拦下）
     r = client.post("/upload", files={"file": ("a.png", b"not a png" * 4, "image/png")})
     assert r.status_code == 400
 ```

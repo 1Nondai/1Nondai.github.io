@@ -39,31 +39,31 @@ uv pip install pyjwt "pwdlib[argon2]"
 
 ```python
 class User(Base):
-    __tablename__ = "users"
+    __tablename__ = "users"  # 表名
 
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    username: Mapped[str] = mapped_column(String(50), unique=True, index=True)
-    hashed_password: Mapped[str] = mapped_column(String(255))
-    role: Mapped[str] = mapped_column(String(20), default="user")
-    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)  # 主键，自增
+    username: Mapped[str] = mapped_column(String(50), unique=True, index=True)  # 用户名唯一，加索引加快查重
+    hashed_password: Mapped[str] = mapped_column(String(255))  # 只存哈希后的密码，不存明文
+    role: Mapped[str] = mapped_column(String(20), default="user")  # 角色，默认普通用户
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())  # 创建时间由数据库填
 ```
 
 DTO：
 
 ```python
 class UserRegister(BaseModel):
-    username: str = Field(min_length=3, max_length=50)
-    password: str = Field(min_length=6, max_length=64)
+    username: str = Field(min_length=3, max_length=50)  # 注册用的用户名，限制长度
+    password: str = Field(min_length=6, max_length=64)  # 明文密码只在这里出现，入库前会哈希
 
 class UserOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True)  # 允许直接从 ORM 对象转成响应模型
     id: int
     username: str
-    role: str
+    role: str  # 不返回 hashed_password，避免泄露
 
 class TokenOut(BaseModel):
-    access_token: str
-    token_type: str = "bearer"
+    access_token: str  # 签好的 JWT 字符串
+    token_type: str = "bearer"  # 固定 bearer，前端拼 Authorization 头用
 ```
 
 ## 三、security.py：哈希和 token
@@ -73,16 +73,16 @@ from datetime import datetime, timedelta, timezone
 import jwt
 from pwdlib import PasswordHash
 
-SECRET_KEY = "change-me-in-env"
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
+SECRET_KEY = "change-me-in-env"  # 签名密钥，真实项目要放环境变量，不能提交
+ALGORITHM = "HS256"  # 签名算法
+ACCESS_TOKEN_EXPIRE_MINUTES = 60  # token 有效期（分钟）
 
-password_hash = PasswordHash.recommended()
+password_hash = PasswordHash.recommended()  # 用推荐的 Argon2 算法做密码哈希
 
-def hash_password(password: str) -> str:
+def hash_password(password: str) -> str:  # 明文密码 -> 哈希串（入库用）
     return password_hash.hash(password)
 
-def verify_password(plain: str, hashed: str) -> bool:
+def verify_password(plain: str, hashed: str) -> bool:  # 登录时校验明文和哈希是否匹配
     return password_hash.verify(plain, hashed)
 ```
 
@@ -91,15 +91,15 @@ def verify_password(plain: str, hashed: str) -> bool:
 token 的签发和解析：
 
 ```python
-def create_access_token(user_id: int) -> str:
-    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    payload = {"sub": str(user_id), "exp": expire}
-    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+def create_access_token(user_id: int) -> str:  # 给用户签发 token
+    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)  # 过期时间点
+    payload = {"sub": str(user_id), "exp": expire}  # sub 必须是字符串，PyJWT 会校验类型
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)  # 用密钥签名，生成三段式 JWT
 
-def decode_access_token(token: str) -> dict | None:
+def decode_access_token(token: str) -> dict | None:  # 校验并解析 token，失败返回 None
     try:
-        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-    except jwt.PyJWTError:
+        return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])  # 自动验签和检查 exp
+    except jwt.PyJWTError:  # 签名不对、格式错、已过期都走这里
         return None
 ```
 
@@ -114,13 +114,13 @@ def decode_access_token(token: str) -> dict | None:
 ```python
 @router.post("/register", response_model=UserOut)
 def register(data: UserRegister, db: Session = Depends(get_db)):
-    exists = db.scalar(select(User).where(User.username == data.username))
+    exists = db.scalar(select(User).where(User.username == data.username))  # 查用户名是否已占用
     if exists:
         raise HTTPException(status_code=400, detail="用户名已存在")
-    user = User(username=data.username, hashed_password=hash_password(data.password))
-    db.add(user)
-    db.commit()
-    db.refresh(user)
+    user = User(username=data.username, hashed_password=hash_password(data.password))  # 密码先哈希再存
+    db.add(user)  # 加入会话
+    db.commit()  # 提交事务，真正写库
+    db.refresh(user)  # 回填数据库生成的自增 id
     return user
 ```
 
@@ -130,11 +130,11 @@ def register(data: UserRegister, db: Session = Depends(get_db)):
 from fastapi.security import OAuth2PasswordRequestForm
 
 @router.post("/token", response_model=TokenOut)
-def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):  # 表单登录，字段固定 username/password
     user = db.scalar(select(User).where(User.username == form.username))
-    if user is None or not verify_password(form.password, user.hashed_password):
+    if user is None or not verify_password(form.password, user.hashed_password):  # 用户不存在或密码不对，统一提示，不暴露哪个错
         raise HTTPException(status_code=401, detail="用户名或密码错误")
-    return TokenOut(access_token=create_access_token(user.id))
+    return TokenOut(access_token=create_access_token(user.id))  # 登录成功换回 token
 ```
 
 `OAuth2PasswordRequestForm` 从 `application/x-www-form-urlencoded` 里读，不是 JSON。前端如果用 JSON 提交，就得自己写一个 `LoginIn` 模型接。两种都行，但 `tokenUrl` 对应的那个接口必须用表单，Swagger 的 Authorize 按钮才能工作。
@@ -147,7 +147,7 @@ FastAPI 把它包装成了 `OAuth2PasswordBearer`，只要告诉它去哪个地�
 
 ```python
 from fastapi.security import OAuth2PasswordBearer
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")  # 从 Authorization: Bearer xxx 取 token，缺了自动回 401
 ```
 
 它干的事：从 `Authorization: Bearer xxx` 请求头里取出 token，取不到就回 401。文档页右上角会出现锁形按钮，点开输账号密码，Swagger 先去 `/auth/token` 换 token，后面的请求自动带上。
@@ -158,14 +158,14 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
 
 ```python
 def get_current_user(
-    token: str = Depends(oauth2_scheme),
+    token: str = Depends(oauth2_scheme),  # 先拿到请求头里的 token
     db: Session = Depends(get_db),
 ) -> User:
-    payload = decode_access_token(token)
+    payload = decode_access_token(token)  # 验签并解析，过期或篡改都返回 None
     if payload is None:
         raise HTTPException(status_code=401, detail="token 无效或已过期")
-    user = db.get(User, int(payload["sub"]))
-    if user is None:
+    user = db.get(User, int(payload["sub"]))  # sub 是字符串，转回 int 按主键查用户
+    if user is None:  # token 合法但用户已被删
         raise HTTPException(status_code=401, detail="用户不存在")
     return user
 ```
@@ -174,7 +174,7 @@ def get_current_user(
 
 ```python
 @router.get("/me", response_model=UserOut)
-def read_me(user: User = Depends(get_current_user)):
+def read_me(user: User = Depends(get_current_user)):  # 依赖会自动完成认证，拿到当前用户
     return user
 ```
 
@@ -185,20 +185,20 @@ def read_me(user: User = Depends(get_current_user)):
 ```python
 from typing import Annotated
 
-CurrentUser = Annotated[User, Depends(get_current_user)]
+CurrentUser = Annotated[User, Depends(get_current_user)]  # 起别名，省得每个路由都写 Depends(...)
 AdminUser = Annotated[User, Depends(get_current_admin)]
 
 @router.get("/me", response_model=UserOut)
-def read_me(user: CurrentUser):
+def read_me(user: CurrentUser):  # 等价于 user: User = Depends(get_current_user)
     return user
 ```
 
 管理员依赖就是在当前用户外面再包一层：
 
 ```python
-def get_current_admin(user: User = Depends(get_current_user)) -> User:
+def get_current_admin(user: User = Depends(get_current_user)) -> User:  # 在已登录用户基础上再加角色判断
     if user.role != "admin":
-        raise HTTPException(status_code=403, detail="需要管理员权限")
+        raise HTTPException(status_code=403, detail="需要管理员权限")  # 403 表示已认证但无权限
     return user
 ```
 
@@ -208,11 +208,11 @@ def get_current_admin(user: User = Depends(get_current_user)) -> User:
 
 ```python
 # 2.0 的写法
-db.scalar(select(User).where(User.username == data.username))
+db.scalar(select(User).where(User.username == data.username))  # 传条件表达式，灵活
 
 # 1.x 的 Query 写法
-db.query(User).filter(User.username == data.username)
-db.query(User).filter_by(username=data.username)
+db.query(User).filter(User.username == data.username)  # filter 接受表达式
+db.query(User).filter_by(username=data.username)  # filter_by 只接受等值关键字参数
 ```
 
 区别：
@@ -236,9 +236,9 @@ SQLAlchemy 2.0 里推荐直接用 `select().where()`，`filter_by` 只在老代�
 ```python
 class BusinessException(Exception):
     def __init__(self, msg: str, code: int = 400, status_code: int = 400):
-        self.msg = msg
-        self.code = code
-        self.status_code = status_code
+        self.msg = msg  # 给用户看的错误信息
+        self.code = code  # 业务错误码，方便前端区分
+        self.status_code = status_code  # HTTP 状态码
         super().__init__(msg)
 ```
 
@@ -247,8 +247,8 @@ class BusinessException(Exception):
 用的时候很干净：
 
 ```python
-raise BusinessException("库存不足")
-raise BusinessException("用户名已存在", code=1001)
+raise BusinessException("库存不足")  # 走默认 code=400、status_code=400
+raise BusinessException("用户名已存在", code=1001)  # 自定义业务码，HTTP 仍 400
 ```
 
 ## 十、统一异常处理器
@@ -259,11 +259,11 @@ FastAPI 用 `@app.exception_handler` 注册处理器：
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
-@app.exception_handler(BusinessException)
+@app.exception_handler(BusinessException)  # 专门接住 BusinessException
 async def business_exception_handler(request: Request, exc: BusinessException):
     return JSONResponse(
-        status_code=exc.status_code,
-        content={"code": exc.code, "msg": exc.msg, "data": None},
+        status_code=exc.status_code,  # 用异常里带的状态码
+        content={"code": exc.code, "msg": exc.msg, "data": None},  # 统一成 {code, msg, data}
     )
 ```
 
@@ -286,15 +286,15 @@ async def business_exception_handler(request: Request, exc: BusinessException):
 ```python
 from fastapi.exceptions import RequestValidationError
 
-@app.exception_handler(RequestValidationError)
+@app.exception_handler(RequestValidationError)  # 接住 Pydantic 校验失败（默认 422）
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     errors = []
     for err in exc.errors():
-        field = ".".join(str(x) for x in err["loc"] if x != "body")
-        errors.append(f"{field}: {err['msg']}")
+        field = ".".join(str(x) for x in err["loc"] if x != "body")  # 去掉 body，保留字段路径如 name
+        errors.append(f"{field}: {err['msg']}")  # 拼成 "字段: 原因"
     return JSONResponse(
         status_code=422,
-        content={"code": 422, "msg": "；".join(errors), "data": None},
+        content={"code": 422, "msg": "；".join(errors), "data": None},  # 数组压成一句话
     )
 ```
 
@@ -309,14 +309,14 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 ```python
 import logging
 
-logger = logging.getLogger("app")
+logger = logging.getLogger("app")  # 用模块名拿 logger
 
-@app.exception_handler(Exception)
+@app.exception_handler(Exception)  # 兜底：没被其他处理器接住的异常
 async def unhandled_exception_handler(request: Request, exc: Exception):
-    logger.exception("unhandled error: %s %s", request.method, request.url.path)
+    logger.exception("unhandled error: %s %s", request.method, request.url.path)  # 堆栈只写日志
     return JSONResponse(
         status_code=500,
-        content={"code": 500, "msg": "服务器内部错误", "data": None},
+        content={"code": 500, "msg": "服务器内部错误", "data": None},  # 对外只说一句，不泄露内部细节
     )
 ```
 
@@ -331,14 +331,14 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 ```python
 from fastapi.testclient import TestClient
 
-client = TestClient(app)
+client = TestClient(app)  # 不用起 uvicorn 也能发请求
 
 def test_business_error():
-    r = client.post("/auth/register", json={"username": "tom", "password": "123456"})
-    r = client.post("/auth/register", json={"username": "tom", "password": "123456"})
+    r = client.post("/auth/register", json={"username": "tom", "password": "123456"})  # 第一次注册成功
+    r = client.post("/auth/register", json={"username": "tom", "password": "123456"})  # 同名再注册触发业务异常
     assert r.status_code == 400
-    assert r.json()["code"] == 1001
-    assert r.json()["data"] is None
+    assert r.json()["code"] == 1001  # 业务码也统一了
+    assert r.json()["data"] is None  # 失败时 data 固定为 null
 ```
 
 也可以 `curl -i` 看状态码，或者 Postman 看响应体。三处都没问题再往前写。
@@ -362,12 +362,12 @@ FastAPI 自带 `CORSMiddleware`：
 ```python
 from fastapi.middleware.cors import CORSMiddleware
 
-app.add_middleware(
+app.add_middleware(  # 注册 CORS 中间件，给响应加允许跨域的头
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],  # 允许的前端地址，不能和 credentials 一起用 *
+    allow_credentials=True,  # 允许带 cookie
+    allow_methods=["*"],  # 允许所有方法
+    allow_headers=["*"],  # 允许所有请求头
 )
 ```
 
@@ -384,14 +384,14 @@ app.add_middleware(
 import time, uuid
 from fastapi import Request
 
-@app.middleware("http")
+@app.middleware("http")  # 每个 HTTP 请求都会经过这里
 async def log_requests(request: Request, call_next):
-    request_id = str(uuid.uuid4())[:8]
-    start = time.perf_counter()
-    response = await call_next(request)
-    cost = (time.perf_counter() - start) * 1000
-    response.headers["X-Request-ID"] = request_id
-    logger.info("%s %s -> %s %.1fms id=%s",
+    request_id = str(uuid.uuid4())[:8]  # 给本次请求生成短 id，方便串日志
+    start = time.perf_counter()  # 记开始时间
+    response = await call_next(request)  # 放行给下一层（路由或内层中间件）
+    cost = (time.perf_counter() - start) * 1000  # 计算耗时（毫秒）
+    response.headers["X-Request-ID"] = request_id  # 把 id 塞进响应头
+    logger.info("%s %s -> %s %.1fms id=%s",  # 打一条访问日志
                 request.method, request.url.path, response.status_code, cost, request_id)
     return response
 ```
@@ -407,9 +407,9 @@ async def log_requests(request: Request, call_next):
 日志配置放在 `main.py` 开头：
 
 ```python
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+logging.basicConfig(  # 全局日志配置，放在程序入口开头
+    level=logging.INFO,  # INFO 及以上才输出
+    format="%(asctime)s %(levelname)s %(name)s %(message)s",  # 时间 级别 logger名 消息
 )
 ```
 
@@ -419,87 +419,87 @@ logging.basicConfig(
 一个文件，SQLite 存用户和笔记，JWT 做认证，所有错误统一成 `{code, msg, data}`，再挂上 CORS 和请求日志中间件。
 
 ```python
-import logging
-import time
-import uuid
-from datetime import datetime, timedelta, timezone
+import logging  # 标准库：写日志
+import time  # 计时用
+import uuid  # 生成请求 id
+from datetime import datetime, timedelta, timezone  # 计算 token 过期时间
 
-import jwt
-from fastapi import Depends, FastAPI, Request
-from fastapi.exceptions import RequestValidationError
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from pydantic import BaseModel, ConfigDict, Field
-from pwdlib import PasswordHash
-from sqlalchemy import String, create_engine, select
-from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+import jwt  # 签发、解析 JWT
+from fastapi import Depends, FastAPI, Request  # 核心：应用、依赖、请求对象
+from fastapi.exceptions import RequestValidationError  # 参数校验异常
+from fastapi.middleware.cors import CORSMiddleware  # 跨域中间件
+from fastapi.responses import JSONResponse  # 自定义 JSON 响应
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm  # 取 token、读登录表单
+from pydantic import BaseModel, ConfigDict, Field  # 定义请求/响应模型
+from pwdlib import PasswordHash  # 密码哈希
+from sqlalchemy import String, create_engine, select  # 建引擎、查数据
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker  # ORM
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-logger = logging.getLogger("case05")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")  # 日志格式：时间 级别 消息
+logger = logging.getLogger("case05")  # 本案例专用 logger
 
-SECRET_KEY = "case05-secret-change-me-0123456789"
-ALGORITHM = "HS256"
-TOKEN_MINUTES = 60
-password_hash = PasswordHash.recommended()
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token", auto_error=False)
+SECRET_KEY = "case05-secret-change-me-0123456789"  # JWT 签名密钥，示例用，真实项目放环境变量
+ALGORITHM = "HS256"  # 签名算法
+TOKEN_MINUTES = 60  # token 有效期 60 分钟
+password_hash = PasswordHash.recommended()  # Argon2 哈希器
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token", auto_error=False)  # auto_error=False：缺 token 不自动报错，交给业务异常统一格式
 ```
 
 数据库和模型：
 
 ```python
-engine = create_engine("sqlite:///case05.db", connect_args={"check_same_thread": False})
-SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+engine = create_engine("sqlite:///case05.db", connect_args={"check_same_thread": False})  # SQLite 文件库；允许跨线程用连接
+SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)  # 会话工厂，每次请求新建一个
 
-class Base(DeclarativeBase):
+class Base(DeclarativeBase):  # ORM 基类，所有模型继承它
     pass
 
 class User(Base):
     __tablename__ = "users"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     username: Mapped[str] = mapped_column(String(50), unique=True, index=True)
-    hashed_password: Mapped[str] = mapped_column(String(255))
+    hashed_password: Mapped[str] = mapped_column(String(255))  # 只存哈希串
 
 class Note(Base):
     __tablename__ = "notes"
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     title: Mapped[str] = mapped_column(String(100))
     content: Mapped[str] = mapped_column(String(500), default="")
-    owner_id: Mapped[int] = mapped_column()
+    owner_id: Mapped[int] = mapped_column()  # 笔记归属的用户 id，用来隔离数据
 
-Base.metadata.create_all(bind=engine)
+Base.metadata.create_all(bind=engine)  # 建表（已存在则跳过）
 
-def get_db():
+def get_db():  # 依赖：每个请求拿一个数据库会话
     db = SessionLocal()
     try:
-        yield db
+        yield db  # 把会话交给路由使用
     finally:
-        db.close()
+        db.close()  # 请求结束无论成功失败都关闭
 ```
 
 业务异常和统一响应：
 
 ```python
-class BusinessException(Exception):
+class BusinessException(Exception):  # 自定义业务异常，路由里 raise 它
     def __init__(self, msg: str, code: int = 400, status_code: int = 400):
-        self.msg, self.code, self.status_code = msg, code, status_code
+        self.msg, self.code, self.status_code = msg, code, status_code  # 消息、业务码、HTTP 状态码
         super().__init__(msg)
 
 app = FastAPI(title="JWT 认证与统一异常（综合案例）")
 
-@app.exception_handler(BusinessException)
+@app.exception_handler(BusinessException)  # 业务异常 -> 统一 {code, msg, data}
 async def business_handler(request: Request, exc: BusinessException):
     return JSONResponse(status_code=exc.status_code, content={"code": exc.code, "msg": exc.msg, "data": None})
 
-@app.exception_handler(RequestValidationError)
+@app.exception_handler(RequestValidationError)  # 校验错误 -> 同样格式，422
 async def validation_handler(request: Request, exc: RequestValidationError):
     errors = []
     for err in exc.errors():
-        field = ".".join(str(x) for x in err["loc"] if x != "body")
+        field = ".".join(str(x) for x in err["loc"] if x != "body")  # 去掉 body 取字段名
         errors.append(f"{field}: {err['msg']}")
     return JSONResponse(status_code=422, content={"code": 422, "msg": "；".join(errors), "data": None})
 
-@app.exception_handler(Exception)
+@app.exception_handler(Exception)  # 兜底 500：日志留堆栈，响应不暴露细节
 async def unhandled_handler(request: Request, exc: Exception):
     logger.exception("unhandled error: %s %s", request.method, request.url.path)
     return JSONResponse(status_code=500, content={"code": 500, "msg": "服务器内部错误", "data": None})
@@ -508,20 +508,20 @@ async def unhandled_handler(request: Request, exc: Exception):
 中间件：日志先注册，CORS 后注册，让 CORS 在最外层。
 
 ```python
-@app.middleware("http")
+@app.middleware("http")  # 请求日志中间件：先注册，所以在内层
 async def log_requests(request: Request, call_next):
-    request_id = str(uuid.uuid4())[:8]
-    start = time.perf_counter()
-    response = await call_next(request)
-    cost = (time.perf_counter() - start) * 1000
-    response.headers["X-Request-ID"] = request_id
-    logger.info("%s %s -> %s %.1fms id=%s", request.method, request.url.path, response.status_code, cost, request_id)
+    request_id = str(uuid.uuid4())[:8]  # 每次请求一个短 id
+    start = time.perf_counter()  # 开始计时
+    response = await call_next(request)  # 交给路由处理，拿回响应
+    cost = (time.perf_counter() - start) * 1000  # 耗时毫秒
+    response.headers["X-Request-ID"] = request_id  # 响应头带上 id，方便排查
+    logger.info("%s %s -> %s %.1fms id=%s", request.method, request.url.path, response.status_code, cost, request_id)  # 记录一行访问日志
     return response
 
-app.add_middleware(
+app.add_middleware(  # CORS 后注册 -> 后注册的在外层先执行，错误响应也带跨域头
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
-    allow_credentials=True,
+    allow_origins=["http://localhost:5173"],  # 允许的 Vue 开发地址（带 credentials 时不能用 *）
+    allow_credentials=True,  # 允许携带 cookie
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -530,42 +530,42 @@ app.add_middleware(
 DTO、JWT 签发与当前用户依赖：
 
 ```python
-class RegisterIn(BaseModel):
+class RegisterIn(BaseModel):  # 注册入参
     username: str = Field(min_length=3, max_length=50)
     password: str = Field(min_length=6, max_length=64)
 
-class UserOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+class UserOut(BaseModel):  # 用户出参，不含密码哈希
+    model_config = ConfigDict(from_attributes=True)  # 允许 ORM 对象直接序列化
     id: int
     username: str
 
-class TokenOut(BaseModel):
+class TokenOut(BaseModel):  # 登录返回的 token 包
     access_token: str
     token_type: str = "bearer"
 
-class NoteCreate(BaseModel):
-    title: str = Field(min_length=1, max_length=100)
+class NoteCreate(BaseModel):  # 新建笔记入参
+    title: str = Field(min_length=1, max_length=100)  # 标题不能为空
     content: str = ""
 
-class NoteOut(BaseModel):
+class NoteOut(BaseModel):  # 笔记出参
     model_config = ConfigDict(from_attributes=True)
     id: int
     title: str
     content: str
     owner_id: int
 
-def create_token(user_id: int) -> str:
-    payload = {"sub": str(user_id), "exp": datetime.now(timezone.utc) + timedelta(minutes=TOKEN_MINUTES)}
-    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+def create_token(user_id: int) -> str:  # 签发 JWT
+    payload = {"sub": str(user_id), "exp": datetime.now(timezone.utc) + timedelta(minutes=TOKEN_MINUTES)}  # sub 字符串 + 过期时间
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)  # 用密钥签名
 
-def get_current_user(token: str | None = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
+def get_current_user(token: str | None = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:  # 当前用户依赖
     if not token:
-        raise BusinessException("缺少 token", code=401, status_code=401)
+        raise BusinessException("缺少 token", code=401, status_code=401)  # 没带 token 也走统一格式
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])  # 验签 + 检查过期
     except jwt.PyJWTError:
-        raise BusinessException("token 无效或已过期", code=401, status_code=401)
-    user = db.get(User, int(payload["sub"]))
+        raise BusinessException("token 无效或已过期", code=401, status_code=401)  # 解析失败统一 401
+    user = db.get(User, int(payload["sub"]))  # 按 token 里的 id 查用户
     if user is None:
         raise BusinessException("用户不存在", code=401, status_code=401)
     return user
@@ -576,28 +576,28 @@ def get_current_user(token: str | None = Depends(oauth2_scheme), db: Session = D
 ```python
 @app.post("/auth/register", response_model=UserOut)
 def register(data: RegisterIn, db: Session = Depends(get_db)):
-    if db.scalar(select(User).where(User.username == data.username)):
-        raise BusinessException("用户名已存在", code=1001)
-    user = User(username=data.username, hashed_password=password_hash.hash(data.password))
+    if db.scalar(select(User).where(User.username == data.username)):  # 查重
+        raise BusinessException("用户名已存在", code=1001)  # 业务码 1001，走统一处理器
+    user = User(username=data.username, hashed_password=password_hash.hash(data.password))  # 密码哈希后存
     db.add(user)
     db.commit()
-    db.refresh(user)
+    db.refresh(user)  # 拿回自增 id
     return user
 
 @app.post("/auth/token", response_model=TokenOut)
-def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):  # 表单登录，供 Swagger Authorize 用
     user = db.scalar(select(User).where(User.username == form.username))
-    if user is None or not password_hash.verify(form.password, user.hashed_password):
+    if user is None or not password_hash.verify(form.password, user.hashed_password):  # 用户或密码错都同一提示
         raise BusinessException("用户名或密码错误", code=1003, status_code=401)
-    return TokenOut(access_token=create_token(user.id))
+    return TokenOut(access_token=create_token(user.id))  # 验证通过签发 token
 
 @app.get("/users/me", response_model=UserOut)
-def me(user: User = Depends(get_current_user)):
+def me(user: User = Depends(get_current_user)):  # 需要登录：依赖自动校验 token
     return user
 
 @app.post("/notes", response_model=NoteOut)
 def create_note(data: NoteCreate, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    note = Note(title=data.title, content=data.content, owner_id=user.id)
+    note = Note(title=data.title, content=data.content, owner_id=user.id)  # 归属当前登录用户
     db.add(note)
     db.commit()
     db.refresh(note)
@@ -605,7 +605,7 @@ def create_note(data: NoteCreate, user: User = Depends(get_current_user), db: Se
 
 @app.get("/notes", response_model=list[NoteOut])
 def list_notes(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    return db.scalars(select(Note).where(Note.owner_id == user.id)).all()
+    return db.scalars(select(Note).where(Note.owner_id == user.id)).all()  # 只查自己的笔记，防止看到别人的
 ```
 
 ```bash
